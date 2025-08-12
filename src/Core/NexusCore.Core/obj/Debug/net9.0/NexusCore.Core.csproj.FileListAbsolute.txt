@@ -1,0 +1,11 @@
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\bin\Debug\net9.0\NexusCore.Core.deps.json
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\bin\Debug\net9.0\NexusCore.Core.dll
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\bin\Debug\net9.0\NexusCore.Core.pdb
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\NexusCore.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\NexusCore.Core.AssemblyInfoInputs.cache
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\NexusCore.Core.AssemblyInfo.cs
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\NexusCore.Core.csproj.CoreCompileInputs.cache
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\NexusCore.Core.dll
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\refint\NexusCore.Core.dll
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\NexusCore.Core.pdb
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\ref\NexusCore.Core.dll

@@ -1,0 +1,5 @@
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.csproj.AssemblyReference.cache
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.AssemblyInfoInputs.cache
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.AssemblyInfo.cs
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.csproj.CoreCompileInputs.cache
