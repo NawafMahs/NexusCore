@@ -110,3 +110,33 @@ public enum EventDataType
     Sensor = 3,
     System = 4
 }
+/// <summary>
+/// Represents the quality of a sensor reading.
+/// </summary>
+public enum ReadingQuality
+{
+    /// <summary>
+    /// High quality reading with no issues.
+    /// </summary>
+    Good = 1,
+
+    /// <summary>
+    /// Reading is acceptable but may have minor issues.
+    /// </summary>
+    Fair = 2,
+
+    /// <summary>
+    /// Reading has significant issues but is still usable.
+    /// </summary>
+    Poor = 3,
+
+    /// <summary>
+    /// Reading is unreliable and should not be used.
+    /// </summary>
+    Bad = 4,
+
+    /// <summary>
+    /// Reading quality is unknown.
+    /// </summary>
+    Unknown = 5
+}

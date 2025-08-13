@@ -34,3 +34,4 @@ C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\obj\Debug\net9.0\ref\Nexu
 C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\bin\Debug\net9.0\Swashbuckle.AspNetCore.Swagger.dll
 C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\bin\Debug\net9.0\Swashbuckle.AspNetCore.SwaggerGen.dll
 C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\bin\Debug\net9.0\Swashbuckle.AspNetCore.SwaggerUI.dll
+C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\obj\Debug\net9.0\NexusCore.Dashboard.API.sourcelink.json

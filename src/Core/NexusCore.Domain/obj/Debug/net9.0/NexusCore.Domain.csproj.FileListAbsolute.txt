@@ -3,3 +3,16 @@ C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusC
 C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.AssemblyInfoInputs.cache
 C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.AssemblyInfo.cs
 C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.csproj.CoreCompileInputs.cache
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.sourcelink.json
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\bin\Debug\net9.0\NexusCore.Domain.deps.json
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\bin\Debug\net9.0\NexusCore.Domain.dll
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\bin\Debug\net9.0\NexusCore.Domain.pdb
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\bin\Debug\net9.0\NexusCore.Core.dll
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\bin\Debug\net9.0\NexusCore.Utilities.dll
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\bin\Debug\net9.0\NexusCore.Core.pdb
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\bin\Debug\net9.0\NexusCore.Utilities.pdb
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCor.CC7D0D10.Up2Date
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.dll
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\refint\NexusCore.Domain.dll
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\NexusCore.Domain.pdb
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Domain\obj\Debug\net9.0\ref\NexusCore.Domain.dll

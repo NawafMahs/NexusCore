@@ -9,3 +9,4 @@ C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Utilities\obj\Debug\net9.0\Nex
 C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Utilities\obj\Debug\net9.0\refint\NexusCore.Utilities.dll
 C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Utilities\obj\Debug\net9.0\NexusCore.Utilities.pdb
 C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Utilities\obj\Debug\net9.0\ref\NexusCore.Utilities.dll
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Utilities\obj\Debug\net9.0\NexusCore.Utilities.sourcelink.json

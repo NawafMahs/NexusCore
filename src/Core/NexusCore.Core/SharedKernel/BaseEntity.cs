@@ -19,11 +19,7 @@ public abstract class BaseEntity : IEntity<Guid>
     /// with the specified unique identifier.
     /// </summary>
     /// <param name="id">The unique identifier to assign to this entity.</param>
-    protected BaseEntity(Guid id)
-    {
-        // The setter is private init; if you want to assign the Id here,
-        // consider changing the setter or adding a backing field.
-    }
+    protected BaseEntity(Guid id) => Id = id;
 
     /// <summary>
     /// Gets the unique identifier of the entity.
