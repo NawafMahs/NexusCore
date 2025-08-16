@@ -1,4 +1,4 @@
-﻿using NexusCore.Domain.Common;
+using NexusCore.Domain.Common;
 
 namespace NexusCore.Domain.Sensors.Exceptions;
 
@@ -10,148 +10,68 @@ public sealed class InvalidSensorReadingException : DomainException
     /// <summary>
     /// The sensor ID.
     /// </summary>
-    public Guid? SensorId { get; }
-
-    /// <summary>
-    /// The sensor name.
-    /// </summary>
-    public string? SensorName { get; }
-
-    /// <summary>
-    /// The sensor type.
-    /// </summary>
-    public string? SensorType { get; }
+    public Guid SensorId { get; }
 
     /// <summary>
     /// The invalid reading value.
     /// </summary>
-    public decimal Value { get; }
+    public object? ReadingValue { get; }
 
     /// <summary>
-    /// The expected range minimum.
+    /// The expected reading range or format.
     /// </summary>
-    public decimal? ExpectedMin { get; }
+    public string? ExpectedRange { get; }
 
     /// <summary>
-    /// The expected range maximum.
-    /// </summary>
-    public decimal? ExpectedMax { get; }
-
-    /// <summary>
-    /// The measurement unit type.
-    /// </summary>
-    public string? UnitType { get; }
-
-    /// <summary>
-    /// The reason for invalidity.
-    /// </summary>
-    public string InvalidReason { get; }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="InvalidSensorReadingException"/> class with a simple message.
+    /// Initializes a new instance of the <see cref="InvalidSensorReadingException"/> class.
     /// </summary>
     /// <param name="message">The error message.</param>
     public InvalidSensorReadingException(string message)
-        : base(message, "SENSOR_INVALID_READING")
+        : base(message, "INVALID_SENSOR_READING")
     {
-        InvalidReason = "Unspecified";
+        SensorId = Guid.Empty;
     }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="InvalidSensorReadingException"/> class.
     /// </summary>
+    /// <param name="sensorId">The sensor ID.</param>
+    /// <param name="readingValue">The invalid reading value.</param>
+    /// <param name="expectedRange">The expected range or format.</param>
     public InvalidSensorReadingException(
         Guid sensorId,
-        string sensorName,
-        string sensorType,
-        decimal value,
-        string unitType,
-        string invalidReason,
-        decimal? expectedMin = null,
-        decimal? expectedMax = null)
+        object? readingValue,
+        string? expectedRange = null)
         : base(
-            GetMessage(sensorName, value, unitType, invalidReason, expectedMin, expectedMax),
-            "SENSOR_INVALID_READING")
+            GetMessage(sensorId, readingValue, expectedRange),
+            "INVALID_SENSOR_READING")
     {
         SensorId = sensorId;
-        SensorName = sensorName;
-        SensorType = sensorType;
-        Value = value;
-        UnitType = unitType;
-        InvalidReason = invalidReason ?? throw new ArgumentNullException(nameof(invalidReason));
-        ExpectedMin = expectedMin;
-        ExpectedMax = expectedMax;
+        ReadingValue = readingValue;
+        ExpectedRange = expectedRange;
+
+        WithDetail("SensorId", sensorId);
         
-        WithDetail("SensorId", sensorId)
-            .WithDetail("SensorName", sensorName ?? "Unknown")
-            .WithDetail("SensorType", sensorType ?? "Unknown")
-            .WithDetail("Value", value)
-            .WithDetail("UnitType", unitType ?? "Unknown")
-            .WithDetail("Reason", invalidReason);
-        
-        if (expectedMin.HasValue && expectedMax.HasValue)
+        if (readingValue != null)
         {
-            WithDetail("ExpectedRange", $"{expectedMin.Value} - {expectedMax.Value}");
+            WithDetail("ReadingValue", readingValue.ToString() ?? "null");
+        }
+        
+        if (!string.IsNullOrEmpty(expectedRange))
+        {
+            WithDetail("ExpectedRange", expectedRange);
         }
     }
 
-    private static string GetMessage(
-        string? sensorName, 
-        decimal value, 
-        string? unitType,
-        string reason,
-        decimal? min,
-        decimal? max)
+    private static string GetMessage(Guid sensorId, object? readingValue, string? expectedRange)
     {
-        var sensor = string.IsNullOrEmpty(sensorName) ? "sensor" : $"sensor '{sensorName}'";
-        var unit = string.IsNullOrEmpty(unitType) ? "" : $" {unitType}";
+        var baseMessage = $"Invalid reading value for sensor {sensorId}: {readingValue}";
         
-        if (min.HasValue && max.HasValue)
+        if (!string.IsNullOrEmpty(expectedRange))
         {
-            return $"Invalid reading {value}{unit} from {sensor}. {reason}. " +
-                   $"Expected range: {min.Value} - {max.Value}{unit}.";
+            return $"{baseMessage}. Expected: {expectedRange}";
         }
         
-        return $"Invalid reading {value}{unit} from {sensor}. {reason}.";
-    }
-
-    /// <summary>
-    /// Creates an exception for out-of-range values.
-    /// </summary>
-    public static InvalidSensorReadingException OutOfRange(
-        Guid sensorId,
-        string sensorName,
-        string sensorType,
-        decimal value,
-        decimal min,
-        decimal max,
-        string unitType)
-    {
-        return new InvalidSensorReadingException(
-            sensorId,
-            sensorName,
-            sensorType,
-            value,
-            unitType,
-            "Value is outside the valid range",
-            min,
-            max);
-    }
-
-    /// <summary>
-    /// Creates an exception for invalid boolean values.
-    /// </summary>
-    public static InvalidSensorReadingException InvalidBoolean(
-        Guid sensorId,
-        string sensorName,
-        decimal value)
-    {
-        return new InvalidSensorReadingException(
-            sensorId,
-            sensorName,
-            "Boolean",
-            value,
-            "Boolean",
-            $"Boolean sensors must have values of 0 or 1. Received: {value}");
+        return baseMessage;
     }
 }

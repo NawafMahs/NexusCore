@@ -132,3 +132,4 @@ public sealed class SensorCalibrationCompletedEvent : DomainEvent
         public bool WithinTolerance { get; set; }
     }
 }
+

@@ -80,3 +80,4 @@ public sealed class RecipeVersionIncrementedEvent : DomainEvent
         return this;
     }
 }
+

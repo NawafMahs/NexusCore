@@ -45,3 +45,5 @@ public sealed class CompanyInactiveException : DomainException
             .WithDetail("Operation", attemptedOperation);
     }
 }
+
+

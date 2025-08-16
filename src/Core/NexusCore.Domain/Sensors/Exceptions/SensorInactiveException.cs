@@ -62,3 +62,5 @@ public sealed class SensorInactiveException : DomainException
         }
     }
 }
+
+

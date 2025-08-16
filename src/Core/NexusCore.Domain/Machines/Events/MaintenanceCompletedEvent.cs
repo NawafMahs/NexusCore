@@ -109,3 +109,4 @@ public sealed class MaintenanceCompletedEvent : DomainEvent
         return this;
     }
 }
+

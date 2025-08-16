@@ -57,3 +57,4 @@ public sealed class BranchRemovedEvent : DomainEvent
         RemainingBranches = remainingBranches;
     }
 }
+

@@ -86,3 +86,4 @@ public sealed class RecipeApprovedEvent : DomainEvent
         public string? Notes { get; set; }
     }
 }
+

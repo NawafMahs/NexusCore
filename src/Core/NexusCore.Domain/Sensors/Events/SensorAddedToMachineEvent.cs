@@ -105,3 +105,4 @@ public sealed class SensorAddedToMachineEvent : DomainEvent
         AddMetadata("TotalSensors", totalSensors);
     }
 }
+

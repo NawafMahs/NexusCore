@@ -41,3 +41,4 @@ public sealed class CompanyDeactivatedEvent : DomainEvent
         DeactivatedBy = deactivatedBy ?? throw new ArgumentNullException(nameof(deactivatedBy));
     }
 }
+

@@ -73,3 +73,5 @@ public sealed class ProductionInProgressException : DomainException
             .WithDetail("Operation", attemptedOperation);
     }
 }
+
+

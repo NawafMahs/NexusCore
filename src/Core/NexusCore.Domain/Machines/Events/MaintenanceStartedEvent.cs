@@ -75,3 +75,4 @@ public sealed class MaintenanceStartedEvent : DomainEvent
         AddMetadata("MaintenanceType", maintenanceType);
     }
 }
+

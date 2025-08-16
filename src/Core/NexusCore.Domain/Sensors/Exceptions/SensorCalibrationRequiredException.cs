@@ -107,3 +107,7 @@ public sealed class SensorCalibrationRequiredException : DomainException
         return $"{operation} cannot be performed on sensor '{sensorName}' because calibration is required.";
     }
 }
+
+
+
+

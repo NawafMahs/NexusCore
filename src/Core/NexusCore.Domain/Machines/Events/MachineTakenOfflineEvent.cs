@@ -67,3 +67,4 @@ public sealed class MachineTakenOfflineEvent : DomainEvent
         SetTriggeredBy(@operator);
     }
 }
+

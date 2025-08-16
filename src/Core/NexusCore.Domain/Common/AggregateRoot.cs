@@ -71,3 +71,4 @@ public abstract class AggregateRoot : BaseEntity
         return _domainEvents.Any();
     }
 }
+

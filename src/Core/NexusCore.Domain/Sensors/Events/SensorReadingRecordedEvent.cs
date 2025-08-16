@@ -99,3 +99,4 @@ public sealed class SensorReadingRecordedEvent : DomainEvent
         }
     }
 }
+

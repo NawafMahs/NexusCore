@@ -73,3 +73,4 @@ public sealed class RecipeNotApprovedException : DomainException
                "Only active and approved recipes can be used for production.";
     }
 }
+

@@ -138,7 +138,7 @@ public class SensorType : BaseEntity
     /// <param name="sensor">The sensor to register.</param>
     internal void RegisterSensor(Sensor sensor)
     {
-        if (sensor == null) throw new ArgumentNullException(nameof(sensor));
+        if (sensor is null) throw new ArgumentNullException(nameof(sensor));
         if (!_sensors.Contains(sensor))
         {
             _sensors.Add(sensor);
@@ -151,7 +151,7 @@ public class SensorType : BaseEntity
     /// <param name="sensor">The sensor to unregister.</param>
     internal void UnregisterSensor(Sensor sensor)
     {
-        if (sensor == null) throw new ArgumentNullException(nameof(sensor));
+        if (sensor is null) throw new ArgumentNullException(nameof(sensor));
         _sensors.Remove(sensor);
     }
 

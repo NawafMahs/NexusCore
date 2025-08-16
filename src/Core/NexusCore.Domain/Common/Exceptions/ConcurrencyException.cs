@@ -108,3 +108,4 @@ public sealed class ConcurrencyException : DomainException
             actualTimestamp.ToString("O"));
     }
 }
+

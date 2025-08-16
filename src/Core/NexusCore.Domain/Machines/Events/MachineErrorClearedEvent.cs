@@ -115,3 +115,4 @@ public sealed class MachineErrorClearedEvent : DomainEvent
         return this;
     }
 }
+

@@ -81,3 +81,5 @@ public sealed class MachineMaintenanceOverdueException : DomainException
                $"Maintenance was due on {nextMaintenanceDate:yyyy-MM-dd}.";
     }
 }
+
+

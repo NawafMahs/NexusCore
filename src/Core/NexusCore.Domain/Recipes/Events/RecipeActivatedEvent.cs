@@ -59,3 +59,4 @@ public sealed class RecipeActivatedEvent : DomainEvent
         AddMetadata("Approved", isApproved);
     }
 }
+

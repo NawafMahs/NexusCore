@@ -81,3 +81,4 @@ public sealed class MachineStatusChangedEvent : DomainEvent
         SetTriggeredBy(changedBy);
     }
 }
+

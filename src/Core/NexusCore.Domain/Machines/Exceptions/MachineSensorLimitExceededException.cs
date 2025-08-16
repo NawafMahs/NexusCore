@@ -59,3 +59,5 @@ public sealed class MachineSensorLimitExceededException : DomainException
             .WithDetail("AttemptedSensor", attemptedSensorName);
     }
 }
+
+

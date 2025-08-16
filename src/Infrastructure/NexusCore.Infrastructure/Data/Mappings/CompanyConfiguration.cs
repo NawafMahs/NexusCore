@@ -49,6 +49,11 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(c => c.CreatedAt)
                .IsRequired()
                .HasDefaultValueSql("GETUTCDATE()");
+               
+        // Configure the relationship with branches
+        builder.HasMany(c => c.Branches)
+               .WithOne()
+               .HasForeignKey("CompanyId")
+               .OnDelete(DeleteBehavior.Cascade);
     }
 }
-

@@ -24,7 +24,6 @@ C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\obj\Debug\net9.0\staticwe
 C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\obj\Debug\net9.0\staticwebassets.build.json.cache
 C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\obj\Debug\net9.0\staticwebassets.development.json
 C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\obj\Debug\net9.0\staticwebassets.build.endpoints.json
-C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\obj\Debug\net9.0\staticwebassets.upToDateCheck.txt
 C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\obj\Debug\net9.0\NexusCor.633EB7B6.Up2Date
 C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\obj\Debug\net9.0\NexusCore.Dashboard.API.dll
 C:\Users\Swb\Desktop\NexusCore\NexusCore.Dashboard.API\obj\Debug\net9.0\refint\NexusCore.Dashboard.API.dll

@@ -59,3 +59,4 @@ public sealed class RecipeStepNotFoundException : DomainException
             .WithDetail("Operation", attemptedOperation);
     }
 }
+

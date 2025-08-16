@@ -81,3 +81,4 @@ public sealed class EntityNotFoundException : DomainException
     /// </summary>
     public static EntityNotFoundException Branch(Guid id) => new("Branch", id);
 }
+

@@ -225,7 +225,7 @@ public class MachineOperationLog : BaseEntity
 
         AdditionalData = new EventData
         {
-            EventDataType = EventDataType.Pump,
+            EventDataType = ValuesObject.EventDataType.Pump,
             CustomData = JsonSerializer.Serialize(pumpData)
         };
     }
@@ -238,7 +238,7 @@ public class MachineOperationLog : BaseEntity
         AdditionalData = new EventData
         {
             RecipeRef = (int)recipeId.GetHashCode(), // Note: This should be properly handled with actual recipe ID
-            EventDataType = EventDataType.Recipe,
+            EventDataType = ValuesObject.EventDataType.Recipe,
             Temperature = targetTemp.HasValue ? Temperature.FromCelsius(targetTemp.Value) : null
         };
 
@@ -267,7 +267,7 @@ public class MachineOperationLog : BaseEntity
 
         AdditionalData = new EventData
         {
-            EventDataType = EventDataType.Sensor,
+            EventDataType = ValuesObject.EventDataType.Sensor,
             CustomData = JsonSerializer.Serialize(sensorData)
         };
     }

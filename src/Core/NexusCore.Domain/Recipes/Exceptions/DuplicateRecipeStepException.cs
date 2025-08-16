@@ -60,3 +60,4 @@ public sealed class DuplicateRecipeStepException : DomainException
             .WithDetail("AttemptedStep", newStepDescription);
     }
 }
+

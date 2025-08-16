@@ -61,3 +61,5 @@ public abstract class DomainException : Exception
         return $"[{ErrorCode}] {Message}";
     }
 }
+
+

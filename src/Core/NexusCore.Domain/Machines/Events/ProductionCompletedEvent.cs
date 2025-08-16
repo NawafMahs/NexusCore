@@ -115,3 +115,4 @@ public sealed class ProductionCompletedEvent : DomainEvent
         public string? QualityGrade { get; set; }
     }
 }
+

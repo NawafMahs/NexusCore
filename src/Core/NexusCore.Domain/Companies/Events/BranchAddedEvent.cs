@@ -49,3 +49,4 @@ public sealed class BranchAddedEvent : DomainEvent
         TotalBranches = totalBranches;
     }
 }
+
