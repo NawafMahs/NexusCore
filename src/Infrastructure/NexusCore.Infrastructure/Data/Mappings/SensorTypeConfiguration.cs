@@ -6,7 +6,6 @@ using NexusCore.Domain.Sensors.Entities;
 
 /// <summary>
 /// Entity Framework Core configuration for the <see cref="SensorType"/> entity.
-/// Defines table mapping, property constraints, default values, and other schema-related rules.
 /// </summary>
 public class SensorTypeConfiguration : IEntityTypeConfiguration<SensorType>
 {
@@ -21,8 +20,6 @@ public class SensorTypeConfiguration : IEntityTypeConfiguration<SensorType>
         // Map entity to "SensorTypes" table
         builder.ToTable("SensorTypes");
 
-       
-
         // Configure Name property: required, max length 100
         builder.Property(st => st.Name)
                .IsRequired()
@@ -33,12 +30,6 @@ public class SensorTypeConfiguration : IEntityTypeConfiguration<SensorType>
                .IsRequired()
                .HasMaxLength(500);
 
-        // Configure UnitType property as string
-        builder.Property(st => st.UnitType)
-               .HasConversion<string>()
-               .HasMaxLength(50)
-               .IsRequired();
-
         // Configure DefaultMinValue property: optional, precision and scale
         builder.Property(st => st.DefaultMinValue)
                .HasPrecision(18, 6);
@@ -47,24 +38,13 @@ public class SensorTypeConfiguration : IEntityTypeConfiguration<SensorType>
         builder.Property(st => st.DefaultMaxValue)
                .HasPrecision(18, 6);
 
-        // Configure DefaultCalibrationIntervalDays property: required
-        builder.Property(st => st.DefaultCalibrationIntervalDays)
-               .HasDefaultValue(90);
+        // Configure MeasurementUnit property
+        builder.Property(st => st.MeasurementUnit)
+               .IsRequired()
+               .HasMaxLength(50);
 
         // Configure IsActive property: default value is true
         builder.Property(st => st.IsActive)
                .HasDefaultValue(true);
-
-        // Configure CreatedAt property: required, default value is current UTC date/time
-        builder.Property(st => st.CreatedAt)
-               .IsRequired()
-               .HasDefaultValueSql("GETUTCDATE()");
-
-        // Configure collection relationships
-        builder.HasMany(st => st.Sensors)
-               .WithOne()
-               .HasForeignKey("SensorTypeRef")
-               .OnDelete(DeleteBehavior.Restrict);
     }
 }
-

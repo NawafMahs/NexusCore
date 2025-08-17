@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NexusCore.Utilities")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e9b723a13e1ceb83cfa88d82cfc339a109317ca2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e7556e88db1dd5f2b6e462a25fc0fe1ba5f36b78")]
 [assembly: System.Reflection.AssemblyProductAttribute("NexusCore.Utilities")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NexusCore.Utilities")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
