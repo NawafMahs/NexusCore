@@ -21,9 +21,6 @@ public class MachineSensorConfiguration : IEntityTypeConfiguration<MachineSensor
         // Map entity to "MachineSensors" table
         builder.ToTable("MachineSensors");
 
-        // Configure primary key
-        builder.HasKey(ms => ms.Id);
-
         // Configure Name property: required, max length 100
         builder.Property(ms => ms.Name)
                .IsRequired()
@@ -76,22 +73,21 @@ public class MachineSensorConfiguration : IEntityTypeConfiguration<MachineSensor
         builder.Property(ms => ms.SensorRef)
                .IsRequired();
                
-        // Configure relationships
+        // Configure relationships with NO ACTION to avoid cascade delete cycles
         builder.HasOne(ms => ms.Machine)
                .WithMany(m => m.Sensors)
                .HasForeignKey(ms => ms.MachineRef)
-               .OnDelete(DeleteBehavior.Cascade);
+               .OnDelete(DeleteBehavior.Cascade); // Using Cascade on one side only
                
         builder.HasOne(ms => ms.Sensor)
                .WithMany()
                .HasForeignKey(ms => ms.SensorRef)
-               .OnDelete(DeleteBehavior.Restrict);
+               .OnDelete(DeleteBehavior.NoAction); // Using NoAction to prevent multiple cascade paths
                
         // Configure collection relationships
         builder.HasMany(ms => ms.Readings)
                .WithOne()
-               .HasForeignKey("MachineSensorId")
+               .HasForeignKey("MachineSensorRef")
                .OnDelete(DeleteBehavior.Cascade);
     }
 }
-

@@ -2,9 +2,8 @@ namespace NexusCore.Infrastructure.Data.Mappings;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using NexusCore.Domain.Machines.Entities;
-using NexusCore.Domain.Machines.ValueObjects;
+using NexusCore.Infrastructure.Data.ValueConverters;
 
 /// <summary>
 /// Entity Framework Core configuration for the <see cref="Machine"/> entity.
@@ -23,9 +22,6 @@ public class MachineConfiguration : IEntityTypeConfiguration<Machine>
         // Map entity to "Machines" table
         builder.ToTable("Machines");
 
-        // Configure primary key
-        builder.HasKey(m => m.Id);
-
         // Configure SerialNumber property: required, max length 100
         builder.Property(m => m.SerialNumber)
                .IsRequired()
@@ -35,15 +31,13 @@ public class MachineConfiguration : IEntityTypeConfiguration<Machine>
         builder.Property(m => m.ModelNumber)
                .IsRequired()
                .HasMaxLength(100);
-               
-        // Configure Status as a shadow property with string conversion
-        builder.Property<string>("StatusName")
+
+        // Configure Status using a value converter
+        builder.Property(m => m.Status)
+               .HasConversion(new MachineStatusConverter())
                .HasColumnName("Status")
                .HasMaxLength(50)
                .IsRequired();
-
-        // Use shadow property access pattern for ValueObjects
-        builder.Property(m => m.Status).HasField("_status").HasColumnName("Status").IsRequired(false);
 
         // Configure IsActive property: default value is true
         builder.Property(m => m.IsActive)
@@ -82,37 +76,40 @@ public class MachineConfiguration : IEntityTypeConfiguration<Machine>
         // Configure foreign keys and relationships
         builder.Property(m => m.BranchRef)
                .IsRequired();
-               
+
         builder.Property(m => m.MachineTypeRef)
                .IsRequired();
-               
+
         // Configure relationships
         builder.HasOne(m => m.Branch)
                .WithMany()
                .HasForeignKey(m => m.BranchRef)
                .OnDelete(DeleteBehavior.Restrict);
-               
+
         builder.HasOne(m => m.Type)
                .WithMany()
                .HasForeignKey(m => m.MachineTypeRef)
                .OnDelete(DeleteBehavior.Restrict);
-               
+
         // Optional relationship with current recipe
-        builder.HasOne(m => m.CurrentRecipe)
-               .WithMany()
-               .HasForeignKey("CurrentRecipeId")
-               .IsRequired(false)
-               .OnDelete(DeleteBehavior.SetNull);
+        builder.Property(m => m.RecipeRef)
+               .IsRequired(false);  // Make the foreign key column nullable
                
+        builder.HasOne(m => m.CurrentRecipe)
+               .WithMany()  // Changed from r => r.Machines to avoid circular reference
+               .HasForeignKey(m => m.RecipeRef)
+               .IsRequired(false)
+               .OnDelete(DeleteBehavior.SetNull);  // Changed from Restrict to SetNull
+
         // Configure collection relationships
         builder.HasMany(m => m.Sensors)
-               .WithOne()
-               .HasForeignKey("MachineId")
-               .OnDelete(DeleteBehavior.Cascade);
-               
+               .WithOne(s => s.Machine)
+               .HasForeignKey(s => s.MachineRef);  // Fixed property name from SensorRef to MachineRef
+               // Not setting OnDelete here - let the other side control it
+
         builder.HasMany(m => m.OperationLogs)
-               .WithOne()
-               .HasForeignKey("MachineId")
-               .OnDelete(DeleteBehavior.Cascade);
+               .WithOne(ol => ol.Machine)
+               .HasForeignKey(ol => ol.MachineRef)
+               .OnDelete(DeleteBehavior.NoAction);  // Changed from Cascade to NoAction
     }
 }

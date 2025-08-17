@@ -21,9 +21,6 @@ public class BranchConfiguration : IEntityTypeConfiguration<Branch>
         // Map entity to "Branches" table
         builder.ToTable("Branches");
 
-        // Configure primary key
-        builder.HasKey(b => b.Id);
-
         // Configure Name property: required, max length 200
         builder.Property(b => b.Name)
                .IsRequired()
@@ -49,5 +46,11 @@ public class BranchConfiguration : IEntityTypeConfiguration<Branch>
         builder.Property(b => b.CreatedDate)
                .IsRequired()
                .HasDefaultValueSql("GETUTCDATE()");
+               
+        // Configure relationship with Company to avoid multiple cascade paths
+        builder.HasOne(b => b.Company)
+               .WithMany(c => c.Branches)
+               .HasForeignKey(b => b.CompanyRef)
+               .OnDelete(DeleteBehavior.Restrict);
     }
 }

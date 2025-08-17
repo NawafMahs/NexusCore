@@ -21,8 +21,7 @@ public class OutputTypeConfiguration : IEntityTypeConfiguration<OutputType>
         // Map entity to "OutputTypes" table
         builder.ToTable("OutputTypes");
 
-        // Configure primary key
-        builder.HasKey(ot => ot.Id);
+      
 
         // Configure Name property: required, max length 100
         builder.Property(ot => ot.Name)

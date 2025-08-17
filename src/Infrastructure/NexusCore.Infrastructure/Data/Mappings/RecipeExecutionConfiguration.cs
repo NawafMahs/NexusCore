@@ -21,8 +21,7 @@ public class RecipeExecutionConfiguration : IEntityTypeConfiguration<RecipeExecu
         // Map entity to "RecipeExecutions" table
         builder.ToTable("RecipeExecutions");
 
-        // Configure primary key
-        builder.HasKey(re => re.Id);
+       
 
         // Configure MachineRef property: required
         builder.Property(re => re.MachineRef)

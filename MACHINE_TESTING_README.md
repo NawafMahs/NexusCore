@@ -1,4 +1,4 @@
-# Testing Machine Communication with RabbitMQ
+ # Testing Machine Communication with RabbitMQ
 
 This guide explains how to test the RabbitMQ integration between your NexusCore system and machines written in Golang.
 

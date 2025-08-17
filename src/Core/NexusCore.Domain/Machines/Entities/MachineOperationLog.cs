@@ -1,4 +1,5 @@
 ﻿using NexusCore.Core.SharedKernel;
+using NexusCore.Domain.Recipes.Entities;
 using NexusCore.Domain.ValuesObject;
 using System.Text.Json;
 
@@ -13,11 +14,12 @@ public class MachineOperationLog : BaseEntity
     /// Gets the reference to the machine this log belongs to.
     /// </summary>
     public Guid MachineRef { get; private set; }
-
+  //  public Guid RecipeRef { get; set; }
     /// <summary>
     /// Gets the machine this log belongs to.
     /// </summary>
     public Machine Machine { get; private set; } = default!;
+    //public Recipe Recipe { get; set; } = default!;
 
     /// <summary>
     /// Gets the event type that occurred.
@@ -73,9 +75,9 @@ public class MachineOperationLog : BaseEntity
     /// <param name="triggeredBy">Who or what triggered this event.</param>
     /// <param name="severity">The severity level.</param>
     public MachineOperationLog(
-        Machine machine, 
+        Machine machine,
         EventTypeEnum eventType,
-        string description, 
+        string description,
         string triggeredBy,
         SeverityLevelEnum severity = SeverityLevelEnum.Info)
     {
@@ -104,20 +106,20 @@ public class MachineOperationLog : BaseEntity
     {
         Machine = machine ?? throw new ArgumentNullException(nameof(machine));
         MachineRef = machine.Id;
-        
+
         // Try to parse event type, default to SystemError if unknown
-        EventType = Enum.TryParse<EventTypeEnum>(eventTypeString, true, out var eventType) 
-            ? eventType 
+        EventType = Enum.TryParse<EventTypeEnum>(eventTypeString, true, out var eventType)
+            ? eventType
             : EventTypeEnum.SystemError;
-            
+
         SetDescription(description);
         TriggeredBy = eventTypeString ?? "System";
-        
+
         // Try to parse severity, default to Info if unknown
-        Severity = Enum.TryParse<SeverityLevelEnum>(severityString, true, out var severity) 
-            ? severity 
+        Severity = Enum.TryParse<SeverityLevelEnum>(severityString, true, out var severity)
+            ? severity
             : SeverityLevelEnum.Info;
-            
+
         LogTime = DateTime.UtcNow;
         IsAcknowledged = false;
     }
@@ -131,19 +133,19 @@ public class MachineOperationLog : BaseEntity
     /// Factory method to create an error log.
     /// </summary>
     public static MachineOperationLog CreateError(
-        Machine machine, 
+        Machine machine,
         EventTypeEnum eventType,
-        string description, 
+        string description,
         string triggeredBy,
         string? errorCode = null)
     {
         var log = new MachineOperationLog(machine, eventType, description, triggeredBy, SeverityLevelEnum.Error);
-        
+
         if (!string.IsNullOrEmpty(errorCode))
         {
             log.SetPumpErrorData(errorCode);
         }
-        
+
         return log;
     }
 
@@ -151,8 +153,8 @@ public class MachineOperationLog : BaseEntity
     /// Factory method to create a maintenance log.
     /// </summary>
     public static MachineOperationLog CreateMaintenanceLog(
-        Machine machine, 
-        string description, 
+        Machine machine,
+        string description,
         string technician,
         bool isStart)
     {
@@ -170,13 +172,13 @@ public class MachineOperationLog : BaseEntity
         bool isStart)
     {
         var eventType = isStart ? EventTypeEnum.BatchStart : EventTypeEnum.BatchComplete;
-        var description = isStart 
-            ? $"Started batch {batchNumber}" 
+        var description = isStart
+            ? $"Started batch {batchNumber}"
             : $"Completed batch {batchNumber}";
-            
+
         var log = new MachineOperationLog(machine, eventType, description, "Production", SeverityLevelEnum.Info);
         log.SetRecipeData(recipeId, batchNumber);
-        
+
         return log;
     }
 
@@ -187,7 +189,7 @@ public class MachineOperationLog : BaseEntity
     {
         if (string.IsNullOrWhiteSpace(description))
             throw new ArgumentException("Description cannot be empty.", nameof(description));
-            
+
         Description = description.Trim();
     }
 
@@ -200,7 +202,7 @@ public class MachineOperationLog : BaseEntity
     {
         if (IsAcknowledged)
             throw new InvalidOperationException("This log entry has already been acknowledged.");
-            
+
         if (string.IsNullOrWhiteSpace(acknowledgedBy))
             throw new ArgumentException("Acknowledged by cannot be empty.", nameof(acknowledgedBy));
 

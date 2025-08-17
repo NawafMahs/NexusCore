@@ -21,8 +21,7 @@ public class SensorReadingConfiguration : IEntityTypeConfiguration<SensorReading
         // Map entity to "SensorReadings" table
         builder.ToTable("SensorReadings");
 
-        // Configure primary key
-        builder.HasKey(sr => sr.Id);
+      
 
         // Configure SensorRef property: required
         builder.Property(sr => sr.SensorRef)

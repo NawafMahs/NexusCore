@@ -21,8 +21,7 @@ public class SensorConfiguration : IEntityTypeConfiguration<Sensor>
         // Map entity to "Sensors" table
         builder.ToTable("Sensors");
 
-        // Configure primary key
-        builder.HasKey(s => s.Id);
+
 
         // Configure SensorType enum property as string
         builder.Property(s => s.SensorType)
@@ -84,7 +83,7 @@ public class SensorConfiguration : IEntityTypeConfiguration<Sensor>
         // Configure collection relationships
         builder.HasMany(s => s.Readings)
                .WithOne()
-               .HasForeignKey("SensorId")
+               .HasForeignKey(sr => sr.SensorRef)
                .OnDelete(DeleteBehavior.Cascade);
     }
 }

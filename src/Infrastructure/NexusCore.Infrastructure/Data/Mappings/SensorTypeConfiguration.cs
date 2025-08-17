@@ -21,8 +21,7 @@ public class SensorTypeConfiguration : IEntityTypeConfiguration<SensorType>
         // Map entity to "SensorTypes" table
         builder.ToTable("SensorTypes");
 
-        // Configure primary key
-        builder.HasKey(st => st.Id);
+       
 
         // Configure Name property: required, max length 100
         builder.Property(st => st.Name)
@@ -64,7 +63,7 @@ public class SensorTypeConfiguration : IEntityTypeConfiguration<SensorType>
         // Configure collection relationships
         builder.HasMany(st => st.Sensors)
                .WithOne()
-               .HasForeignKey("SensorTypeId")
+               .HasForeignKey("SensorTypeRef")
                .OnDelete(DeleteBehavior.Restrict);
     }
 }

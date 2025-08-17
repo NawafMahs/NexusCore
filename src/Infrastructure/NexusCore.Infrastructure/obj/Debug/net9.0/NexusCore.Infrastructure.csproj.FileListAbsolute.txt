@@ -18,3 +18,5 @@ C:\Users\Swb\Desktop\NexusCore\src\Infrastructure\NexusCore.Infrastructure\obj\D
 C:\Users\Swb\Desktop\NexusCore\src\Infrastructure\NexusCore.Infrastructure\obj\Debug\net9.0\refint\NexusCore.Infrastructure.dll
 C:\Users\Swb\Desktop\NexusCore\src\Infrastructure\NexusCore.Infrastructure\obj\Debug\net9.0\NexusCore.Infrastructure.pdb
 C:\Users\Swb\Desktop\NexusCore\src\Infrastructure\NexusCore.Infrastructure\obj\Debug\net9.0\ref\NexusCore.Infrastructure.dll
+C:\Users\Swb\Desktop\NexusCore\src\Infrastructure\NexusCore.Infrastructure\bin\Debug\net9.0\NexusCore.Infrastructure.runtimeconfig.json
+C:\Users\Swb\Desktop\NexusCore\src\Infrastructure\NexusCore.Infrastructure\obj\Debug\net9.0\NexusCore.Infrastructure.genruntimeconfig.cache

@@ -21,8 +21,7 @@ public class MachineOutputConfiguration : IEntityTypeConfiguration<MachineOutput
         // Map entity to "MachineOutputs" table
         builder.ToTable("MachineOutputs");
 
-        // Configure primary key
-        builder.HasKey(mo => mo.Id);
+       
 
         // Configure MachineRef property: required
         builder.Property(mo => mo.MachineRef)

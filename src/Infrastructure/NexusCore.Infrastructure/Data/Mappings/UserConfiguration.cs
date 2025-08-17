@@ -21,14 +21,13 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         // Map entity to "Users" table
         builder.ToTable("Users");
 
-        // Configure primary key
-        builder.HasKey(u => u.Id);
+
 
         // Configure Username property: required, max length 50, unique
         builder.Property(u => u.Username)
                .IsRequired()
                .HasMaxLength(50);
-        
+
         builder.HasIndex(u => u.Username)
                .IsUnique();
 
@@ -36,7 +35,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Email)
                .IsRequired()
                .HasMaxLength(255);
-               
+
         builder.HasIndex(u => u.Email)
                .IsUnique();
 
@@ -60,11 +59,11 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         // Configure EmployeeId property: optional, max length 50
         builder.Property(u => u.EmployeeId)
                .HasMaxLength(50);
-               
+
         // Configure IsActive property: default value is true
         builder.Property(u => u.IsActive)
                .HasDefaultValue(true);
-               
+
         // Configure IsLocked property: default value is false
         builder.Property(u => u.IsLocked)
                .HasDefaultValue(false);
@@ -86,16 +85,16 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         // Configure ExpiresAt property: optional
         builder.Property(u => u.ExpiresAt);
-        
+
         // Configure collection relationships
         builder.HasMany(u => u.Sessions)
                .WithOne()
-               .HasForeignKey("UserId")
-               .OnDelete(DeleteBehavior.Cascade);
-               
+               .HasForeignKey(u => u.UserRef)
+               .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasMany(u => u.AuditLogs)
                .WithOne()
-               .HasForeignKey("UserId")
-               .OnDelete(DeleteBehavior.Cascade);
+               .HasForeignKey("AuditLogRef")
+               .OnDelete(DeleteBehavior.Restrict);
     }
 }

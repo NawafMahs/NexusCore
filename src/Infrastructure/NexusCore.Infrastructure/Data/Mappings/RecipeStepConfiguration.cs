@@ -21,9 +21,6 @@ public class RecipeStepConfiguration : IEntityTypeConfiguration<RecipeStep>
         // Map entity to "RecipeSteps" table
         builder.ToTable("RecipeSteps");
 
-        // Configure primary key
-        builder.HasKey(rs => rs.Id);
-
         // Configure RecipeRef property: required
         builder.Property(rs => rs.RecipeRef)
                .IsRequired();
@@ -45,15 +42,14 @@ public class RecipeStepConfiguration : IEntityTypeConfiguration<RecipeStep>
         builder.Property(rs => rs.TargetTemperature)
                .HasPrecision(10, 2);
 
-        // Configure relationships
+        // Configure relationships with Restrict to avoid multiple cascade paths
         builder.HasOne(rs => rs.Recipe)
                .WithMany(r => r.Steps)
                .HasForeignKey(rs => rs.RecipeRef)
-               .OnDelete(DeleteBehavior.Cascade);
+               .OnDelete(DeleteBehavior.Restrict);
                
         // Create a unique constraint for step number within a recipe
         builder.HasIndex(rs => new { rs.RecipeRef, rs.StepNumber })
                .IsUnique();
     }
 }
-

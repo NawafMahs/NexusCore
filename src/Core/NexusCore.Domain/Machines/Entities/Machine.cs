@@ -15,6 +15,7 @@ public class Machine : AggregateRoot
 {
     private readonly List<MachineSensor> _sensors = new();
     private readonly List<MachineOperationLog> _operationLogs = new();
+    private readonly List<Recipe> _recipes = new();
 
     /// <summary>
     /// Gets the unique serial number of the machine.
@@ -56,6 +57,7 @@ public class Machine : AggregateRoot
     /// </summary>
     public DateTime? NextMaintenanceDate { get; private set; }
 
+    public Guid? RecipeRef { get; set; }
     /// <summary>
     /// Gets the current recipe being used (if any).
     /// </summary>
@@ -98,6 +100,11 @@ public class Machine : AggregateRoot
     /// Gets the operation logs for this machine.
     /// </summary>
     public virtual IReadOnlyCollection<MachineOperationLog> OperationLogs => _operationLogs.AsReadOnly();
+
+    /// <summary>
+    /// Gets the recipes compatible with this machine.
+    /// </summary>
+    public virtual IReadOnlyCollection<Recipe> Recipes => _recipes.AsReadOnly();
 
     /// <summary>
     /// Protected parameterless constructor for ORM.
@@ -284,6 +291,10 @@ public class Machine : AggregateRoot
         if (!recipe.CanBeUsedForProduction())
             throw new InvalidOperationException("Recipe is not approved or active for production.");
 
+        // Check if recipe is compatible with this machine
+        if (!_recipes.Contains(recipe))
+            throw new InvalidOperationException("Recipe is not compatible with this machine.");
+
         CurrentRecipe = recipe;
         CurrentBatchNumber = batchNumber.Trim();
         ProductionStartedAt = DateTime.UtcNow;
@@ -409,6 +420,42 @@ public class Machine : AggregateRoot
         {
             _sensors.Remove(sensor);
             AddLog($"Sensor '{sensor.Name}' removed from machine", EventTypeEnum.SettingChange, removedBy);
+        }
+    }
+
+    /// <summary>
+    /// Associates a recipe with this machine.
+    /// </summary>
+    /// <param name="recipe">The recipe to add.</param>
+    /// <exception cref="ArgumentNullException">Thrown when recipe is null.</exception>
+    public void AddRecipe(Recipe recipe)
+    {
+        if (recipe == null) throw new ArgumentNullException(nameof(recipe));
+
+        // Prevent adding duplicates
+        if (_recipes.Any(r => r.Id == recipe.Id))
+            return;
+
+        _recipes.Add(recipe);
+        AddLog($"Recipe '{recipe.Name}' added to machine", EventTypeEnum.SettingChange, "System");
+    }
+
+    /// <summary>
+    /// Removes a recipe from this machine.
+    /// </summary>
+    /// <param name="recipeId">The ID of the recipe to remove.</param>
+    /// <param name="removedBy">Who is removing the recipe.</param>
+    public void RemoveRecipe(Guid recipeId, string removedBy)
+    {
+        var recipe = _recipes.FirstOrDefault(r => r.Id == recipeId);
+        if (recipe != null)
+        {
+            // Can't remove a recipe that's currently in use
+            if (CurrentRecipe != null && CurrentRecipe.Id == recipeId)
+                throw new InvalidOperationException("Cannot remove a recipe that is currently in use.");
+
+            _recipes.Remove(recipe);
+            AddLog($"Recipe '{recipe.Name}' removed from machine", EventTypeEnum.SettingChange, removedBy);
         }
     }
 
@@ -548,5 +595,4 @@ public class Machine : AggregateRoot
         var log = new MachineOperationLog(this, eventType, description, triggeredBy, severity);
         _operationLogs.Add(log);
     }
-
 }

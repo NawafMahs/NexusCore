@@ -15,6 +15,11 @@ public class Recipe : AggregateRoot
     private readonly List<RecipeStep> _steps = new();
 
     /// <summary>
+    /// Gets the machines that can use this recipe.
+    /// </summary>
+    public ICollection<Machine> Machines { get; private set; } = new List<Machine>();
+
+    /// <summary>
     /// Gets the recipe name.
     /// </summary>
     public string Name { get; private set; } = default!;
@@ -379,7 +384,34 @@ public class Recipe : AggregateRoot
         return IsActive && IsApproved && _steps.Any();
     }
 
+    /// <summary>
+    /// Adds a machine that can use this recipe.
+    /// </summary>
+    /// <param name="machine">The machine to add.</param>
+    public void AddMachine(Machine machine)
+    {
+        if (machine == null) throw new ArgumentNullException(nameof(machine));
+        
+        if (!((List<Machine>)Machines).Contains(machine))
+        {
+            ((List<Machine>)Machines).Add(machine);
+            machine.AddRecipe(this);
+        }
+    }
 
+    /// <summary>
+    /// Removes a machine from using this recipe.
+    /// </summary>
+    /// <param name="machine">The machine to remove.</param>
+    public void RemoveMachine(Machine machine)
+    {
+        if (machine == null) throw new ArgumentNullException(nameof(machine));
+        
+        if (((List<Machine>)Machines).Contains(machine))
+        {
+            ((List<Machine>)Machines).Remove(machine);
+        }
+    }
 }
 
 /// <summary>

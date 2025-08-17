@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NexusCore.Dashboard.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a7029b1cd2272516aab8c3c974b465d12f650639")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e9b723a13e1ceb83cfa88d82cfc339a109317ca2")]
 [assembly: System.Reflection.AssemblyProductAttribute("NexusCore.Dashboard.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NexusCore.Dashboard.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

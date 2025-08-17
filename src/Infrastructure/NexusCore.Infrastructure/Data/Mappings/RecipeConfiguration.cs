@@ -21,9 +21,6 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
         // Map entity to "Recipes" table
         builder.ToTable("Recipes");
 
-        // Configure primary key
-        builder.HasKey(r => r.Id);
-
         // Configure Name property: required, max length 100
         builder.Property(r => r.Name)
                .IsRequired()
@@ -101,8 +98,9 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
                
         builder.HasMany(r => r.OperationLogs)
                .WithOne()
-               .HasForeignKey("RecipeId")
+               .HasForeignKey("RecipeRef")
                .OnDelete(DeleteBehavior.SetNull);
+               
+        // Note: The many-to-many relationship with Machines is configured in MachineConfiguration
     }
 }
-
