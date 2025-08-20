@@ -21,3 +21,5 @@ public class AggregateRootConfiguration : IEntityTypeConfiguration<AggregateRoot
         builder.Ignore(e => e.DomainEvents);
     }
 }
+
+

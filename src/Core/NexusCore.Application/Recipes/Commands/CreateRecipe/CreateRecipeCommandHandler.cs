@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
+using NexusCore.Utilities;
 
 using NexusCore.Domain.Recipes.Entities;
 
@@ -77,14 +78,13 @@ public sealed class CreateRecipeCommandHandler : ICommandHandler<CreateRecipeCom
             // Save changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            _logger.LogInformation("Created new recipe {RecipeId} - {RecipeName} with code {RecipeCode}",
-                recipe.Id, recipe.Name, recipe.Code);
+            _logger.LogInformation(LogMessages.RecipeManagement.RecipeCreated, recipe.Id, recipe.Name, recipe.Code);
 
             return Result.Success(recipe.Id);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating recipe with code {RecipeCode}", request.Code);
+            _logger.LogError(ex, LogMessages.RecipeManagement.RecipeCreationFailed, request.Code);
             return Result.Failure<Guid>(Error.InternalServerError("An error occurred while creating the recipe."));
         }
     }

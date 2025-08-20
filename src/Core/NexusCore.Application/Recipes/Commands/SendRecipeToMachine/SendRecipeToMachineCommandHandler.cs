@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
+using NexusCore.Utilities;
 
 
 
@@ -89,15 +90,13 @@ public sealed class SendRecipeToMachineCommandHandler : ICommandHandler<SendReci
                 new Dictionary<string, object> { { "recipe", recipeCommand } },
                 request.InitiatedBy);
 
-            _logger.LogInformation("Sent recipe {RecipeId} - {RecipeName} to machine {MachineId} by {InitiatedBy}",
-                recipe.Id, recipe.Name, request.MachineId, request.InitiatedBy);
+            _logger.LogInformation(LogMessages.RecipeManagement.RecipeSentToMachine, recipe.Id, recipe.Name, request.MachineId, request.InitiatedBy);
 
             return Result.Success();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error sending recipe {RecipeId} to machine {MachineId}",
-                request.RecipeId, request.MachineId);
+            _logger.LogError(ex, LogMessages.RecipeManagement.RecipeSendingToMachineFailed, request.RecipeId, request.MachineId);
             return Result.Failure(Error.InternalServerError("An error occurred while sending the recipe to the machine."));
         }
     }

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
+using NexusCore.Utilities;
 
 namespace NexusCore.Application.MTI.Commands.ConnectMachine;
 
@@ -49,20 +50,18 @@ public sealed class ConnectMachineCommandHandler : ICommandHandler<ConnectMachin
 
             if (result.IsSuccess)
             {
-                _logger.LogInformation("Successfully connected to machine {MachineId} via {ConnectionType}",
-                    request.MachineId, request.ConnectionType);
+                _logger.LogInformation(LogMessages.MachineRegistration.ConnectionCompleted, request.MachineId, request.ConnectionType);
             }
             else
             {
-                _logger.LogWarning("Failed to connect to machine {MachineId}: {Error}",
-                    request.MachineId, result.Error.Message);
+                _logger.LogWarning(LogMessages.MachineRegistration.ConnectionWarning, request.MachineId, result.Error.Message);
             }
 
             return result;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error connecting to machine {MachineId}", request.MachineId);
+            _logger.LogError(ex, LogMessages.MachineRegistration.ConnectionFailed, request.MachineId);
             return Result.Failure(Error.InternalServerError($"An error occurred while connecting to machine {request.MachineId}."));
         }
     }

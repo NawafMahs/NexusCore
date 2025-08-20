@@ -4,6 +4,7 @@ using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
 using NexusCore.Core.Entities;
 using NexusCore.Core.Repositories;
+using NexusCore.Utilities;
 
 namespace NexusCore.Application.Machines.Queries.GetMachines;
 
@@ -39,8 +40,7 @@ public sealed class GetMachinesQueryHandler : IQueryHandler<GetMachinesQuery, Pa
     {
         try
         {
-            _logger.LogInformation("📋 بدء استعلام الآلات - الصفحة: {PageNumber}, الحجم: {PageSize}", 
-                request.PageNumber, request.PageSize);
+            _logger.LogInformation(LogMessages.Application.QueryStarted, "GetMachines");
 
             // بناء الاستعلام الأساسي
             var query = _context.MTIMachines.AsQueryable();
@@ -74,8 +74,7 @@ public sealed class GetMachinesQueryHandler : IQueryHandler<GetMachinesQuery, Pa
                 }
                 else
                 {
-                    _logger.LogDebug("🚫 تم استبعاد الآلة {MachineId} من النتائج - غير متصلة",
-                        machine.MachineId);
+                    _logger.LogDebug("Machine {MachineId} excluded from results - not connected", machine.MachineId);
                 }
             }
 
@@ -88,14 +87,14 @@ public sealed class GetMachinesQueryHandler : IQueryHandler<GetMachinesQuery, Pa
                 request.PageSize,
                 connectedMachinesCount);
 
-            _logger.LogInformation("✅ تم استرداد {ConnectedCount} آلة متصلة عبر RabbitMQ من أصل {DatabaseTotal} في قاعدة البيانات (الصفحة {Page} من {TotalPages})",
+            _logger.LogInformation("Retrieved {ConnectedCount} connected machines via RabbitMQ out of {DatabaseTotal} in database (Page {Page} of {TotalPages})",
                 machineDtos.Count, totalCount, request.PageNumber, result.TotalPages);
 
             return Result<PagedResult<MachineOverviewDto>>.Success(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في استعلام الآلات");
+            _logger.LogError(ex, LogMessages.Application.QueryFailed, "GetMachines");
             var error = new Error("Machines.Query.Failed",
                 $"فشل في استرداد قائمة الآلات: {ex.Message}");
             return Result.Failure<PagedResult<MachineOverviewDto>>(error);
@@ -223,7 +222,7 @@ public sealed class GetMachinesQueryHandler : IQueryHandler<GetMachinesQuery, Pa
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "⚠️ خطأ في التحقق من حالة الاتصال للآلة: {MachineId}", machine.MachineId);
+                                _logger.LogWarning(ex, "Error checking connection status for machine: {MachineId}", machine.MachineId);
             isConnected = false;
             connectionStatus = ConnectionStatus.Unknown;
         }

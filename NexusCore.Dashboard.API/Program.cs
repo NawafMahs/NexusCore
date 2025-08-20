@@ -1,14 +1,10 @@
-using System.Reflection;
 using FluentValidation;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
-using NexusCore.Application.Common.Behaviors;
 using NexusCore.Application.Common.Interfaces;
 using NexusCore.Dashboard.API.Services;
-using NexusCore.Infrastructure.Data;
 using NexusCore.Infrastructure.Messaging.RabbitMQ;
 using NexusCore.Infrastructure.MTI;
 using NexusCore.Infrastructure.Repositories;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,6 +38,7 @@ builder.Services.AddValidatorsFromAssembly(Assembly.Load("NexusCore.Application"
 
 // Add application services
 builder.Services.AddScoped<IMachineTelemetryService, MachineTelemetryService>();
+builder.Services.AddTransient<MachineRecipeResponseHandler>();
 
 // Add RabbitMQ Machine Service
 builder.Services.AddSingleton<NexusCore.Infrastructure.Messaging.RabbitMQ.RabbitMQMachineService>();
@@ -71,10 +68,12 @@ builder.Services.AddSingleton<NexusCore.Application.Common.Interfaces.IMachineCo
 // Add Background Services
 builder.Services.AddHostedService<NexusCore.Infrastructure.Messaging.RabbitMQ.MachineResponseBackgroundService>();
 
+// Note: MachineResponseConsumerService removed - now only on-demand consumption
+
 // Add Message-Triggered Registration Service
-builder.Services.AddSingleton<NexusCore.Infrastructure.Messaging.RabbitMQ.MessageTriggeredRegistrationService>();
-builder.Services.AddHostedService<NexusCore.Infrastructure.Messaging.RabbitMQ.MessageTriggeredRegistrationService>(provider =>
-    provider.GetRequiredService<NexusCore.Infrastructure.Messaging.RabbitMQ.MessageTriggeredRegistrationService>());
+builder.Services.AddSingleton<MessageTriggeredRegistrationService>();
+builder.Services.AddHostedService<MessageTriggeredRegistrationService>(provider =>
+    provider.GetRequiredService<MessageTriggeredRegistrationService>());
 
 // Add MTI Service
 builder.Services.AddSingleton<IMTIService, MTIService>();

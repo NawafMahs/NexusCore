@@ -1,9 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using NexusCore.Infrastructure.Messaging.Models;
+using NexusCore.Domain.Messaging.Models;
 
 namespace NexusCore.Infrastructure.Messaging.RabbitMQ
 {

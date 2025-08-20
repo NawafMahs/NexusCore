@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using NexusCore.Utilities;
 
 namespace NexusCore.Application.Common.Behaviors;
 
@@ -32,7 +33,7 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         var requestName = typeof(TRequest).Name;
         var stopwatch = Stopwatch.StartNew();
 
-        _logger.LogInformation("Starting request {RequestName}", requestName);
+        _logger.LogInformation(LogMessages.Application.RequestStarted, requestName);
 
         try
         {
@@ -43,13 +44,11 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
 
             if (elapsedMilliseconds > 500) // Log slow requests
             {
-                _logger.LogWarning("Slow request {RequestName} completed in {ElapsedMilliseconds}ms",
-                    requestName, elapsedMilliseconds);
+                _logger.LogWarning(LogMessages.Application.RequestSlow, requestName, elapsedMilliseconds);
             }
             else
             {
-                _logger.LogInformation("Request {RequestName} completed in {ElapsedMilliseconds}ms",
-                    requestName, elapsedMilliseconds);
+                _logger.LogInformation(LogMessages.Application.RequestCompleted, requestName, elapsedMilliseconds);
             }
 
             return response;
@@ -57,8 +56,7 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         catch (Exception ex)
         {
             stopwatch.Stop();
-            _logger.LogError(ex, "Request {RequestName} failed after {ElapsedMilliseconds}ms",
-                requestName, stopwatch.ElapsedMilliseconds);
+            _logger.LogError(ex, LogMessages.Application.RequestFailed, requestName, stopwatch.ElapsedMilliseconds);
             throw;
         }
     }

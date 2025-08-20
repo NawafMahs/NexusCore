@@ -31,4 +31,8 @@
     <ProjectReference Include="..\..\Core\NexusCore.Application\NexusCore.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Messaging\Models\" />
+  </ItemGroup>
+
 </Project>

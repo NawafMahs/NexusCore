@@ -9,6 +9,7 @@ using NexusCore.Domain.Machines.Entities;
 using NexusCore.Domain.Machines.ValueObjects;
 using NexusCore.Domain.Sensors.Entities;
 using NexusCore.Infrastructure.Data;
+using NexusCore.Utilities;
 
 namespace NexusCore.Dashboard.API.Services
 {
@@ -64,7 +65,7 @@ namespace NexusCore.Dashboard.API.Services
                 
                 if (machine == null)
                 {
-                    _logger.LogWarning("Machine with serial number {SerialNumber} not found", telemetry.MachineId);
+                    _logger.LogWarning(LogMessages.Telemetry.MachineNotFound, telemetry.MachineId);
                     
                     return new MachineTelemetryResponseDto
                     {
@@ -100,7 +101,7 @@ namespace NexusCore.Dashboard.API.Services
                                     machine.CompleteStartup("Telemetry System");
                                 }
                                 catch (Exception ex) {
-                                    _logger.LogWarning(ex, "Could not transition machine to idle state");
+                                    _logger.LogWarning(ex, LogMessages.Telemetry.StateTransitionFailed);
                                 }
                             }
                         }
@@ -138,7 +139,7 @@ namespace NexusCore.Dashboard.API.Services
                         break;
                     default:
                         // Unknown status, just log it
-                        _logger.LogWarning("Unknown machine status: {Status}", statusName);
+                        _logger.LogWarning(LogMessages.Telemetry.UnknownMachineStatus, statusName);
                         break;
                 }
 
@@ -159,7 +160,7 @@ namespace NexusCore.Dashboard.API.Services
                     else
                     {
                         _logger.LogWarning(
-                            "Sensor {SensorName} not found on machine {MachineId}", 
+                            LogMessages.Telemetry.SensorNotFound, 
                             sensorName, 
                             telemetry.MachineId);
                     }
@@ -169,7 +170,7 @@ namespace NexusCore.Dashboard.API.Services
                 await _dbContext.SaveChangesAsync();
 
                 _logger.LogInformation(
-                    "Processed telemetry from machine {MachineId} with {SensorCount} sensor readings", 
+                    LogMessages.Telemetry.TelemetryProcessed, 
                     telemetry.MachineId, 
                     telemetry.SensorReadings.Count);
 
@@ -182,7 +183,7 @@ namespace NexusCore.Dashboard.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error processing telemetry from machine {MachineId}", telemetry?.MachineId);
+                _logger.LogError(ex, LogMessages.Telemetry.TelemetryProcessingFailed, telemetry?.MachineId);
                 
                 return new MachineTelemetryResponseDto
                 {

@@ -4,6 +4,7 @@ using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
 using NexusCore.Core.Entities;
 using NexusCore.Core.MTI;
+using NexusCore.Utilities;
 
 namespace NexusCore.Application.Machines.Commands.RegisterMachine;
 
@@ -35,7 +36,7 @@ public sealed class RegisterMachineCommandHandler : ICommandHandler<RegisterMach
     {
         try
         {
-            _logger.LogInformation("🔧 بدء تسجيل الآلة: {MachineId}", request.MachineId);
+            _logger.LogInformation(LogMessages.MachineRegistration.RegistrationStarted, request.MachineId);
 
             // التحقق من وجود الآلة مسبقاً
             var existingMachine = await _context.MTIMachines
@@ -49,13 +50,13 @@ public sealed class RegisterMachineCommandHandler : ICommandHandler<RegisterMach
                 // إنشاء آلة جديدة
                 machine = CreateNewMachine(request);
                 _context.MTIMachines.Add(machine);
-                _logger.LogInformation("➕ إنشاء آلة جديدة: {MachineId}", request.MachineId);
+                _logger.LogInformation(LogMessages.MachineRegistration.NewMachineCreated, request.MachineId);
             }
             else
             {
                 // تحديث الآلة الموجودة
                 machine = UpdateExistingMachine(existingMachine!, request);
-                _logger.LogInformation("🔄 تحديث الآلة الموجودة: {MachineId}", request.MachineId);
+                _logger.LogInformation(LogMessages.MachineRegistration.ExistingMachineUpdated, request.MachineId);
             }
 
             // حفظ التغييرات
@@ -63,14 +64,14 @@ public sealed class RegisterMachineCommandHandler : ICommandHandler<RegisterMach
 
             var dto = MapToDto(machine);
 
-            _logger.LogInformation("✅ تم تسجيل الآلة بنجاح: {MachineId} - ID: {Id}", 
+            _logger.LogInformation(LogMessages.MachineRegistration.RegistrationCompleted, 
                 request.MachineId, machine.Id);
 
             return Result<MachineRegistrationResultDto>.Success(dto);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في تسجيل الآلة: {MachineId}", request.MachineId);
+            _logger.LogError(ex, LogMessages.MachineRegistration.RegistrationFailed, request.MachineId);
             var error = new Error("Machine.Registration.Failed",
                 $"فشل في تسجيل الآلة: {ex.Message}");
             return Result.Failure<MachineRegistrationResultDto>(error);

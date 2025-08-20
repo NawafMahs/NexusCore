@@ -1,9 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using NexusCore.Application.Common.Interfaces;
-using NexusCore.Infrastructure.Messaging.Models;
+using NexusCore.Domain.Messaging.Models;
+using NexusCore.Utilities;
 
 namespace NexusCore.Infrastructure.Messaging
 {
@@ -55,7 +53,7 @@ namespace NexusCore.Infrastructure.Messaging
                 HandleCommandAckMessage,
                 "#");  // All routing keys
                 
-            _logger.LogInformation("Machine messaging service initialized");
+            _logger.LogInformation(LogMessages.MachineMessaging.ServiceInitialized);
         }
 
         /// <summary>
@@ -107,8 +105,8 @@ namespace NexusCore.Infrastructure.Messaging
                 $"{machineId}.{commandType}");  // Routing key: machineId.commandType
                 
             _logger.LogInformation(
-                "Command {CommandType} sent to machine {MachineId} by {InitiatedBy}", 
-                commandType, machineId, initiatedBy);
+                LogMessages.MachineMessaging.CommandSent, 
+                commandType, machineId);
         }
 
         /// <summary>
@@ -139,7 +137,7 @@ namespace NexusCore.Infrastructure.Messaging
                 machineId);  // Routing key: machineId
                 
             _logger.LogDebug(
-                "Telemetry published for machine {MachineId} with status {Status}", 
+                LogMessages.MachineMessaging.TelemetryPublished, 
                 machineId, status);
         }
 
@@ -171,14 +169,14 @@ namespace NexusCore.Infrastructure.Messaging
                 machineId);  // Routing key: machineId
                 
             _logger.LogDebug(
-                "Command acknowledgment published for machine {MachineId}, command {CommandId}, success: {Success}", 
+                LogMessages.MachineMessaging.CommandAckPublished, 
                 machineId, commandMessageId, success);
         }
 
         private Task HandleTelemetryMessage(MachineTelemetryMessage message)
         {
             _logger.LogDebug(
-                "Telemetry received from machine {MachineId} with status {Status}", 
+                LogMessages.MachineMessaging.TelemetryReceived, 
                 message.MachineId, message.Status);
                 
             // Raise the event
@@ -190,7 +188,7 @@ namespace NexusCore.Infrastructure.Messaging
         private async Task HandleCommandAckMessage(MachineCommandAckMessage message)
         {
             _logger.LogDebug(
-                "Command acknowledgment received from machine {MachineId}, command {CommandId}, success: {Success}", 
+                LogMessages.MachineMessaging.CommandAckReceived, 
                 message.MachineId, message.CommandMessageId, message.Success);
                 
             // Find and invoke the callback, if any
@@ -202,7 +200,7 @@ namespace NexusCore.Infrastructure.Messaging
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error in command acknowledgment callback");
+                    _logger.LogError(ex, LogMessages.MachineMessaging.CommandCallbackError);
                 }
                 finally
                 {

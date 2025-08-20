@@ -21,6 +21,8 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         // Map entity to "Companies" table
         builder.ToTable("Companies");
 
+       
+
         // Configure Name property: required, max length 200
         builder.Property(c => c.Name)
                .IsRequired()
@@ -46,5 +48,11 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(c => c.CreatedAt)
                .IsRequired()
                .HasDefaultValueSql("GETUTCDATE()");
+               
+        // Configure the relationship with branches
+        builder.HasMany(c => c.Branches)
+               .WithOne()
+               .HasForeignKey("CompanyId")
+               .OnDelete(DeleteBehavior.Cascade);
     }
 }

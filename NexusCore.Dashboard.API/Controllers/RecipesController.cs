@@ -6,6 +6,9 @@ using NexusCore.Application.Recipes.Queries.GetRecipes;
 using NexusCore.Core.Common;
 using NexusCore.Core.Repositories;
 using NexusCore.Infrastructure.Messaging.RabbitMQ;
+using NexusCore.Utilities;
+using RecipeDtoApp = NexusCore.Application.Recipes.Queries.GetRecipes.RecipeDto;
+using RecipeDtoInfra = NexusCore.Infrastructure.Messaging.RabbitMQ.RecipeDto;
 
 namespace NexusCore.Dashboard.API.Controllers;
 
@@ -48,7 +51,7 @@ public class RecipesController : ControllerBase
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A paginated list of recipes.</returns>
     [HttpGet]
-    public async Task<ActionResult<PagedResult<RecipeDto>>> GetRecipes(
+    public async Task<ActionResult<PagedResult<RecipeDtoApp>>> GetRecipes(
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 20,
         [FromQuery] bool includeInactive = false,
@@ -72,7 +75,7 @@ public class RecipesController : ControllerBase
         if (result.IsSuccess)
             return Ok(result.Value);
 
-        return HandleError<PagedResult<RecipeDto>>(result.Error);
+        return HandleError<PagedResult<RecipeDtoApp>>(result.Error);
     }
 
     /// <summary>
@@ -101,7 +104,7 @@ public class RecipesController : ControllerBase
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The recipe details.</returns>
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<RecipeDto>> GetRecipe(
+    public async Task<ActionResult<RecipeDtoApp>> GetRecipe(
         Guid id,
         CancellationToken cancellationToken = default)
     {
@@ -121,7 +124,7 @@ public class RecipesController : ControllerBase
             return recipe != null ? Ok(recipe) : NotFound($"Recipe with ID {id} not found.");
         }
 
-        return HandleError<RecipeDto>(result.Error);
+        return HandleError<RecipeDtoApp>(result.Error);
     }
 
     /// <summary>
@@ -134,7 +137,7 @@ public class RecipesController : ControllerBase
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A paginated list of recipes compatible with the machine.</returns>
     [HttpGet("machine/{machineId}")]
-    public async Task<ActionResult<PagedResult<RecipeDto>>> GetRecipesByMachine(
+    public async Task<ActionResult<PagedResult<RecipeDtoApp>>> GetRecipesByMachine(
         string machineId,
         [FromQuery] int pageNumber = 1,
         [FromQuery] int pageSize = 20,
@@ -142,14 +145,14 @@ public class RecipesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("📋 طلب وصفات للآلة: {MachineId}", machineId);
+            _logger.LogInformation(LogMessages.RecipeManagement.RecipeRequestForMachine, machineId);
 
             // التحقق من اتصال RabbitMQ أولاً
             var connectionStatus = await _connectionValidator.GetConnectionStatusAsync(machineId, cancellationToken);
 
             if (!connectionStatus.IsSuccess)
             {
-                _logger.LogWarning("❌ فشل في التحقق من حالة اتصال الآلة: {MachineId} - {Error}",
+                _logger.LogWarning(LogMessages.RecipeManagement.MachineConnectionCheckFailed,
                     machineId, connectionStatus.Error.Message);
 
                 return StatusCode(500, new
@@ -164,7 +167,7 @@ public class RecipesController : ControllerBase
 
             if (connectionStatus.Value != MachineConnectionStatus.Connected)
             {
-                _logger.LogWarning("⚠️ الآلة غير متصلة عبر RabbitMQ: {MachineId} - الحالة: {Status}",
+                _logger.LogWarning(LogMessages.RecipeManagement.MachineNotConnected,
                     machineId, connectionStatus.Value);
 
                 return BadRequest(new
@@ -178,7 +181,7 @@ public class RecipesController : ControllerBase
                 });
             }
 
-            _logger.LogInformation("✅ تم التحقق من اتصال RabbitMQ للآلة: {MachineId}", machineId);
+            _logger.LogInformation(LogMessages.RecipeManagement.MachineConnectionVerified, machineId);
 
             var query = new GetRecipesQuery
             {
@@ -195,16 +198,16 @@ public class RecipesController : ControllerBase
 
             if (result.IsSuccess)
             {
-                _logger.LogInformation("📋 تم استرداد {Count} وصفة للآلة المتصلة: {MachineId}",
+                _logger.LogInformation(LogMessages.RecipeManagement.RecipesRetrievedForConnectedMachine,
                     result.Value.Items.Count(), machineId);
                 return Ok(result.Value);
             }
 
-            return HandleError<PagedResult<RecipeDto>>(result.Error);
+            return HandleError<PagedResult<RecipeDtoApp>>(result.Error);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في الحصول على وصفات الآلة: {MachineId}", machineId);
+            _logger.LogError(ex, LogMessages.RecipeManagement.RecipeRetrievalForMachineFailed, machineId);
             return StatusCode(500, new
             {
                 Error = "Internal.Server.Error",
@@ -229,7 +232,7 @@ public class RecipesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("🧪 طلب إرسال وصفة تجريبية للآلة: {MachineId}", machineId);
+            _logger.LogInformation(LogMessages.RecipeManagement.TestRecipeRequest, machineId);
 
             // التحقق من اتصال RabbitMQ أولاً
             var connectionValidation = await ValidateRabbitMQConnectionForRecipe(machineId, cancellationToken);
@@ -263,7 +266,7 @@ public class RecipesController : ControllerBase
                 sampleRecipe,
                 "dashboard-test@nexuscore.com");
 
-            _logger.LogInformation("✅ تم إرسال الوصفة التجريبية بنجاح للآلة: {MachineId}", machineId);
+            _logger.LogInformation(LogMessages.RecipeManagement.TestRecipeSent, machineId);
 
             return Ok(new {
                 message = $"تم إرسال الوصفة التجريبية بنجاح للآلة '{machineId}' عبر RabbitMQ.",
@@ -274,7 +277,7 @@ public class RecipesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في إرسال الوصفة التجريبية للآلة: {MachineId}", machineId);
+            _logger.LogError(ex, LogMessages.RecipeManagement.TestRecipeSendingFailed, machineId);
             return StatusCode(500, new
             {
                 Error = "Recipe.Send.Failed",
@@ -304,7 +307,7 @@ public class RecipesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("📤 طلب إرسال الوصفة {RecipeId} للآلة: {MachineId} بواسطة: {InitiatedBy}",
+            _logger.LogInformation(LogMessages.RecipeManagement.RecipeSendRequest,
                 id, machineId, request.InitiatedBy);
 
             // التحقق من اتصال RabbitMQ أولاً
@@ -325,7 +328,7 @@ public class RecipesController : ControllerBase
 
             if (result.IsSuccess)
             {
-                _logger.LogInformation("✅ تم إرسال الوصفة {RecipeId} بنجاح للآلة: {MachineId}", id, machineId);
+                _logger.LogInformation(LogMessages.RecipeManagement.RecipeSentSuccessfully, id, machineId);
                 return Ok(new
                 {
                     Message = $"تم إرسال الوصفة للآلة '{machineId}' بنجاح عبر RabbitMQ.",
@@ -336,14 +339,14 @@ public class RecipesController : ControllerBase
                 });
             }
 
-            _logger.LogWarning("⚠️ فشل في إرسال الوصفة {RecipeId} للآلة: {MachineId} - {Error}",
+            _logger.LogWarning(LogMessages.RecipeManagement.RecipeSendingWarning,
                 id, machineId, result.Error.Message);
 
             return HandleError(result.Error);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في إرسال الوصفة {RecipeId} للآلة: {MachineId}", id, machineId);
+            _logger.LogError(ex, LogMessages.RecipeManagement.RecipeSendingError, id, machineId);
             return StatusCode(500, new
             {
                 Error = "Recipe.Send.Error",
@@ -404,7 +407,7 @@ public class RecipesController : ControllerBase
     {
         try
         {
-            _logger.LogDebug("🔍 التحقق من اتصال RabbitMQ للوصفة - الآلة: {MachineId}", machineId);
+            _logger.LogDebug(LogMessages.RecipeManagement.RabbitMQConnectionCheck, machineId);
 
             // التحقق من حالة الاتصال
             var connectionStatus = await _connectionValidator.GetConnectionStatusAsync(machineId, cancellationToken);
@@ -426,7 +429,7 @@ public class RecipesController : ControllerBase
 
             if (connectionStatus.Value != MachineConnectionStatus.Connected)
             {
-                _logger.LogWarning("⚠️ الآلة غير متصلة عبر RabbitMQ: {MachineId} - الحالة: {Status}",
+                _logger.LogWarning(LogMessages.RecipeManagement.MachineNotConnected,
                     machineId, connectionStatus.Value);
 
                 return BadRequest(new
@@ -446,7 +449,7 @@ public class RecipesController : ControllerBase
 
             if (!pingResult.IsSuccess)
             {
-                _logger.LogWarning("❌ فشل في ping الآلة: {MachineId} - {Error}",
+                _logger.LogWarning(LogMessages.RecipeManagement.MachinePingFailed,
                     machineId, pingResult.Error.Message);
 
                 return StatusCode(500, new
@@ -461,7 +464,7 @@ public class RecipesController : ControllerBase
 
             if (!pingResult.Value.IsResponsive)
             {
-                _logger.LogWarning("⚠️ الآلة لا تستجيب للـ ping: {MachineId} - {Error}",
+                _logger.LogWarning(LogMessages.RecipeManagement.MachineNotResponding,
                     machineId, pingResult.Value.ErrorMessage);
 
                 return BadRequest(new
@@ -476,14 +479,14 @@ public class RecipesController : ControllerBase
                 });
             }
 
-            _logger.LogDebug("✅ تم التحقق من اتصال RabbitMQ بنجاح للآلة: {MachineId} - استجابة: {ResponseTime}ms",
+            _logger.LogDebug(LogMessages.RecipeManagement.RabbitMQConnectionVerified,
                 machineId, pingResult.Value.ResponseTimeMs);
 
             return null; // لا توجد أخطاء
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في التحقق من اتصال RabbitMQ للوصفة - الآلة: {MachineId}", machineId);
+            _logger.LogError(ex, LogMessages.RecipeManagement.RabbitMQConnectionCheckFailed, machineId);
             return StatusCode(500, new
             {
                 Error = "RabbitMQ.Validation.Error",

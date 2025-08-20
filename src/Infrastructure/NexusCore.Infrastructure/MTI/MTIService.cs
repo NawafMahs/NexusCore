@@ -4,6 +4,7 @@ using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
 using NexusCore.Core.MTI;
 using NexusCore.Infrastructure.Messaging.RabbitMQ;
+using NexusCore.Utilities;
 
 namespace NexusCore.Infrastructure.MTI;
 
@@ -94,14 +95,13 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
 
 
 
-            _logger.LogInformation("Successfully connected to machine {MachineId} via {ConnectionType} and sent RabbitMQ command",
-                machineId, connectionParams.ConnectionType);
+            _logger.LogInformation(LogMessages.MachineRegistration.ConnectionCompleted, machineId, connectionParams.ConnectionType);
 
             return Result.Success();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error connecting to machine {MachineId}", machineId);
+            _logger.LogError(ex, LogMessages.MachineRegistration.ConnectionFailed, machineId);
             
             if (_connections.TryGetValue(machineId, out var connection))
             {
@@ -137,13 +137,13 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
 
 
 
-            _logger.LogInformation("Successfully disconnected from machine {MachineId} and sent RabbitMQ command", machineId);
+            _logger.LogInformation(LogMessages.MachineRegistration.DisconnectionCompleted, machineId);
 
             return Result.Success();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error disconnecting from machine {MachineId}", machineId);
+            _logger.LogError(ex, LogMessages.MachineRegistration.DisconnectionFailed, machineId);
             return Result.Failure(Error.InternalServerError($"Failed to disconnect from machine {machineId}: {ex.Message}"));
         }
     }
@@ -331,7 +331,7 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
                 if (connection.Status == MTIConnectionStatus.Connected &&
                     now - connection.LastActivity > timeout)
                 {
-                    _logger.LogWarning("Machine {MachineId} connection timed out", kvp.Key);
+                    _logger.LogWarning(LogMessages.MachineRegistration.ConnectionTimeout, kvp.Key);
                     
                     var oldStatus = connection.Status;
                     connection.Status = MTIConnectionStatus.Error;
@@ -343,7 +343,7 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error during health check");
+            _logger.LogError(ex, LogMessages.MachineRegistration.HealthCheckError);
         }
     }
 
@@ -364,7 +364,7 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error disconnecting machine {MachineId} during disposal", machineId);
+                _logger.LogError(ex, LogMessages.MachineRegistration.DisposalError, machineId);
             }
         }
 

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
 using NexusCore.Core.Repositories;
+using NexusCore.Utilities;
 
 using NexusCore.Domain.Recipes.Entities;
 
@@ -52,14 +53,13 @@ public sealed class GetRecipesQueryHandler : IQueryHandler<GetRecipesQuery, Page
                 pagedRecipes.PageSize,
                 pagedRecipes.TotalCount);
 
-            _logger.LogInformation("Retrieved {Count} recipes (page {PageNumber} of {TotalPages})",
-                result.Items.Count(), result.PageNumber, result.TotalPages);
+            _logger.LogInformation(LogMessages.RecipeManagement.RecipeRetrieved, result.Items.Count());
 
             return Result.Success(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error retrieving recipes");
+            _logger.LogError(ex, LogMessages.RecipeManagement.RecipeRetrievalFailed);
             return Result.Failure<PagedResult<RecipeDto>>(
                 Error.InternalServerError("An error occurred while retrieving recipes."));
         }

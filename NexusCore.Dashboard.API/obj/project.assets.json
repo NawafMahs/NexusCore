@@ -5688,41 +5688,49 @@
     ]
   },
   "packageFolders": {
-    "/home/nawaf/.nuget/packages/": {}
+    "C:\\Users\\Swb\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/media/nawaf/D/Projects/nexuscore/NexusCore.Dashboard.API/NexusCore.Dashboard.API.csproj",
+      "projectUniqueName": "C:\\Users\\Swb\\Desktop\\NexusCore\\NexusCore.Dashboard.API\\NexusCore.Dashboard.API.csproj",
       "projectName": "NexusCore.Dashboard.API",
-      "projectPath": "/media/nawaf/D/Projects/nexuscore/NexusCore.Dashboard.API/NexusCore.Dashboard.API.csproj",
-      "packagesPath": "/home/nawaf/.nuget/packages/",
-      "outputPath": "/media/nawaf/D/Projects/nexuscore/NexusCore.Dashboard.API/obj/",
+      "projectPath": "C:\\Users\\Swb\\Desktop\\NexusCore\\NexusCore.Dashboard.API\\NexusCore.Dashboard.API.csproj",
+      "packagesPath": "C:\\Users\\Swb\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Swb\\Desktop\\NexusCore\\NexusCore.Dashboard.API\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "/home/nawaf/.nuget/NuGet/NuGet.Config"
+        "C:\\Users\\Swb\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net9.0": {
           "targetAlias": "net9.0",
           "projectReferences": {
-            "/media/nawaf/D/Projects/nexuscore/src/Core/NexusCore.Application/NexusCore.Application.csproj": {
-              "projectPath": "/media/nawaf/D/Projects/nexuscore/src/Core/NexusCore.Application/NexusCore.Application.csproj"
+            "C:\\Users\\Swb\\Desktop\\NexusCore\\src\\Core\\NexusCore.Application\\NexusCore.Application.csproj": {
+              "projectPath": "C:\\Users\\Swb\\Desktop\\NexusCore\\src\\Core\\NexusCore.Application\\NexusCore.Application.csproj"
             },
-            "/media/nawaf/D/Projects/nexuscore/src/Core/NexusCore.Core/NexusCore.Core.csproj": {
-              "projectPath": "/media/nawaf/D/Projects/nexuscore/src/Core/NexusCore.Core/NexusCore.Core.csproj"
+            "C:\\Users\\Swb\\Desktop\\NexusCore\\src\\Core\\NexusCore.Core\\NexusCore.Core.csproj": {
+              "projectPath": "C:\\Users\\Swb\\Desktop\\NexusCore\\src\\Core\\NexusCore.Core\\NexusCore.Core.csproj"
             },
-            "/media/nawaf/D/Projects/nexuscore/src/Core/NexusCore.Domain/NexusCore.Domain.csproj": {
-              "projectPath": "/media/nawaf/D/Projects/nexuscore/src/Core/NexusCore.Domain/NexusCore.Domain.csproj"
+            "C:\\Users\\Swb\\Desktop\\NexusCore\\src\\Core\\NexusCore.Domain\\NexusCore.Domain.csproj": {
+              "projectPath": "C:\\Users\\Swb\\Desktop\\NexusCore\\src\\Core\\NexusCore.Domain\\NexusCore.Domain.csproj"
             },
-            "/media/nawaf/D/Projects/nexuscore/src/Infrastructure/NexusCore.Infrastructure/NexusCore.Infrastructure.csproj": {
-              "projectPath": "/media/nawaf/D/Projects/nexuscore/src/Infrastructure/NexusCore.Infrastructure/NexusCore.Infrastructure.csproj"
+            "C:\\Users\\Swb\\Desktop\\NexusCore\\src\\Infrastructure\\NexusCore.Infrastructure\\NexusCore.Infrastructure.csproj": {
+              "projectPath": "C:\\Users\\Swb\\Desktop\\NexusCore\\src\\Infrastructure\\NexusCore.Infrastructure\\NexusCore.Infrastructure.csproj"
             }
           }
         }
@@ -5813,7 +5821,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/9.0.304/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.304/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

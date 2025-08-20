@@ -22,6 +22,9 @@ public class MachineOperationLogConfiguration : IEntityTypeConfiguration<Machine
         // Map entity to "MachineOperationLogs" table
         builder.ToTable("MachineOperationLogs");
 
+        // Configure primary key
+        builder.HasKey(mol => mol.Id);
+
         // Configure MachineRef property: required
         builder.Property(mol => mol.MachineRef)
                .IsRequired();
@@ -88,7 +91,7 @@ public class MachineOperationLogConfiguration : IEntityTypeConfiguration<Machine
         builder.HasOne(mol => mol.Machine)
                .WithMany(m => m.OperationLogs)
                .HasForeignKey(mol => mol.MachineRef)
-               .OnDelete(DeleteBehavior.Restrict);
+               .OnDelete(DeleteBehavior.Cascade);
                
         // Create indexes for common query patterns
         builder.HasIndex(mol => mol.LogTime);

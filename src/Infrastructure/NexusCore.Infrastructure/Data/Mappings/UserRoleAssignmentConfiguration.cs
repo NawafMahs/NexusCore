@@ -52,3 +52,5 @@ public class UserRoleAssignmentConfiguration : IEntityTypeConfiguration<UserRole
         builder.Ignore(r => r.User);
     }
 }
+
+

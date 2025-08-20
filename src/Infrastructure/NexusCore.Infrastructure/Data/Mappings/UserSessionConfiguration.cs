@@ -68,3 +68,5 @@ public class UserSessionConfiguration : IEntityTypeConfiguration<UserSession>
         builder.Ignore(s => s.User);
     }
 }
+
+

@@ -54,3 +54,5 @@ public class MachineTypeConfiguration : IEntityTypeConfiguration<MachineType>
                .HasDefaultValue(720); // 30 days default
     }
 }
+
+
