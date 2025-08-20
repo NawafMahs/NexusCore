@@ -88,7 +88,7 @@ public class MachineOperationLogConfiguration : IEntityTypeConfiguration<Machine
         builder.HasOne(mol => mol.Machine)
                .WithMany(m => m.OperationLogs)
                .HasForeignKey(mol => mol.MachineRef)
-               .OnDelete(DeleteBehavior.Cascade);
+               .OnDelete(DeleteBehavior.Restrict);
                
         // Create indexes for common query patterns
         builder.HasIndex(mol => mol.LogTime);

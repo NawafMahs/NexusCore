@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using RabbitMQ.Client;
 
 namespace NexusCore.Infrastructure.Messaging.RabbitMQ
 {
@@ -11,6 +12,7 @@ namespace NexusCore.Infrastructure.Messaging.RabbitMQ
     {
         private readonly RabbitMQOptions _options;
         private readonly ILogger<RabbitMQConnectionFactory> _logger;
+        private IConnection? _connection;
         private bool _disposed;
 
         /// <summary>
@@ -27,13 +29,41 @@ namespace NexusCore.Infrastructure.Messaging.RabbitMQ
         /// <summary>
         /// Gets an active RabbitMQ connection, creating one if needed.
         /// </summary>
-        /// <returns>A mock RabbitMQ connection.</returns>
-        public Task<object> GetConnectionAsync()
+        /// <returns>A RabbitMQ connection.</returns>
+        public async Task<IConnection> GetConnectionAsync()
         {
+            if (_connection?.IsOpen == true)
+            {
+                return _connection;
+            }
+
             _logger.LogInformation("Creating new RabbitMQ connection to {Host}:{Port}", _options.HostName, _options.Port);
 
-            // In a real implementation, this would create a RabbitMQ.Client ConnectionFactory
-            return Task.FromResult<object>(new object());
+            try
+            {
+                var factory = new ConnectionFactory
+                {
+                    HostName = _options.HostName,
+                    Port = _options.Port,
+                    UserName = _options.UserName,
+                    Password = _options.Password,
+                    VirtualHost = _options.VirtualHost,
+                    AutomaticRecoveryEnabled = _options.AutomaticRecoveryEnabled,
+                    NetworkRecoveryInterval = TimeSpan.FromSeconds(_options.NetworkRecoveryIntervalSeconds),
+                    RequestedConnectionTimeout = TimeSpan.FromSeconds(_options.ConnectionTimeoutSeconds),
+                    RequestedHeartbeat = TimeSpan.FromSeconds(60)
+                };
+
+                _connection = factory.CreateConnection("NexusCore-ConnectionFactory");
+                _logger.LogInformation("✅ RabbitMQ connection established successfully");
+
+                return _connection;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "❌ Failed to create RabbitMQ connection");
+                throw;
+            }
         }
 
         /// <summary>
@@ -56,8 +86,16 @@ namespace NexusCore.Infrastructure.Messaging.RabbitMQ
 
             if (disposing)
             {
-                // In a real implementation, this would dispose connection resources
-                _logger.LogInformation("RabbitMQ connection resources disposed");
+                try
+                {
+                    _connection?.Close();
+                    _connection?.Dispose();
+                    _logger.LogInformation("RabbitMQ connection disposed");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error disposing RabbitMQ connection");
+                }
             }
 
             _disposed = true;

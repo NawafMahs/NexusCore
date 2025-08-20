@@ -38,10 +38,7 @@ public class SensorTypeConfiguration : IEntityTypeConfiguration<SensorType>
         builder.Property(st => st.DefaultMaxValue)
                .HasPrecision(18, 6);
 
-        // Configure MeasurementUnit property
-        builder.Property(st => st.MeasurementUnit)
-               .IsRequired()
-               .HasMaxLength(50);
+      
 
         // Configure IsActive property: default value is true
         builder.Property(st => st.IsActive)

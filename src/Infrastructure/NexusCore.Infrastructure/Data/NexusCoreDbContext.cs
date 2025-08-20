@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using NexusCore.Application.Common.Interfaces;
+using NexusCore.Core.Entities;
 using NexusCore.Core.SharedKernel;
 using NexusCore.Domain.Common;
 using NexusCore.Domain.Companies.Entities;
@@ -11,7 +13,7 @@ using System.Reflection;
 
 namespace NexusCore.Infrastructure.Data
 {
-    public class NexusCoreDbContext : DbContext
+    public class NexusCoreDbContext : DbContext, IApplicationDbContext
     {
         public NexusCoreDbContext(DbContextOptions<NexusCoreDbContext> options)
             : base(options)
@@ -23,7 +25,7 @@ namespace NexusCore.Infrastructure.Data
         public DbSet<Branch> Branches { get; set; } = null!;
 
         // Machines
-        public DbSet<Machine> Machines { get; set; } = null!;
+        public DbSet<NexusCore.Domain.Machines.Entities.Machine> Machines { get; set; } = null!;
         public DbSet<MachineType> MachineTypes { get; set; } = null!;
         public DbSet<MachineOperationLog> MachineOperationLogs { get; set; } = null!;
         public DbSet<MachineOutput> MachineOutputs { get; set; } = null!;
@@ -42,6 +44,14 @@ namespace NexusCore.Infrastructure.Data
 
         // Users
         public DbSet<User> Users { get; set; } = null!;
+
+        // MTI Machines (للاتصال والتحكم)
+        public DbSet<MTIMachine> MTIMachines { get; set; } = null!;
+
+        // User Management
+        public DbSet<UserRoleAssignment> UserRoles { get; set; } = null!;
+        public DbSet<UserSession> UserSessions { get; set; } = null!;
+        public DbSet<UserAuditLog> UserAuditLogs { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -92,7 +102,9 @@ namespace NexusCore.Infrastructure.Data
                 entity.Ignore(r => r.Metadata);
                 entity.Ignore(r => r.User);
             });
+
             
+          
             // Apply all configurations from the current assembly
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         }

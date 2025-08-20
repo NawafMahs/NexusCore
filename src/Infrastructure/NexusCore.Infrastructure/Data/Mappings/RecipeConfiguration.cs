@@ -58,6 +58,54 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
                .HasPrecision(5, 2)
                .HasDefaultValue(2.0m);
 
+        // Configure chocolate tempering specific properties
+        builder.Property(r => r.TankTemperature)
+               .HasPrecision(10, 2)
+               .IsRequired();
+
+        builder.Property(r => r.FountainTemperature)
+               .HasPrecision(10, 2)
+               .IsRequired();
+
+        builder.Property(r => r.MixerSpeed)
+               .HasPrecision(10, 2)
+               .IsRequired();
+
+        builder.Property(r => r.MoldHeaterTemperature)
+               .HasPrecision(10, 2)
+               .IsRequired();
+
+        builder.Property(r => r.VibrationIntensity)
+               .HasPrecision(10, 2)
+               .IsRequired();
+
+        builder.Property(r => r.VibrationHeaterTemperature)
+               .HasPrecision(10, 2)
+               .IsRequired();
+
+        builder.Property(r => r.PedalPiggyRotation)
+               .HasPrecision(10, 2)
+               .IsRequired();
+
+        builder.Property(r => r.HeatingGoal)
+               .HasPrecision(10, 2)
+               .IsRequired();
+
+        builder.Property(r => r.CoolingGoal)
+               .HasPrecision(10, 2)
+               .IsRequired();
+
+        builder.Property(r => r.PouringGoal)
+               .HasPrecision(10, 2)
+               .IsRequired();
+
+        // Configure boolean properties
+        builder.Property(r => r.FountainEnabled)
+               .HasDefaultValue(true);
+
+        builder.Property(r => r.PedalEnabled)
+               .HasDefaultValue(true);
+
         // Configure EstimatedCycleTimeMinutes property: required
         builder.Property(r => r.EstimatedCycleTimeMinutes)
                .HasDefaultValue(30);
@@ -96,10 +144,10 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
                .HasForeignKey(rs => rs.RecipeRef)
                .OnDelete(DeleteBehavior.Cascade);
                
-        builder.HasMany(r => r.OperationLogs)
-               .WithOne()
-               .HasForeignKey("RecipeRef")
-               .OnDelete(DeleteBehavior.SetNull);
+       //  builder.HasMany(r => r.OperationLogs)
+       //         .WithOne()
+       //         .HasForeignKey("RecipeRef")
+       //         .OnDelete(DeleteBehavior.SetNull);
                
         // Note: The many-to-many relationship with Machines is configured in MachineConfiguration
     }

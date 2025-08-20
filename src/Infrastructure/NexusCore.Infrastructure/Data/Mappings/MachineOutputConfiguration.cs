@@ -48,13 +48,13 @@ public class MachineOutputConfiguration : IEntityTypeConfiguration<MachineOutput
 
         // Configure relationships
         builder.HasOne(mo => mo.Machine)
-               .WithMany()
+               .WithMany(m=>m.MachineOutputs)
                .HasForeignKey(mo => mo.MachineRef)
-               .OnDelete(DeleteBehavior.Cascade);
+               .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(mo => mo.OutputType)
                .WithMany(ot => ot.Outputs)
                .HasForeignKey(mo => mo.OutputTypeRef)
-               .OnDelete(DeleteBehavior.Restrict);
+               .OnDelete(DeleteBehavior.Cascade);
     }
 }

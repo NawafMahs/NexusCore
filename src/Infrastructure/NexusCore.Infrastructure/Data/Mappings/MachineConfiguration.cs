@@ -96,10 +96,10 @@ public class MachineConfiguration : IEntityTypeConfiguration<Machine>
                .IsRequired(false);  // Make the foreign key column nullable
                
         builder.HasOne(m => m.CurrentRecipe)
-               .WithMany()  // Changed from r => r.Machines to avoid circular reference
+               .WithMany(r=>r.Machines)  // Changed from r => r.Machines to avoid circular reference
                .HasForeignKey(m => m.RecipeRef)
-               .IsRequired(false)
-               .OnDelete(DeleteBehavior.SetNull);  // Changed from Restrict to SetNull
+               .IsRequired(true)
+               .OnDelete(DeleteBehavior.Restrict);  // Changed from Restrict to SetNull
 
         // Configure collection relationships
         builder.HasMany(m => m.Sensors)

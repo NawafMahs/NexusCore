@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusCore Dashboard - UI/UX Guide</title>
+    
+    <!-- Include Mermaid.js for diagram rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            mermaid.initialize({
+                startOnLoad: true,
+                theme: 'neutral',
+                flowchart: { 
+                    useMaxWidth: true,
+                    htmlLabels: true,
+                    curve: 'basis'
+                },
+                securityLevel: 'loose'
+            });
+        });
+    </script>
+    
+    <!-- 
+    ======================================================
+    NexusCore UI/UX Design Guide
+    ======================================================
+    
+    This document provides a mockup and explanation of the NexusCore system
+    for UI/UX designers. It outlines the core components, data structures,
+    and user interface requirements based on the backend implementation.
+    
+    PROJECT OVERVIEW:
+    NexusCore is a real-time monitoring and control system for chocolate tempering 
+    machines using ESP32 controllers. The system uses RabbitMQ for messaging between 
+    machines and the central system, with a Domain-Driven Design architecture.
+    
+    KEY DOMAIN ENTITIES:
+    - Machines: ESP32-based tempering machines with sensors
+    - Recipes: Chocolate tempering instructions and parameters
+    - Sensors: Temperature, humidity, pressure, vibration monitoring
+    - Companies: Organizations that own machines
+    - Users: System operators with different permission levels
+    
+    COMMUNICATION ARCHITECTURE:
+    - RabbitMQ messaging for real-time machine communication
+    - Message-triggered registration system for machines
+    - Command/query pattern for operations
+    - Real-time telemetry data streaming
+    -->
+    <!-- 
+    UI DESIGN SYSTEM RECOMMENDATIONS:
+    Based on the NexusCore backend architecture, we recommend a design system with:
+    - Clean, technical interface suitable for industrial monitoring
+    - Real-time data visualization components
+    - Clear status indicators for machine states
+    - Accessible color scheme for factory environments
+    - Mobile-responsive design for technicians on the floor
+    -->
+    
+    <style>
+        /* 
+        COLOR PALETTE:
+        The color system is designed to reflect the technical nature of the application
+        while providing clear visual indicators for different states and components.
+        
+        - Primary colors: Used for navigation and primary actions
+        - Secondary colors: Used for calls-to-action and highlights
+        - Status colors: Represent different machine and system states
+          (online, offline, warning, error)
+        */
+        :root {
+            --primary: #3f51b5;         /* Main application color */
+            --primary-light: #757de8;   /* Hover states, selections */
+            --primary-dark: #002984;    /* Active states, headers */
+            --secondary: #ff9800;       /* Call to action, important elements */
+            --secondary-light: #ffc947; /* Hover states for secondary elements */
+            --secondary-dark: #c66900;  /* Active states for secondary elements */
+            --success: #4caf50;         /* Online status, successful operations */
+            --warning: #ff9800;         /* Warning status, attention required */
+            --danger: #f44336;          /* Error status, critical issues */
+            --light: #f5f5f5;           /* Background, light mode */
+            --dark: #212121;            /* Text, dark elements */
+            --gray: #9e9e9e;            /* Inactive elements, secondary text */
+            --white: #ffffff;           /* Card backgrounds, text on dark backgrounds */
+            --shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* Elevation effect */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+        }
+
+        /* 
+        LAYOUT STRUCTURE:
+        The application uses a grid layout with a persistent sidebar for navigation.
+        This reflects the domain structure of NexusCore with clear separation between
+        navigation areas and content areas.
+        
+        The sidebar contains links to major domain entities:
+        - Dashboard (overview)
+        - Machines (ESP32 controllers)
+        - Sensors (monitoring devices)
+        - Recipes (tempering instructions)
+        - Companies (organizational structure)
+        - Users (system access control)
+        */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            grid-template-rows: 60px 1fr;
+            grid-template-areas:
+                "sidebar header"
+                "sidebar main";
+            height: 100vh;
+        }
+
+        .header {
+            grid-area: header;
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .sidebar {
+            grid-area: sidebar;
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            z-index: 20;
+        }
+
+        .logo {
+            padding: 0 20px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: var(--primary-light);
+        }
+
+        .nav-item.active {
+            background-color: var(--primary-dark);
+            border-left: 4px solid var(--secondary);
+        }
+
+        .nav-icon {
+            margin-right: 10px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .main {
+            grid-area: main;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .card-actions {
+            color: var(--gray);
+            cursor: pointer;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .status-online {
+            background-color: var(--success);
+        }
+
+        .status-offline {
+            background-color: var(--gray);
+        }
+
+        .status-warning {
+            background-color: var(--warning);
+        }
+
+        .status-error {
+            background-color: var(--danger);
+        }
+
+        /* 
+        MACHINE COMPONENTS:
+        
+        The machine list and item components reflect the Machine domain entity in NexusCore.
+        Each machine (ESP32 controller) has:
+        - Unique identifier (machineId like ESP32_TEMP_CONTROL_001)
+        - Connection status (online, offline, warning, error)
+        - Telemetry data from sensors
+        - Associated recipes
+        
+        The status indicators use color coding that matches the machine states
+        in the RabbitMQMachineService.cs implementation:
+        - Green: Connected/Online
+        - Gray: Disconnected/Offline
+        - Yellow: Warning (e.g., high temperature)
+        - Red: Error state
+        
+        These components should provide quick visual status while allowing
+        drill-down for detailed information.
+        */
+        .machine-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .machine-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .machine-item:last-child {
+            border-bottom: none;
+        }
+
+        .machine-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .machine-name {
+            font-weight: 500;
+        }
+
+        .machine-id {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .machine-status {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        /* 
+        SENSOR COMPONENTS:
+        
+        These components display sensor data from the Sensor domain entity.
+        The NexusCore system collects data from multiple sensor types:
+        - Temperature sensors (°C)
+        - Humidity sensors (%)
+        - Pressure sensors (PSI)
+        - Vibration sensors (units)
+        
+        Each sensor has:
+        - Current value
+        - Unit of measurement
+        - Historical data for trending
+        - Thresholds for warnings/alerts
+        
+        The sensor grid layout allows for quick scanning of multiple readings,
+        while the chart container provides space for historical data visualization.
+        */
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .sensor-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .sensor-unit {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .chart-container {
+            height: 200px;
+            margin-top: 10px;
+            position: relative;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chart-placeholder {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* 
+        RECIPE COMPONENTS:
+        
+        These components represent the Recipe domain entity in NexusCore.
+        Recipes contain instructions for chocolate tempering with parameters like:
+        - Temperature settings (heating, cooling, pouring)
+        - Mixer speed
+        - Vibration settings
+        - Timer configurations
+        
+        Each recipe has:
+        - Name and code identifier
+        - Version tracking
+        - Approval status
+        - Machine assignment status
+        
+        The recipe components should allow for:
+        - Quick browsing of available recipes
+        - Visual indication of approval status
+        - Assignment to machines
+        - Editing capabilities (for authorized users)
+        */
+        .recipe-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .recipe-item {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .recipe-item:hover {
+            background-color: #f0f0f0;
+        }
+
+        .recipe-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .recipe-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        /* 
+        ALERT AND NOTIFICATION COMPONENTS:
+        
+        These components display system events and alerts generated from:
+        - Domain events in the NexusCore system
+        - Machine operation logs
+        - Sensor threshold violations
+        - System status changes
+        
+        The alerts have different severity levels:
+        - Critical: Requires immediate attention (red)
+        - Warning: Requires monitoring (orange)
+        - Info: Informational updates (blue)
+        
+        These components should:
+        - Clearly communicate severity through color and icons
+        - Provide context about the source and nature of the alert
+        - Show timestamp for chronological reference
+        - Allow for acknowledgment and resolution tracking
+        
+        This maps to the MachineOperationLog entity and various domain events
+        in the NexusCore system.
+        */
+        .alert-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            display: flex;
+            padding: 10px;
+            border-left: 3px solid;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+        }
+
+        .alert-critical {
+            border-color: var(--danger);
+        }
+
+        .alert-warning {
+            border-color: var(--warning);
+        }
+
+        .alert-info {
+            border-color: var(--primary);
+        }
+
+        .alert-icon {
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            color: var(--white);
+        }
+
+        .alert-critical .alert-icon {
+            background-color: var(--danger);
+        }
+
+        .alert-warning .alert-icon {
+            background-color: var(--warning);
+        }
+
+        .alert-info .alert-icon {
+            background-color: var(--primary);
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .alert-message {
+            font-size: 0.9rem;
+        }
+
+        .alert-time {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table th {
+            background-color: #f5f5f5;
+            font-weight: 500;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #2e7d32;
+        }
+
+        .badge-warning {
+            background-color: rgba(255, 152, 0, 0.2);
+            color: #ef6c00;
+        }
+
+        .badge-danger {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #c62828;
+        }
+
+        .badge-info {
+            background-color: rgba(33, 150, 243, 0.2);
+            color: #1565c0;
+        }
+
+        .search-box {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+        }
+
+        .search-box button {
+            padding: 10px 15px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* 
+        RESPONSIVE DESIGN:
+        
+        The NexusCore system needs to be accessible from:
+        - Desktop computers in control rooms
+        - Tablets for supervisors on the factory floor
+        - Mobile devices for technicians
+        
+        The responsive design adapts the layout for different screen sizes
+        while maintaining access to critical information and controls.
+        */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header"
+                    "main";
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    
+    <!-- 
+    UI/UX DESIGN REQUIREMENTS:
+    
+    Based on the NexusCore architecture, the UI/UX should focus on:
+    
+    1. REAL-TIME DATA VISUALIZATION
+       - Live sensor readings with thresholds
+       - Historical data trends
+       - Machine status indicators
+       
+    2. MACHINE MANAGEMENT
+       - Connection status monitoring
+       - Recipe assignment
+       - Command sending interface
+       - Telemetry display
+       
+    3. RECIPE MANAGEMENT
+       - Creation and editing interface
+       - Approval workflow
+       - Version control
+       - Parameter validation
+       
+    4. USER EXPERIENCE
+       - Role-based access control
+       - Mobile responsiveness
+       - Clear status indicators
+       - Intuitive navigation
+       
+    5. INTEGRATION POINTS
+       - RabbitMQ message monitoring
+       - Real-time updates via SignalR
+       - API status monitoring
+       - Database connection status
+    -->
+    
+    <style>
+        .diagram-container {
+            background-color: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .diagram-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .diagram-description {
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .diagram-content {
+            width: 100%;
+            overflow: auto;
+            border: 1px solid #eee;
+            padding: 10px;
+            background-color: #f9f9f9;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 30px 0 15px;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="header-title">NexusCore Dashboard</div>
+            <div class="header-actions">
+                <button title="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                </button>
+                <button title="Settings">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+                <button title="User Profile">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">🔄</span>
+                <span>NexusCore</span>
+            </div>
+            <nav>
+                <div class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">🤖</span>
+                    <span>Machines</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">📡</span>
+                    <span>Sensors</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span>Recipes</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">🏢</span>
+                    <span>Companies</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span>Users</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </div>
+            </nav>
+        </aside>
+
+        <main class="main">
+            <!-- 
+            MAIN DASHBOARD LAYOUT
+            
+            This section demonstrates the primary dashboard components that reflect
+            the core domain entities in the NexusCore system. The layout uses cards
+            to separate different functional areas while maintaining visual consistency.
+            
+            KEY INTEGRATION POINTS:
+            - Machine status connects to RabbitMQMachineService.cs for real-time status
+            - Recipe information comes from the Recipe domain entity
+            - Sensor data is collected from SensorReading entities
+            - Alerts are generated from domain events and MachineOperationLog entities
+            -->
+            
+            <div class="dashboard-grid">
+                <!-- 
+                MACHINE STATUS COMPONENT
+                
+                This card displays machines from the Machine domain entity.
+                It should:
+                - Show real-time connection status from RabbitMQ
+                - Use color coding that matches the backend status enums
+                - Allow clicking for detailed machine view
+                - Support filtering and searching
+                
+                Data source: Machine entities via MachineRepository
+                Real-time updates: RabbitMQMachineService status events
+                -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Machine Status</div>
+                        <div class="card-actions">⋮</div>
+                    </div>
+                    <div class="machine-list">
+                        <div class="machine-item">
+                            <div class="machine-info">
+                                <div class="machine-name">ESP32_TEMP_CONTROL_001</div>
+                                <div class="machine-id">Serial: ESP32-001</div>
+                            </div>
+                            <div class="machine-status">
+                                <span class="status-indicator status-online"></span>
+                                Online
+                            </div>
+                        </div>
+                        <div class="machine-item">
+                            <div class="machine-info">
+                                <div class="machine-name">ESP32_TEMP_CONTROL_002</div>
+                                <div class="machine-id">Serial: ESP32-002</div>
+                            </div>
+                            <div class="machine-status">
+                                <span class="status-indicator status-online"></span>
+                                Online
+                            </div>
+                        </div>
+                        <div class="machine-item">
+                            <div class="machine-info">
+                                <div class="machine-name">ESP32_TEMP_CONTROL_003</div>
+                                <div class="machine-id">Serial: ESP32-003</div>
+                            </div>
+                            <div class="machine-status">
+                                <span class="status-indicator status-warning"></span>
+                                Warning
+                            </div>
+                        </div>
+                        <div class="machine-item">
+                            <div class="machine-info">
+                                <div class="machine-name">ESP32_TEMP_CONTROL_004</div>
+                                <div class="machine-id">Serial: ESP32-004</div>
+                            </div>
+                            <div class="machine-status">
+                                <span class="status-indicator status-offline"></span>
+                                Offline
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 
+                RECIPE MANAGEMENT COMPONENT
+                
+                This card displays recipes from the Recipe domain entity.
+                It should:
+                - Show recipe details including name, code, and status
+                - Indicate which machine is currently using each recipe
+                - Allow recipe selection for detailed view or editing
+                - Support filtering by approval status
+                
+                Data source: Recipe entities via RecipeRepository
+                Integration: RecipeExecution tracking
+                -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Active Recipes</div>
+                        <div class="card-actions">⋮</div>
+                    </div>
+                    <div class="recipe-list">
+                        <div class="recipe-item">
+                            <div class="recipe-name">Dark Chocolate Tempering</div>
+                            <div class="recipe-details">
+                                <span>Code: DC-001</span>
+                                <span>Running on: ESP32_TEMP_CONTROL_001</span>
+                            </div>
+                        </div>
+                        <div class="recipe-item">
+                            <div class="recipe-name">Milk Chocolate Tempering</div>
+                            <div class="recipe-details">
+                                <span>Code: MC-002</span>
+                                <span>Running on: ESP32_TEMP_CONTROL_002</span>
+                            </div>
+                        </div>
+                        <div class="recipe-item">
+                            <div class="recipe-name">White Chocolate Tempering</div>
+                            <div class="recipe-details">
+                                <span>Code: WC-003</span>
+                                <span>Not running</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 
+            MACHINE TELEMETRY COMPONENT
+            
+            This card displays real-time sensor data from a specific machine.
+            It integrates with:
+            - SensorReading entities for current values
+            - MachineSensor configurations for thresholds
+            - Historical data for trending
+            
+            The sensor display should:
+            - Show real-time values with appropriate units
+            - Use color coding for values approaching thresholds
+            - Support historical data visualization
+            - Allow threshold configuration (for authorized users)
+            
+            Data source: SensorReading entities via RabbitMQ messaging
+            -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">ESP32_TEMP_CONTROL_001 Telemetry</div>
+                    <div class="card-actions">⋮</div>
+                </div>
+                <div class="sensor-grid">
+                    <div class="card">
+                        <div>Temperature</div>
+                        <div class="sensor-value">42.5 <span class="sensor-unit">°C</span></div>
+                    </div>
+                    <div class="card">
+                        <div>Humidity</div>
+                        <div class="sensor-value">65.2 <span class="sensor-unit">%</span></div>
+                    </div>
+                    <div class="card">
+                        <div>Pressure</div>
+                        <div class="sensor-value">75.8 <span class="sensor-unit">PSI</span></div>
+                    </div>
+                    <div class="card">
+                        <div>Vibration</div>
+                        <div class="sensor-value">0.32 <span class="sensor-unit">units</span></div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-placeholder">Temperature chart will be displayed here</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- 
+                ALERTS AND NOTIFICATIONS COMPONENT
+                
+                This card displays system alerts derived from:
+                - Domain events (ProductionStartedEvent, ErrorReportedEvent, etc.)
+                - MachineOperationLog entries
+                - Sensor threshold violations
+                - System status changes
+                
+                The alerts should:
+                - Be categorized by severity (critical, warning, info)
+                - Show relevant context information
+                - Support acknowledgment and resolution
+                - Be filterable by type and source
+                
+                Data sources: Domain events, MachineOperationLog, SensorThresholdExceededEvent
+                -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Recent Alerts</div>
+                        <div class="card-actions">⋮</div>
+                    </div>
+                    <div class="alert-list">
+                        <div class="alert-item alert-warning">
+                            <div class="alert-icon">!</div>
+                            <div class="alert-content">
+                                <div class="alert-title">High Temperature Warning</div>
+                                <div class="alert-message">ESP32_TEMP_CONTROL_003 temperature reached 48.7°C</div>
+                                <div class="alert-time">10 minutes ago</div>
+                            </div>
+                        </div>
+                        <div class="alert-item alert-critical">
+                            <div class="alert-icon">!</div>
+                            <div class="alert-content">
+                                <div class="alert-title">Connection Lost</div>
+                                <div class="alert-message">ESP32_TEMP_CONTROL_004 disconnected unexpectedly</div>
+                                <div class="alert-time">35 minutes ago</div>
+                            </div>
+                        </div>
+                        <div class="alert-item alert-info">
+                            <div class="alert-icon">i</div>
+                            <div class="alert-content">
+                                <div class="alert-title">Recipe Completed</div>
+                                <div class="alert-message">Recipe DC-001 completed successfully on ESP32_TEMP_CONTROL_002</div>
+                                <div class="alert-time">1 hour ago</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 
+                SYSTEM STATUS COMPONENT
+                
+                This component monitors the health of backend services including:
+                - Database connection (NexusCoreDbContext)
+                - RabbitMQ service (RabbitMQMachineService)
+                - API endpoints
+                - MTI service (Machine Tool Interface)
+                
+                The status display should:
+                - Show real-time status of each component
+                - Provide timestamps of last successful checks
+                - Allow manual refresh of status
+                - Link to detailed diagnostics for each component
+                
+                Data sources: Health check endpoints, service status monitoring
+                -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">System Status</div>
+                        <div class="card-actions">⋮</div>
+                    </div>
+                    <table class="data-table">
+                        <tr>
+                            <th>Component</th>
+                            <th>Status</th>
+                            <th>Last Check</th>
+                        </tr>
+                        <tr>
+                            <td>Database</td>
+                            <td><span class="badge badge-success">Online</span></td>
+                            <td>Just now</td>
+                        </tr>
+                        <tr>
+                            <td>RabbitMQ</td>
+                            <td><span class="badge badge-success">Online</span></td>
+                            <td>Just now</td>
+                        </tr>
+                        <tr>
+                            <td>API</td>
+                            <td><span class="badge badge-success">Online</span></td>
+                            <td>Just now</td>
+                        </tr>
+                        <tr>
+                            <td>MTI Service</td>
+                            <td><span class="badge badge-success">Online</span></td>
+                            <td>Just now</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- 
+            ADDITIONAL COMPONENTS TO CONSIDER:
+            
+            1. MACHINE DETAIL VIEW
+               - Comprehensive machine information
+               - Command interface for direct control
+               - Maintenance history and scheduling
+               - Sensor configuration
+            
+            2. RECIPE EDITOR
+               - Parameter input with validation
+               - Temperature profile visualization
+               - Version control interface
+               - Approval workflow controls
+            
+            3. USER MANAGEMENT
+               - Role-based access control
+               - Audit logging
+               - Permission configuration
+               - Session management
+            
+            4. COMPANY/BRANCH MANAGEMENT
+               - Organizational hierarchy
+               - Machine assignment
+               - Contact information
+               - Location mapping
+            -->
+            
+            <h2 class="section-title">System Architecture Diagrams for UI/UX Design</h2>
+            
+            <div class="diagram-container">
+                <div class="diagram-title">NexusCore System Architecture</div>
+                <div class="diagram-description">
+                    This diagram illustrates the overall architecture of the NexusCore system, showing how different layers interact.
+                    UI/UX designers should understand these relationships to create interfaces that properly reflect the underlying
+                    domain model and data flow.
+                </div>
+                <div class="diagram-content">
+                    <pre class="mermaid">
+graph TD
+    %% Main System Architecture
+    subgraph "NexusCore System Architecture"
+        API[NexusCore Dashboard API] --> DomainLayer
+        
+        subgraph "Domain Layer"
+            DomainLayer["Domain Model\n(Core Entities)"]
+            DomainLayer --> MachineEntity["Machine\n(ESP32 Controllers)"]
+            DomainLayer --> RecipeEntity["Recipe\n(Tempering Instructions)"]
+            DomainLayer --> SensorEntity["Sensor\n(Monitoring Devices)"]
+            DomainLayer --> CompanyEntity["Company\n(Organizational Units)"]
+            DomainLayer --> UserEntity["User\n(Access Control)"]
+        end
+        
+        subgraph "Application Layer"
+            CQRS["CQRS Pattern\n(Commands/Queries)"]
+            DomainEvents["Domain Events\n(System Notifications)"]
+            ValidationBehavior["Validation\n(FluentValidation)"]
+        end
+        
+        subgraph "Infrastructure Layer"
+            Database["Database\n(EF Core)"]
+            MessageBroker["RabbitMQ\n(Message Broker)"]
+            MTIService["MTI Service\n(Machine Tool Interface)"]
+        end
+        
+        API --> CQRS
+        CQRS --> DomainLayer
+        DomainLayer --> DomainEvents
+        CQRS --> ValidationBehavior
+        DomainLayer --> Database
+        API --> MessageBroker
+    end
+    
+    %% Machine Communication Flow
+    subgraph "Machine Communication Flow"
+        ESP32["ESP32 Machine\n(Go Client)"] <--> RabbitMQ["RabbitMQ\nMessage Broker"]
+        RabbitMQ <--> RabbitMQService["RabbitMQMachineService"]
+        RabbitMQService --> MTIController["MTI Controller"]
+        MTIController --> Registration["Message-Triggered\nRegistration"]
+        Registration --> MachineRepo["Machine\nRepository"]
+    end
+    
+    %% Data Flow
+    subgraph "Data Flow"
+        TelemetryData["Machine Telemetry Data"] --> RabbitMQ
+        RabbitMQ --> SensorReadings["Sensor Readings\nProcessing"]
+        SensorReadings --> ThresholdChecks["Threshold\nChecks"]
+        ThresholdChecks --> Alerts["Alert\nGeneration"]
+        
+        RecipeCommands["Recipe Commands"] --> RabbitMQ
+        RabbitMQ --> MachineExecution["Machine\nExecution"]
+    end
+    
+    %% UI Components Mapping
+    subgraph "UI Components Mapping"
+        MachineStatus["Machine Status\nComponent"] --- MachineEntity
+        RecipeManagement["Recipe Management\nComponent"] --- RecipeEntity
+        SensorDisplay["Sensor Display\nComponent"] --- SensorEntity
+        AlertSystem["Alert System\nComponent"] --- DomainEvents
+        SystemMonitor["System Monitor\nComponent"] --- Infrastructure["Infrastructure\nServices"]
+    end
+    
+    %% Connect the main sections
+    API --- Dashboard["Dashboard UI"]
+    RabbitMQService --- MessageBroker
+    ESP32 --- TelemetryData
+    MachineEntity --- MachineStatus
+    DomainEvents --- AlertSystem
+                    </pre>
+                </div>
+            </div>
+            
+            <div class="diagram-container">
+                <div class="diagram-title">Machine Communication Sequence</div>
+                <div class="diagram-description">
+                    This sequence diagram shows how machines communicate with the NexusCore system through RabbitMQ.
+                    UI designers should understand this flow to create interfaces that accurately represent the connection
+                    process, message exchange, and real-time updates.
+                </div>
+                <div class="diagram-content">
+                    <pre class="mermaid">
+sequenceDiagram
+    participant ESP32 as ESP32 Machine
+    participant RMQ as RabbitMQ
+    participant Service as RabbitMQMachineService
+    participant MTI as MTI Controller
+    participant DB as Database
+    participant UI as Dashboard UI
+    
+    %% Machine Connection Process
+    ESP32->>RMQ: Connect to RabbitMQ
+    ESP32->>MTI: Send connection request
+    MTI->>Service: Validate connection
+    Service->>RMQ: Create machine queues
+    Note over Service,RMQ: Creates machine-commands-{machineId}<br>machine-status-{machineId}<br>machine-telemetry-{machineId}
+    MTI->>ESP32: Connection acknowledgment
+    
+    %% Message-Triggered Registration
+    ESP32->>RMQ: Send first telemetry message
+    RMQ->>Service: Route message to listener
+    Service->>MTI: Trigger machine registration
+    MTI->>DB: Register machine in database
+    
+    %% Normal Operation
+    ESP32->>RMQ: Send telemetry data
+    RMQ->>Service: Process telemetry
+    Service->>DB: Store sensor readings
+    Service->>UI: Update real-time display
+    
+    %% Recipe Assignment
+    UI->>MTI: Assign recipe to machine
+    MTI->>Service: Create recipe command
+    Service->>RMQ: Send command to machine
+    RMQ->>ESP32: Deliver recipe command
+    ESP32->>RMQ: Send acknowledgment
+    RMQ->>Service: Process acknowledgment
+    Service->>UI: Update recipe status
+    
+    %% Alert Generation
+    ESP32->>RMQ: Send high temperature reading
+    RMQ->>Service: Process reading
+    Service->>DB: Check against thresholds
+    DB->>Service: Threshold exceeded
+    Service->>UI: Generate alert notification
+                    </pre>
+                </div>
+            </div>
+            
+            <div class="diagram-container">
+                <div class="diagram-title">Domain Model Class Diagram</div>
+                <div class="diagram-description">
+                    This class diagram shows the core domain entities and their relationships.
+                    UI/UX designers should use this to understand the data structure and relationships
+                    that need to be represented in the interface.
+                </div>
+                <div class="diagram-content">
+                    <pre class="mermaid">
+classDiagram
+    %% Core Domain Entities
+    class AggregateRoot {
+        +Guid Id
+        +List~DomainEvent~ DomainEvents
+        +AddDomainEvent()
+        +ClearDomainEvents()
+    }
+    
+    class Machine {
+        +string SerialNumber
+        +MachineStatus Status
+        +string Name
+        +string Model
+        +DateTime InstallationDate
+        +Recipe CurrentRecipe
+        +string CurrentBatchNumber
+        +double TotalOperatingHours
+        +int TotalBatchesProduced
+        +DateTime NextMaintenanceDate
+        +BringOnline()
+        +TakeOffline()
+        +StartProduction()
+        +StopProduction()
+        +ReportError()
+        +ClearError()
+    }
+    
+    class Recipe {
+        +string Name
+        +string Code
+        +decimal HeatingTemperature
+        +decimal CoolingTemperature
+        +decimal PouringTemperature
+        +string Description
+        +decimal TemperatureTolerance
+        +int EstimatedCycleTimeMinutes
+        +string Version
+        +bool IsApproved
+        +string ApprovedBy
+        +DateTime ApprovedAt
+        +AddStep()
+        +RemoveStep()
+        +Approve()
+        +RevokeApproval()
+        +Clone()
+    }
+    
+    class Sensor {
+        +string Name
+        +SensorType SensorType
+        +string Description
+        +string Manufacturer
+        +string ModelNumber
+        +string SerialNumber
+        +int CalibrationIntervalDays
+        +bool IsActive
+        +RecordReading()
+        +MarkCalibrated()
+        +GetLatestReading()
+        +GetAverageReading()
+    }
+    
+    class SensorReading {
+        +decimal Value
+        +ReadingQuality Quality
+        +DateTime Timestamp
+        +bool IsProcessed
+        +string Notes
+        +MarkAsProcessed()
+        +UpdateQuality()
+        +IsWithinRange()
+        +IsStale()
+    }
+    
+    class Company {
+        +string Name
+        +Address Address
+        +string PhoneNumber
+        +string Email
+        +bool IsActive
+        +List~Branch~ Branches
+        +SetName()
+        +SetAddress()
+        +Activate()
+        +Deactivate()
+        +AddBranch()
+        +RemoveBranch()
+    }
+    
+    class User {
+        +string Username
+        +string Email
+        +string FullName
+        +bool IsActive
+        +bool IsLocked
+        +DateTime CreatedAt
+        +DateTime LastLoginAt
+        +int FailedLoginAttempts
+        +List~UserRole~ Roles
+        +RecordSuccessfulLogin()
+        +RecordFailedLogin()
+        +AddRole()
+        +RemoveRole()
+        +HasRole()
+    }
+    
+    %% Relationships
+    AggregateRoot <|-- Machine
+    AggregateRoot <|-- Recipe
+    AggregateRoot <|-- Sensor
+    AggregateRoot <|-- Company
+    AggregateRoot <|-- User
+    
+    Machine "1" --> "0..1" Recipe : uses
+    Machine "1" --> "*" Sensor : has
+    Machine "*" --> "1" Company : belongs to
+    Sensor "1" --> "*" SensorReading : generates
+    Company "1" --> "*" Machine : owns
+    User "*" --> "*" Company : works for
+                    </pre>
+                </div>
+            </div>
+            
+            <div class="diagram-container">
+                <div class="diagram-title">Design Recommendations for UI/UX Team</div>
+                <div class="diagram-description">
+                    Based on the system architecture and domain model, here are specific recommendations for the UI/UX design:
+                </div>
+                <div class="diagram-content" style="padding: 20px;">
+                    <h3>1. Interface Organization</h3>
+                    <p>Structure the interface around the core domain entities:</p>
+                    <ul>
+                        <li><strong>Machines:</strong> Central dashboard with status cards, detailed views, and control panels</li>
+                        <li><strong>Recipes:</strong> Library view with creation/editing tools and approval workflow</li>
+                        <li><strong>Sensors:</strong> Real-time monitoring with threshold configuration</li>
+                        <li><strong>Companies:</strong> Organizational hierarchy with machine assignment</li>
+                        <li><strong>Users:</strong> User management with role-based access control</li>
+                    </ul>
+                    
+                    <h3>2. Real-time Data Visualization</h3>
+                    <p>Design components for:</p>
+                    <ul>
+                        <li>Live sensor readings with threshold indicators</li>
+                        <li>Time-series charts for historical data</li>
+                        <li>Status indicators that match backend state enums</li>
+                        <li>Alert notifications with severity levels</li>
+                    </ul>
+                    
+                    <h3>3. Machine Interaction</h3>
+                    <p>Create interfaces for:</p>
+                    <ul>
+                        <li>Connection management with RabbitMQ status</li>
+                        <li>Recipe assignment to machines</li>
+                        <li>Command sending with acknowledgment</li>
+                        <li>Production monitoring with real-time updates</li>
+                    </ul>
+                    
+                    <h3>4. Integration Points</h3>
+                    <p>Consider these technical integration requirements:</p>
+                    <ul>
+                        <li>WebSocket connections for real-time updates</li>
+                        <li>API endpoints for CRUD operations</li>
+                        <li>Authentication and authorization flows</li>
+                        <li>Error handling and offline capabilities</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

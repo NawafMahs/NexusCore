@@ -77,17 +77,17 @@ public class MachineSensorConfiguration : IEntityTypeConfiguration<MachineSensor
         builder.HasOne(ms => ms.Machine)
                .WithMany(m => m.Sensors)
                .HasForeignKey(ms => ms.MachineRef)
-               .OnDelete(DeleteBehavior.Cascade); // Using Cascade on one side only
+               .OnDelete(DeleteBehavior.Restrict); 
                
         builder.HasOne(ms => ms.Sensor)
-               .WithMany()
+               .WithMany(s => s.Machine)
                .HasForeignKey(ms => ms.SensorRef)
-               .OnDelete(DeleteBehavior.NoAction); // Using NoAction to prevent multiple cascade paths
+               .OnDelete(DeleteBehavior.Restrict); // Using NoAction to prevent multiple cascade paths
                
-        // Configure collection relationships
-        builder.HasMany(ms => ms.Readings)
-               .WithOne()
-               .HasForeignKey("MachineSensorRef")
-               .OnDelete(DeleteBehavior.Cascade);
+       //  // Configure collection relationships
+       //  builder.HasMany(ms => ms.Readings)
+       //         .WithOne()
+       //         .HasForeignKey("MachineSensorRef")
+       //         .OnDelete(DeleteBehavior.Cascade);
     }
 }

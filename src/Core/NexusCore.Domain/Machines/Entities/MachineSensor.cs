@@ -1,6 +1,5 @@
 ﻿using NexusCore.Core.SharedKernel;
 using NexusCore.Domain.Sensors.Entities;
-using NexusCore.Domain.ValuesObject;
 
 namespace NexusCore.Domain.Machines.Entities;
 
@@ -10,7 +9,6 @@ namespace NexusCore.Domain.Machines.Entities;
 /// </summary>
 public class MachineSensor : BaseEntity
 {
-    private readonly List<SensorReading> _readings = new();
 
     /// <summary>
     /// Gets the reference to the sensor.
@@ -90,7 +88,7 @@ public class MachineSensor : BaseEntity
     /// <summary>
     /// Gets the sensor readings.
     /// </summary>
-    public IReadOnlyCollection<SensorReading> Readings => _readings.AsReadOnly();
+    public ICollection<SensorReading> Readings { get; set; } = default!;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MachineSensor"/> class.
@@ -226,7 +224,7 @@ public class MachineSensor : BaseEntity
         if (reading.SensorRef != SensorRef)
             throw new ArgumentException("Reading does not belong to this sensor.");
             
-        _readings.Add(reading);
+        Readings.Add(reading);
         
         // Check threshold status
         return EvaluateReading(reading.Value);
@@ -296,7 +294,7 @@ public class MachineSensor : BaseEntity
     /// </summary>
     public decimal? GetLatestReading()
     {
-        return _readings.OrderByDescending(r => r.Timestamp).FirstOrDefault()?.Value;
+        return  Readings.OrderByDescending(r => r.Timestamp).FirstOrDefault()?.Value;
     }
 
     /// <summary>
@@ -305,7 +303,7 @@ public class MachineSensor : BaseEntity
     /// <param name="since">Start time for average calculation.</param>
     public decimal? GetAverageReading(DateTime since)
     {
-        var relevantReadings = _readings.Where(r => r.Timestamp >= since).ToList();
+        var relevantReadings = Readings.Where(r => r.Timestamp >= since).ToList();
         return relevantReadings.Any() ? relevantReadings.Average(r => r.Value) : null;
     }
 
@@ -314,7 +312,7 @@ public class MachineSensor : BaseEntity
     /// </summary>
     public IEnumerable<SensorReading> GetAbnormalReadings()
     {
-        return _readings.Where(r => EvaluateReading(r.Value) != ThresholdStatus.Normal);
+        return Readings.Where(r => EvaluateReading(r.Value) != ThresholdStatus.Normal);
     }
 }
 

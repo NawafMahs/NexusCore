@@ -1,5 +1,5 @@
 ﻿using NexusCore.Core.SharedKernel;
-using NexusCore.Domain.Sensors.Exceptions;
+using NexusCore.Domain.Machines.Entities;
 
 namespace NexusCore.Domain.Sensors.Entities;
 
@@ -9,7 +9,11 @@ namespace NexusCore.Domain.Sensors.Entities;
 public class Sensor : BaseEntity
 {
     private readonly List<SensorReading> _readings = new();
-
+    
+    /// <summary>
+    /// Gets the collection of machine sensors this sensor is associated with.
+    /// </summary>
+    public ICollection<MachineSensor> Machine { get; set; } = new List<MachineSensor>();
     /// <summary>
     /// Gets the type of sensor.
     /// </summary>
@@ -88,16 +92,16 @@ public class Sensor : BaseEntity
     /// <param name="modBusAddress">The ModBus address.</param>
     /// <param name="unitType">The measurement unit type.</param>
     public Sensor(
-        SensorTypeEnum sensorType, 
-        string name, 
-        int modBusAddress, 
+        SensorTypeEnum sensorType,
+        string name,
+        int modBusAddress,
         MeasurementUnitType unitType)
     {
         SensorType = sensorType;
         SetName(name);
         SetModBusAddress(modBusAddress);
         UnitType = unitType;
-        
+
         IsActive = true;
         CreatedAt = DateTime.UtcNow;
         CalibrationIntervalDays = GetDefaultCalibrationInterval(sensorType);
@@ -117,7 +121,7 @@ public class Sensor : BaseEntity
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Sensor name cannot be empty.", nameof(name));
-            
+
         Name = name.Trim();
     }
 
@@ -139,7 +143,7 @@ public class Sensor : BaseEntity
     {
         if (address < 0 || address > 65535) // ModBus address range
             throw new ArgumentException("ModBus address must be between 0 and 65535.", nameof(address));
-            
+
         ModBusAddress = address;
     }
 
@@ -165,7 +169,7 @@ public class Sensor : BaseEntity
     {
         if (days <= 0)
             throw new ArgumentException("Calibration interval must be greater than 0 days.", nameof(days));
-            
+
         CalibrationIntervalDays = days;
     }
 
@@ -180,10 +184,10 @@ public class Sensor : BaseEntity
     {
         if (!IsActive)
             throw new InvalidOperationException("Cannot record readings for an inactive sensor.");
-            
+
         var reading = new SensorReading(this, value, timestamp ?? DateTime.UtcNow);
         _readings.Add(reading);
-        
+
         return reading;
     }
 
@@ -230,7 +234,7 @@ public class Sensor : BaseEntity
     {
         if (string.IsNullOrWhiteSpace(calibratedBy))
             throw new ArgumentException("Calibrated by cannot be empty.", nameof(calibratedBy));
-            
+
         LastCalibratedAt = calibrationDate ?? DateTime.UtcNow;
         LastCalibratedBy = calibratedBy.Trim();
     }
@@ -242,7 +246,7 @@ public class Sensor : BaseEntity
     {
         if (LastCalibratedAt == null)
             return true;
-            
+
         var nextCalibrationDate = LastCalibratedAt.Value.AddDays(CalibrationIntervalDays);
         return DateTime.UtcNow >= nextCalibrationDate;
     }
@@ -307,10 +311,10 @@ public class Sensor : BaseEntity
     public (decimal? Min, decimal? Max) GetReadingRange(DateTime since)
     {
         var relevantReadings = _readings.Where(r => r.Timestamp >= since).ToList();
-        
+
         if (!relevantReadings.Any())
             return (null, null);
-            
+
         return (relevantReadings.Min(r => r.Value), relevantReadings.Max(r => r.Value));
     }
 
@@ -336,9 +340,9 @@ public class Sensor : BaseEntity
     {
         return sensorType switch
         {
-            SensorTypeEnum.TankBottomTemp or SensorTypeEnum.TankWallTemp or 
+            SensorTypeEnum.TankBottomTemp or SensorTypeEnum.TankWallTemp or
             SensorTypeEnum.PumpTemp or SensorTypeEnum.FountainTemp => 90, // 3 months for temperature sensors
-            SensorTypeEnum.Pedal or SensorTypeEnum.CoverSensor or 
+            SensorTypeEnum.Pedal or SensorTypeEnum.CoverSensor or
             SensorTypeEnum.EmergencyStop => 180, // 6 months for digital sensors
             _ => 90 // Default 3 months
         };

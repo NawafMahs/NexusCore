@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using NexusCore.Application.Common.Interfaces;
 using NexusCore.Infrastructure.Messaging.Models;
 
 namespace NexusCore.Infrastructure.Messaging
@@ -9,7 +10,7 @@ namespace NexusCore.Infrastructure.Messaging
     /// <summary>
     /// Service for handling machine communication via messaging.
     /// </summary>
-    public class MachineMessagingService
+    public class MachineMessagingService : IMachineMessagingService
     {
         private const string TELEMETRY_EXCHANGE = "machines.telemetry";
         private const string COMMAND_EXCHANGE = "machines.commands";
@@ -55,6 +56,19 @@ namespace NexusCore.Infrastructure.Messaging
                 "#");  // All routing keys
                 
             _logger.LogInformation("Machine messaging service initialized");
+        }
+
+        /// <summary>
+        /// Sends a command to a machine (interface implementation).
+        /// </summary>
+        /// <param name="machineId">The machine ID.</param>
+        /// <param name="command">The command to send.</param>
+        /// <param name="parameters">The command parameters.</param>
+        /// <param name="initiatedBy">Who initiated the command.</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
+        public async Task SendCommandAsync(string machineId, string command, Dictionary<string, object> parameters, string initiatedBy)
+        {
+            await SendCommandAsync(machineId, command, parameters, initiatedBy, null);
         }
 
         /// <summary>

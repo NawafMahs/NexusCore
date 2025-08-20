@@ -13,9 +13,7 @@ namespace NexusCore.Domain.Machines.Entities;
 /// </summary>
 public class Machine : AggregateRoot
 {
-    private readonly List<MachineSensor> _sensors = new();
-    private readonly List<MachineOperationLog> _operationLogs = new();
-    private readonly List<Recipe> _recipes = new();
+   
 
     /// <summary>
     /// Gets the unique serial number of the machine.
@@ -94,18 +92,19 @@ public class Machine : AggregateRoot
     /// <summary>
     /// Gets the sensors attached to this machine.
     /// </summary>
-    public virtual IReadOnlyCollection<MachineSensor> Sensors => _sensors.AsReadOnly();
+    public ICollection<MachineSensor> Sensors { get; set; } = new List<MachineSensor>();
 
     /// <summary>
     /// Gets the operation logs for this machine.
     /// </summary>
-    public virtual IReadOnlyCollection<MachineOperationLog> OperationLogs => _operationLogs.AsReadOnly();
+    public  ICollection<MachineOperationLog> OperationLogs {get; set; } = default!;
 
     /// <summary>
     /// Gets the recipes compatible with this machine.
     /// </summary>
-    public virtual IReadOnlyCollection<Recipe> Recipes => _recipes.AsReadOnly();
+    public  ICollection<Recipe> Recipes { get; set; } = default!;
 
+    public ICollection<MachineOutput> MachineOutputs{get; set; } = default!;
     /// <summary>
     /// Protected parameterless constructor for ORM.
     /// </summary>
@@ -252,7 +251,7 @@ public class Machine : AggregateRoot
         CalculateNextMaintenanceDate();
         
         var log = MachineOperationLog.CreateMaintenanceLog(this, description, technician, true);
-        _operationLogs.Add(log);
+        OperationLogs.Add(log);
     }
 
     /// <summary>
@@ -269,7 +268,7 @@ public class Machine : AggregateRoot
         TransitionToStatus(MachineStatus.Offline, technician);
         
         var log = MachineOperationLog.CreateMaintenanceLog(this, notes, technician, false);
-        _operationLogs.Add(log);
+        OperationLogs.Add(log);
     }
 
     /// <summary>
@@ -292,7 +291,7 @@ public class Machine : AggregateRoot
             throw new InvalidOperationException("Recipe is not approved or active for production.");
 
         // Check if recipe is compatible with this machine
-        if (!_recipes.Contains(recipe))
+        if (!Recipes.Contains(recipe))
             throw new InvalidOperationException("Recipe is not compatible with this machine.");
 
         CurrentRecipe = recipe;
@@ -302,7 +301,7 @@ public class Machine : AggregateRoot
         TransitionToStatus(MachineStatus.Producing, @operator);
         
         var log = MachineOperationLog.CreateProductionLog(this, recipe.Id, batchNumber, true);
-        _operationLogs.Add(log);
+        OperationLogs.Add(log);
     }
 
     /// <summary>
@@ -325,7 +324,7 @@ public class Machine : AggregateRoot
         if (CurrentRecipe != null && CurrentBatchNumber != null)
         {
             var log = MachineOperationLog.CreateProductionLog(this, CurrentRecipe.Id, CurrentBatchNumber, false);
-            _operationLogs.Add(log);
+            OperationLogs.Add(log);
         }
 
         CurrentRecipe = null;
@@ -359,7 +358,7 @@ public class Machine : AggregateRoot
             errorDescription, 
             detectedBy, 
             errorCode);
-        _operationLogs.Add(log);
+        OperationLogs.Add(log);
     }
 
     /// <summary>
@@ -401,10 +400,10 @@ public class Machine : AggregateRoot
         if (sensor == null) throw new ArgumentNullException(nameof(sensor));
 
         // Prevent adding duplicates
-        if (_sensors.Any(s => s.Id == sensor.Id))
+        if (Sensors.Any(s => s.Id == sensor.Id))
             return;
 
-        _sensors.Add(sensor);
+        Sensors.Add(sensor);
         AddLog($"Sensor '{sensor.Name}' added to machine", EventTypeEnum.SettingChange, "System");
     }
 
@@ -415,10 +414,10 @@ public class Machine : AggregateRoot
     /// <param name="removedBy">Who is removing the sensor.</param>
     public void RemoveSensor(Guid sensorId, string removedBy)
     {
-        var sensor = _sensors.FirstOrDefault(s => s.Id == sensorId);
+        var sensor = Sensors.FirstOrDefault(s => s.Id == sensorId);
         if (sensor != null)
         {
-            _sensors.Remove(sensor);
+            Sensors.Remove(sensor);
             AddLog($"Sensor '{sensor.Name}' removed from machine", EventTypeEnum.SettingChange, removedBy);
         }
     }
@@ -433,10 +432,10 @@ public class Machine : AggregateRoot
         if (recipe == null) throw new ArgumentNullException(nameof(recipe));
 
         // Prevent adding duplicates
-        if (_recipes.Any(r => r.Id == recipe.Id))
+        if (Recipes.Any(r => r.Id == recipe.Id))
             return;
 
-        _recipes.Add(recipe);
+        Recipes.Add(recipe);
         AddLog($"Recipe '{recipe.Name}' added to machine", EventTypeEnum.SettingChange, "System");
     }
 
@@ -447,14 +446,14 @@ public class Machine : AggregateRoot
     /// <param name="removedBy">Who is removing the recipe.</param>
     public void RemoveRecipe(Guid recipeId, string removedBy)
     {
-        var recipe = _recipes.FirstOrDefault(r => r.Id == recipeId);
+        var recipe = Recipes.FirstOrDefault(r => r.Id == recipeId);
         if (recipe != null)
         {
             // Can't remove a recipe that's currently in use
             if (CurrentRecipe != null && CurrentRecipe.Id == recipeId)
                 throw new InvalidOperationException("Cannot remove a recipe that is currently in use.");
 
-            _recipes.Remove(recipe);
+            Recipes.Remove(recipe);
             AddLog($"Recipe '{recipe.Name}' removed from machine", EventTypeEnum.SettingChange, removedBy);
         }
     }
@@ -464,7 +463,7 @@ public class Machine : AggregateRoot
     /// </summary>
     public IEnumerable<MachineSensor> GetSensorsRequiringCalibration()
     {
-        return _sensors.Where(s => s.IsActive && s.IsCalibrationDue());
+        return Sensors.Where(s => s.IsActive && s.IsCalibrationDue());
     }
 
     /// <summary>
@@ -520,7 +519,7 @@ public class Machine : AggregateRoot
     public IEnumerable<MachineOperationLog> GetRecentErrors(int days = 7)
     {
         var since = DateTime.UtcNow.AddDays(-days);
-        return _operationLogs
+        return OperationLogs
             .Where(log => log.LogTime >= since && log.Severity >= SeverityLevelEnum.Error)
             .OrderByDescending(log => log.LogTime);
     }
@@ -531,7 +530,7 @@ public class Machine : AggregateRoot
     /// <param name="since">Start date for statistics.</param>
     public (int BatchCount, decimal TotalHours) GetProductionStats(DateTime since)
     {
-        var productionLogs = _operationLogs
+        var productionLogs = OperationLogs
             .Where(log => log.LogTime >= since && 
                    (log.EventType == EventTypeEnum.BatchStart || log.EventType == EventTypeEnum.BatchComplete))
             .OrderBy(log => log.LogTime)
@@ -593,6 +592,6 @@ public class Machine : AggregateRoot
     private void AddLog(string description, EventTypeEnum eventType, string triggeredBy, SeverityLevelEnum severity = SeverityLevelEnum.Info)
     {
         var log = new MachineOperationLog(this, eventType, description, triggeredBy, severity);
-        _operationLogs.Add(log);
+        OperationLogs.Add(log);
     }
 }

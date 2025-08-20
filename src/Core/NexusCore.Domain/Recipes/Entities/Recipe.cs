@@ -2,11 +2,12 @@
 using NexusCore.Domain.Common;
 using NexusCore.Domain.Machines.Entities;
 using NexusCore.Domain.Recipes.Events;
+using NexusCore.Domain.Recipes.Exceptions;
 
 namespace NexusCore.Domain.Recipes.Entities;
 
 /// <summary>
-/// Represents a recipe for production with temperature parameters and version control.
+/// Represents a chocolate tempering recipe with comprehensive control parameters.
 /// Aggregate root for the Recipe aggregate.
 /// </summary>
 public class Recipe : AggregateRoot
@@ -34,8 +35,19 @@ public class Recipe : AggregateRoot
     /// </summary>
     public string? Description { get; private set; }
 
+    // === TEMPERATURE CONTROL ===
     /// <summary>
-    /// Gets the heating temperature in Celsius.
+    /// Gets the tank temperature in Celsius for chocolate melting.
+    /// </summary>
+    public decimal TankTemperature { get; private set; }
+
+    /// <summary>
+    /// Gets the fountain temperature in Celsius for chocolate flow.
+    /// </summary>
+    public decimal FountainTemperature { get; private set; }
+
+    /// <summary>
+    /// Gets the heating temperature in Celsius (legacy support).
     /// </summary>
     public decimal HeatingTemperature { get; private set; }
 
@@ -54,6 +66,65 @@ public class Recipe : AggregateRoot
     /// </summary>
     public decimal TemperatureTolerance { get; private set; }
 
+    // === EQUIPMENT CONTROL ===
+    /// <summary>
+    /// Gets the mixer speed setting (0-100%).
+    /// </summary>
+    public decimal MixerSpeed { get; private set; }
+
+    /// <summary>
+    /// Gets whether the fountain is enabled.
+    /// </summary>
+    public bool FountainEnabled { get; private set; }
+
+    /// <summary>
+    /// Gets the mold heater temperature in Celsius.
+    /// </summary>
+    public decimal MoldHeaterTemperature { get; private set; }
+
+    /// <summary>
+    /// Gets the vibration intensity (0-100%).
+    /// </summary>
+    public decimal VibrationIntensity { get; private set; }
+
+    /// <summary>
+    /// Gets the vibration heater temperature in Celsius.
+    /// </summary>
+    public decimal VibrationHeaterTemperature { get; private set; }
+
+    // === PEDAL CONTROL ===
+    /// <summary>
+    /// Gets whether the pedal is enabled.
+    /// </summary>
+    public bool PedalEnabled { get; private set; }
+
+    /// <summary>
+    /// Gets the pedal on timer duration in seconds.
+    /// </summary>
+    public int PedalOnTimerSeconds { get; private set; }
+
+    /// <summary>
+    /// Gets the pedal piggyback rotation setting.
+    /// </summary>
+    public decimal PedalPiggyRotation { get; private set; }
+
+    // === PROCESS GOALS ===
+    /// <summary>
+    /// Gets the heating goal temperature in Celsius.
+    /// </summary>
+    public decimal HeatingGoal { get; private set; }
+
+    /// <summary>
+    /// Gets the cooling goal temperature in Celsius.
+    /// </summary>
+    public decimal CoolingGoal { get; private set; }
+
+    /// <summary>
+    /// Gets the pouring goal temperature in Celsius.
+    /// </summary>
+    public decimal PouringGoal { get; private set; }
+
+    // === METADATA ===
     /// <summary>
     /// Gets the estimated cycle time in minutes.
     /// </summary>
@@ -97,7 +168,7 @@ public class Recipe : AggregateRoot
     /// <summary>
     /// Gets the operation logs associated with this recipe.
     /// </summary>
-    public IReadOnlyCollection<MachineOperationLog> OperationLogs => _operationLogs.AsReadOnly();
+    //public IReadOnlyCollection<MachineOperationLog> OperationLogs => _operationLogs.AsReadOnly();
 
     /// <summary>
     /// Gets the recipe steps.
@@ -105,7 +176,70 @@ public class Recipe : AggregateRoot
     public IReadOnlyCollection<RecipeStep> Steps => _steps.AsReadOnly();
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="Recipe"/> class.
+    /// Initializes a new instance of the <see cref="Recipe"/> class with basic parameters.
+    /// </summary>
+    /// <param name="name">The recipe name.</param>
+    /// <param name="code">The unique recipe code.</param>
+    /// <param name="tankTemp">Tank temperature in Celsius.</param>
+    /// <param name="fountainTemp">Fountain temperature in Celsius.</param>
+    /// <param name="mixerSpeed">Mixer speed (0-100%).</param>
+    /// <param name="fountainEnabled">Whether fountain is enabled.</param>
+    /// <param name="moldHeaterTemp">Mold heater temperature in Celsius.</param>
+    /// <param name="vibrationIntensity">Vibration intensity (0-100%).</param>
+    /// <param name="vibrationHeaterTemp">Vibration heater temperature in Celsius.</param>
+    /// <param name="pedalEnabled">Whether pedal is enabled.</param>
+    /// <param name="pedalOnTimer">Pedal on timer in seconds.</param>
+    /// <param name="pedalPiggyRotation">Pedal piggyback rotation.</param>
+    /// <param name="heatingGoal">Heating goal temperature.</param>
+    /// <param name="coolingGoal">Cooling goal temperature.</param>
+    /// <param name="pouringGoal">Pouring goal temperature.</param>
+    public Recipe(
+        string name,
+        string code,
+        decimal tankTemp,
+        decimal fountainTemp,
+        decimal mixerSpeed,
+        bool fountainEnabled,
+        decimal moldHeaterTemp,
+        decimal vibrationIntensity,
+        decimal vibrationHeaterTemp,
+        bool pedalEnabled,
+        int pedalOnTimer,
+        decimal pedalPiggyRotation,
+        decimal heatingGoal,
+        decimal coolingGoal,
+        decimal pouringGoal)
+    {
+        SetName(name);
+        SetCode(code);
+        SetChocolateTemperingParameters(
+            tankTemp, fountainTemp, mixerSpeed, fountainEnabled, moldHeaterTemp,
+            vibrationIntensity, vibrationHeaterTemp, pedalEnabled, pedalOnTimer,
+            pedalPiggyRotation, heatingGoal, coolingGoal, pouringGoal);
+
+        // Set defaults
+        TemperatureTolerance = 1.0m; // Default ±1°C for chocolate tempering
+        EstimatedCycleTimeMinutes = 45; // Default 45 minutes for chocolate tempering
+        Version = 1;
+        IsActive = true;
+        IsApproved = false;
+        CreatedAt = DateTime.UtcNow;
+        
+        // Raise domain event
+        var @event = new RecipeCreatedEvent(
+            Id,
+            Code,
+            Name,
+            HeatingTemperature,
+            CoolingTemperature,
+            PouringTemperature,
+            Version,
+            IsActive);
+        AddDomainEvent(@event);
+    }
+
+    /// <summary>
+    /// Legacy constructor for backward compatibility.
     /// </summary>
     /// <param name="name">The recipe name.</param>
     /// <param name="code">The unique recipe code.</param>
@@ -113,23 +247,38 @@ public class Recipe : AggregateRoot
     /// <param name="coolingTemp">Cooling temperature in Celsius.</param>
     /// <param name="pouringTemp">Pouring temperature in Celsius.</param>
     public Recipe(
-        string name, 
-        string code, 
-        decimal heatingTemp, 
-        decimal coolingTemp, 
+        string name,
+        string code,
+        decimal heatingTemp,
+        decimal coolingTemp,
         decimal pouringTemp)
     {
         SetName(name);
         SetCode(code);
         SetTemperatures(heatingTemp, coolingTemp, pouringTemp);
-        
+
+        // Set default chocolate tempering values
+        TankTemperature = heatingTemp;
+        FountainTemperature = pouringTemp;
+        MixerSpeed = 50m; // Default 50%
+        FountainEnabled = true;
+        MoldHeaterTemperature = 25m; // Default room temperature
+        VibrationIntensity = 30m; // Default 30%
+        VibrationHeaterTemperature = 25m;
+        PedalEnabled = false;
+        PedalOnTimerSeconds = 5;
+        PedalPiggyRotation = 0m;
+        HeatingGoal = heatingTemp;
+        CoolingGoal = coolingTemp;
+        PouringGoal = pouringTemp;
+
         TemperatureTolerance = 2.0m; // Default ±2°C
         EstimatedCycleTimeMinutes = 30; // Default 30 minutes
         Version = 1;
         IsActive = true;
         IsApproved = false;
         CreatedAt = DateTime.UtcNow;
-        
+
         // Raise domain event
         var @event = new RecipeCreatedEvent(
             Id,
@@ -210,6 +359,86 @@ public class Recipe : AggregateRoot
         LastModifiedAt = DateTime.UtcNow;
         
         // Increment version when temperatures change
+        if (IsApproved)
+        {
+            Version++;
+            IsApproved = false; // Needs re-approval after changes
+            ApprovedBy = null;
+            ApprovedAt = null;
+        }
+    }
+
+    /// <summary>
+    /// Sets comprehensive chocolate tempering parameters.
+    /// </summary>
+    /// <param name="tankTemp">Tank temperature in Celsius.</param>
+    /// <param name="fountainTemp">Fountain temperature in Celsius.</param>
+    /// <param name="mixerSpeed">Mixer speed (0-100%).</param>
+    /// <param name="fountainEnabled">Whether fountain is enabled.</param>
+    /// <param name="moldHeaterTemp">Mold heater temperature in Celsius.</param>
+    /// <param name="vibrationIntensity">Vibration intensity (0-100%).</param>
+    /// <param name="vibrationHeaterTemp">Vibration heater temperature in Celsius.</param>
+    /// <param name="pedalEnabled">Whether pedal is enabled.</param>
+    /// <param name="pedalOnTimer">Pedal on timer in seconds.</param>
+    /// <param name="pedalPiggyRotation">Pedal piggyback rotation.</param>
+    /// <param name="heatingGoal">Heating goal temperature.</param>
+    /// <param name="coolingGoal">Cooling goal temperature.</param>
+    /// <param name="pouringGoal">Pouring goal temperature.</param>
+    public void SetChocolateTemperingParameters(
+        decimal tankTemp,
+        decimal fountainTemp,
+        decimal mixerSpeed,
+        bool fountainEnabled,
+        decimal moldHeaterTemp,
+        decimal vibrationIntensity,
+        decimal vibrationHeaterTemp,
+        bool pedalEnabled,
+        int pedalOnTimer,
+        decimal pedalPiggyRotation,
+        decimal heatingGoal,
+        decimal coolingGoal,
+        decimal pouringGoal)
+    {
+        // Validate temperature ranges for chocolate tempering
+        ValidateChocolateTemperature(tankTemp, nameof(tankTemp), 20, 80);
+        ValidateChocolateTemperature(fountainTemp, nameof(fountainTemp), 20, 60);
+        ValidateChocolateTemperature(moldHeaterTemp, nameof(moldHeaterTemp), 15, 40);
+        ValidateChocolateTemperature(vibrationHeaterTemp, nameof(vibrationHeaterTemp), 15, 40);
+        ValidateChocolateTemperature(heatingGoal, nameof(heatingGoal), 20, 80);
+        ValidateChocolateTemperature(coolingGoal, nameof(coolingGoal), 15, 35);
+        ValidateChocolateTemperature(pouringGoal, nameof(pouringGoal), 20, 60);
+
+        // Validate percentage ranges
+        ValidatePercentage(mixerSpeed, nameof(mixerSpeed));
+        ValidatePercentage(vibrationIntensity, nameof(vibrationIntensity));
+
+        // Validate timer
+        if (pedalOnTimer < 0 || pedalOnTimer > 300)
+            throw new ArgumentException("Pedal on timer must be between 0 and 300 seconds.", nameof(pedalOnTimer));
+
+        // Set all parameters
+        TankTemperature = tankTemp;
+        FountainTemperature = fountainTemp;
+        MixerSpeed = mixerSpeed;
+        FountainEnabled = fountainEnabled;
+        MoldHeaterTemperature = moldHeaterTemp;
+        VibrationIntensity = vibrationIntensity;
+        VibrationHeaterTemperature = vibrationHeaterTemp;
+        PedalEnabled = pedalEnabled;
+        PedalOnTimerSeconds = pedalOnTimer;
+        PedalPiggyRotation = pedalPiggyRotation;
+        HeatingGoal = heatingGoal;
+        CoolingGoal = coolingGoal;
+        PouringGoal = pouringGoal;
+
+        // Also set legacy temperature properties for backward compatibility
+        HeatingTemperature = tankTemp;
+        CoolingTemperature = coolingGoal;
+        PouringTemperature = pouringGoal;
+
+        LastModifiedAt = DateTime.UtcNow;
+
+        // Increment version when parameters change
         if (IsApproved)
         {
             Version++;
@@ -411,6 +640,67 @@ public class Recipe : AggregateRoot
         {
             ((List<Machine>)Machines).Remove(machine);
         }
+    }
+
+    /// <summary>
+    /// Validates a chocolate temperature parameter.
+    /// </summary>
+    /// <param name="temperature">The temperature to validate.</param>
+    /// <param name="parameterName">The parameter name for error messages.</param>
+    /// <param name="minTemp">Minimum allowed temperature.</param>
+    /// <param name="maxTemp">Maximum allowed temperature.</param>
+    private static void ValidateChocolateTemperature(decimal temperature, string parameterName, decimal minTemp, decimal maxTemp)
+    {
+        if (temperature < minTemp || temperature > maxTemp)
+            throw InvalidRecipeTemperatureException.OutOfRange(parameterName, temperature, minTemp, maxTemp);
+    }
+
+    /// <summary>
+    /// Validates a percentage parameter.
+    /// </summary>
+    /// <param name="percentage">The percentage to validate.</param>
+    /// <param name="parameterName">The parameter name for error messages.</param>
+    private static void ValidatePercentage(decimal percentage, string parameterName)
+    {
+        if (percentage < 0 || percentage > 100)
+            throw new ArgumentException($"{parameterName} must be between 0% and 100%. Got: {percentage}%", parameterName);
+    }
+
+    /// <summary>
+    /// Validates if the recipe parameters are suitable for chocolate tempering.
+    /// </summary>
+    /// <returns>True if the recipe is valid for chocolate tempering.</returns>
+    public bool IsValidForChocolateTemplering()
+    {
+        // Check temperature sequence for proper chocolate tempering
+        if (TankTemperature <= CoolingGoal)
+            return false;
+
+        if (PouringGoal <= CoolingGoal)
+            return false;
+
+        if (PouringGoal >= TankTemperature)
+            return false;
+
+        // Check that fountain temperature is reasonable for chocolate flow
+        if (FountainTemperature < 25 || FountainTemperature > 45)
+            return false;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Gets a summary of the chocolate tempering process.
+    /// </summary>
+    /// <returns>A string describing the tempering process.</returns>
+    public string GetTemperingProcessSummary()
+    {
+        return $"Chocolate Tempering Process: " +
+               $"Heat to {TankTemperature}°C → " +
+               $"Cool to {CoolingGoal}°C → " +
+               $"Reheat to {PouringGoal}°C → " +
+               $"Pour at {FountainTemperature}°C " +
+               $"(Mixer: {MixerSpeed}%, Vibration: {VibrationIntensity}%)";
     }
 }
 

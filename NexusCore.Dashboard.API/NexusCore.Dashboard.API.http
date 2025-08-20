@@ -1,6 +1,6 @@
 @NexusCore.Dashboard.API_HostAddress = http://localhost:5071
 
-GET {{NexusCore.Dashboard.API_HostAddress}}/weatherforecast/
+GET http://localhost:5072/api/Machines?pageNumber=1&pageSize=20&orderBy=CreatedAt&orderAscending=false
 Accept: application/json
 
 ###
