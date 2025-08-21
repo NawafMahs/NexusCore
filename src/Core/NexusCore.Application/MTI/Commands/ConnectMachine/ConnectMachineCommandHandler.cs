@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using NexusCore.Application.Common.Interfaces;
-using NexusCore.Core.Common;
+using NexusCore.Core.SharedKernel;
 using NexusCore.Utilities;
 
 namespace NexusCore.Application.MTI.Commands.ConnectMachine;
@@ -31,38 +31,22 @@ public sealed class ConnectMachineCommandHandler : ICommandHandler<ConnectMachin
     {
         try
         {
-            var connectionParams = new MTIConnectionParameters
-            {
-                ConnectionType = request.ConnectionType,
-                Host = request.Host,
-                Port = request.Port,
-                SerialPort = request.SerialPort,
-                BaudRate = request.BaudRate,
-                Parity = request.Parity,
-                StopBits = request.StopBits,
-                DataBits = request.DataBits,
-                TimeoutMs = request.TimeoutMs,
-                RetryCount = request.RetryCount,
-                SlaveId = request.SlaveId
-            };
+          
 
-            var result = await _mtiService.ConnectAsync(request.MachineId, connectionParams, cancellationToken);
+            var result = await _mtiService.ConnectAsync(request.MachineId, cancellationToken);
 
             if (result.IsSuccess)
             {
-                _logger.LogInformation(LogMessages.MachineRegistration.ConnectionCompleted, request.MachineId, request.ConnectionType);
+                _logger.LogInformation(LogMessages.MachineRegistration.ConnectionCompleted, request.MachineId);
             }
-            else
-            {
-                _logger.LogWarning(LogMessages.MachineRegistration.ConnectionWarning, request.MachineId, result.Error.Message);
-            }
+           
 
             return result;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, LogMessages.MachineRegistration.ConnectionFailed, request.MachineId);
-            return Result.Failure(Error.InternalServerError($"An error occurred while connecting to machine {request.MachineId}."));
+            return Result.Conflict($"An error occurred while connecting to machine {request.MachineId}.");
         }
     }
 }

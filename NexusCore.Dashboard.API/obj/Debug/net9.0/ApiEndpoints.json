@@ -279,9 +279,84 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "command",
-        "Type": "NexusCore.Application.Machines.Commands.RegisterMachine.RegisterMachineCommand",
-        "IsRequired": true
+        "Name": "MachineId",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "ConnectionType",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Host",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Port",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "SerialPort",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "BaudRate",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "Parity",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "StopBits",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "DataBits",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "TimeoutMs",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "RetryCount",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "SlaveId",
+        "Type": "System.Nullable\u00601[[System.Byte, System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "MachineName",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Description",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Location",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "RegisteredBy",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [

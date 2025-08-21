@@ -1,17 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using NexusCore.Application.Common.Interfaces;
-using NexusCore.Core.Common;
+using NexusCore.Application.Machines.Commands.RegisterMachine;
+using NexusCore.Application.Machines.Responses;
 using NexusCore.Core.Entities;
 using NexusCore.Core.MTI;
+using NexusCore.Core.SharedKernel;
 using NexusCore.Utilities;
 
-namespace NexusCore.Application.Machines.Commands.RegisterMachine;
+namespace NexusCore.Application.Machines.Handlers.RegisterMachine;
 
 /// <summary>
 /// معالج أمر تسجيل الآلة.
 /// </summary>
-public sealed class RegisterMachineCommandHandler : ICommandHandler<RegisterMachineCommand, Result<MachineRegistrationResultDto>>
+public sealed class RegisterMachineCommandHandler : ICommandHandler<RegisterMachineCommand, Result<RegisterMachineResponse>>
 {
     private readonly IApplicationDbContext _context;
     private readonly ILogger<RegisterMachineCommandHandler> _logger;
@@ -30,7 +32,7 @@ public sealed class RegisterMachineCommandHandler : ICommandHandler<RegisterMach
     }
 
     /// <inheritdoc />
-    public async Task<Result<MachineRegistrationResultDto>> Handle(
+    public async Task<Result<RegisterMachineResponse>> Handle(
         RegisterMachineCommand request,
         CancellationToken cancellationToken)
     {
@@ -62,19 +64,19 @@ public sealed class RegisterMachineCommandHandler : ICommandHandler<RegisterMach
             // حفظ التغييرات
             await _context.SaveChangesAsync(cancellationToken);
 
-            var dto = MapToDto(machine);
 
-            _logger.LogInformation(LogMessages.MachineRegistration.RegistrationCompleted, 
+
+            _logger.LogInformation(LogMessages.MachineRegistration.RegistrationCompleted,
                 request.MachineId, machine.Id);
 
-            return Result<MachineRegistrationResultDto>.Success(dto);
+            return Result<RegisterMachineResponse>.Success(new RegisterMachineResponse(request.MachineId));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, LogMessages.MachineRegistration.RegistrationFailed, request.MachineId);
-            var error = new Error("Machine.Registration.Failed",
+        
+            return Result.Conflict("Machine.Registration.Failed",
                 $"فشل في تسجيل الآلة: {ex.Message}");
-            return Result.Failure<MachineRegistrationResultDto>(error);
         }
     }
 
@@ -84,7 +86,7 @@ public sealed class RegisterMachineCommandHandler : ICommandHandler<RegisterMach
     private MTIMachine CreateNewMachine(RegisterMachineCommand request)
     {
         var connectionDetails = BuildConnectionDetails(request);
-        
+
         return new MTIMachine
         {
             Id = Guid.NewGuid(),
@@ -173,23 +175,5 @@ public sealed class RegisterMachineCommandHandler : ICommandHandler<RegisterMach
         return string.Join(" | ", details);
     }
 
-    /// <summary>
-    /// تحويل الكيان إلى DTO.
-    /// </summary>
-    private MachineRegistrationResultDto MapToDto(MTIMachine machine)
-    {
-        return new MachineRegistrationResultDto
-        {
-            Id = machine.Id,
-            MachineId = machine.MachineId,
-            MachineName = machine.MachineName,
-            ConnectionType = machine.ConnectionType.ToString(),
-            ConnectionDetails = machine.ConnectionDetails,
-            Status = machine.Status.ToString(),
-            RegisteredAt = machine.RegisteredAt,
-            RegisteredBy = machine.RegisteredBy,
-            LastConnectedAt = machine.LastConnectedAt,
-            IsActive = machine.IsActive
-        };
-    }
+
 }

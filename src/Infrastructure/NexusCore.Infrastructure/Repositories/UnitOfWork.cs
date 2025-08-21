@@ -15,7 +15,7 @@ namespace NexusCore.Infrastructure.Repositories;
 /// </summary>
 public class UnitOfWork : IUnitOfWork
 {
-    private readonly NexusCoreDbContext _context;
+    private readonly ApplicationDbContext _context;
     private bool _disposed;
 
     // Lazy-loaded repositories
@@ -44,7 +44,7 @@ public class UnitOfWork : IUnitOfWork
     /// Initializes a new instance of the <see cref="UnitOfWork"/> class.
     /// </summary>
     /// <param name="context">The database context.</param>
-    public UnitOfWork(NexusCoreDbContext context)
+    public UnitOfWork(ApplicationDbContext context)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }

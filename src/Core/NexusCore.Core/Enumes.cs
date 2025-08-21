@@ -1,4 +1,24 @@
 ﻿// Enum for measurement unit types
+
+
+public enum ResultStatus
+{
+    Ok,
+    Error,
+    Forbidden,
+    Unauthorized,
+    Invalid,
+    NotFound,
+    Conflict,
+    CriticalError,
+    Unavailable
+}
+public enum ValidationSeverity
+{
+    Error,
+    Warning,
+    Info
+}
 public enum MeasurementUnitType
 {
     Temperature = 1,      // For temperature sensors

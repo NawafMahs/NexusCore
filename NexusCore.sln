@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NexusCore.Utilities", "src\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NexusCore.Application", "src\Core\NexusCore.Application\NexusCore.Application.csproj", "{0A31BEF2-7D42-4C9A-8954-E01565D5BC9A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NexusCore.Query", "NexusCore.Query\NexusCore.Query.csproj", "{4467BCEF-1A84-4850-9011-F7A5250F80BD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,10 @@ Global
 		{0A31BEF2-7D42-4C9A-8954-E01565D5BC9A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0A31BEF2-7D42-4C9A-8954-E01565D5BC9A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0A31BEF2-7D42-4C9A-8954-E01565D5BC9A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4467BCEF-1A84-4850-9011-F7A5250F80BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4467BCEF-1A84-4850-9011-F7A5250F80BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4467BCEF-1A84-4850-9011-F7A5250F80BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4467BCEF-1A84-4850-9011-F7A5250F80BD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -64,6 +70,7 @@ Global
 		{4B18038B-4343-4528-BCC0-203C0591795C} = {25C69955-1628-4B4B-B072-3E3983E0207E}
 		{73B29779-3BE2-4F01-94DE-D19BD9BD29A2} = {971A666B-DA39-43D4-8A2A-FDAFFEF97659}
 		{0A31BEF2-7D42-4C9A-8954-E01565D5BC9A} = {971A666B-DA39-43D4-8A2A-FDAFFEF97659}
+		{4467BCEF-1A84-4850-9011-F7A5250F80BD} = {971A666B-DA39-43D4-8A2A-FDAFFEF97659}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {3DF832B7-D704-4787-BDDC-1FBB44CEDF97}

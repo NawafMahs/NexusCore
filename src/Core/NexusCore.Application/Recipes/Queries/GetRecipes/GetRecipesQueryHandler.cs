@@ -5,6 +5,7 @@ using NexusCore.Core.Repositories;
 using NexusCore.Utilities;
 
 using NexusCore.Domain.Recipes.Entities;
+using NexusCore.Core.SharedKernel;
 
 namespace NexusCore.Application.Recipes.Queries.GetRecipes;
 
@@ -60,8 +61,8 @@ public sealed class GetRecipesQueryHandler : IQueryHandler<GetRecipesQuery, Page
         catch (Exception ex)
         {
             _logger.LogError(ex, LogMessages.RecipeManagement.RecipeRetrievalFailed);
-            return Result.Failure<PagedResult<RecipeDto>>(
-                Error.InternalServerError("An error occurred while retrieving recipes."));
+            return Result<PagedResult<RecipeDto>>.Conflict(
+               "An error occurred while retrieving recipes.");
         }
     }
 

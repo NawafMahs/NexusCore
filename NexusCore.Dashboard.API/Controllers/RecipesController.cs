@@ -75,7 +75,7 @@ public class RecipesController : ControllerBase
         if (result.IsSuccess)
             return Ok(result.Value);
 
-        return HandleError<PagedResult<RecipeDtoApp>>(result.Error);
+        return BadRequest(result.Value);
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ public class RecipesController : ControllerBase
         if (result.IsSuccess)
             return CreatedAtAction(nameof(GetRecipe), new { id = result.Value }, result.Value);
 
-        return HandleError<Guid>(result.Error);
+        return BadRequest();
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public class RecipesController : ControllerBase
             return recipe != null ? Ok(recipe) : NotFound($"Recipe with ID {id} not found.");
         }
 
-        return HandleError<RecipeDtoApp>(result.Error);
+        return BadRequest();
     }
 
     /// <summary>
@@ -152,14 +152,12 @@ public class RecipesController : ControllerBase
 
             if (!connectionStatus.IsSuccess)
             {
-                _logger.LogWarning(LogMessages.RecipeManagement.MachineConnectionCheckFailed,
-                    machineId, connectionStatus.Error.Message);
+                
 
                 return StatusCode(500, new
                 {
                     Error = "Connection.Status.Check.Failed",
                     Message = $"فشل في التحقق من حالة اتصال الآلة '{machineId}'.",
-                    Details = connectionStatus.Error.Message,
                     MachineId = machineId,
                     Timestamp = DateTime.UtcNow
                 });
@@ -203,7 +201,7 @@ public class RecipesController : ControllerBase
                 return Ok(result.Value);
             }
 
-            return HandleError<PagedResult<RecipeDtoApp>>(result.Error);
+            return BadRequest();
         }
         catch (Exception ex)
         {
@@ -338,11 +336,9 @@ public class RecipesController : ControllerBase
                     Timestamp = DateTime.UtcNow
                 });
             }
+            return BadRequest();
+            
 
-            _logger.LogWarning(LogMessages.RecipeManagement.RecipeSendingWarning,
-                id, machineId, result.Error.Message);
-
-            return HandleError(result.Error);
         }
         catch (Exception ex)
         {
@@ -358,43 +354,9 @@ public class RecipesController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Handles error results and converts them to appropriate HTTP responses.
-    /// </summary>
-    /// <param name="error">The error to handle.</param>
-    /// <returns>An appropriate HTTP response.</returns>
-    private ActionResult HandleError(Error error)
-    {
-        return error.Code switch
-        {
-            "Error.Validation" => BadRequest(new { Error = error.Message }),
-            "Error.NotFound" => NotFound(new { Error = error.Message }),
-            "Error.Conflict" => Conflict(new { Error = error.Message }),
-            "Error.Unauthorized" => Unauthorized(new { Error = error.Message }),
-            "Error.Forbidden" => Forbid(error.Message),
-            _ => StatusCode(StatusCodes.Status500InternalServerError, new { Error = error.Message })
-        };
-    }
+   
 
-    /// <summary>
-    /// Handles error results and converts them to appropriate HTTP responses for generic types.
-    /// </summary>
-    /// <typeparam name="T">The expected return type.</typeparam>
-    /// <param name="error">The error to handle.</param>
-    /// <returns>An appropriate HTTP response.</returns>
-    private ActionResult<T> HandleError<T>(Error error)
-    {
-        return error.Code switch
-        {
-            "Error.Validation" => BadRequest(new { Error = error.Message }),
-            "Error.NotFound" => NotFound(new { Error = error.Message }),
-            "Error.Conflict" => Conflict(new { Error = error.Message }),
-            "Error.Unauthorized" => Unauthorized(new { Error = error.Message }),
-            "Error.Forbidden" => Forbid(error.Message),
-            _ => StatusCode(StatusCodes.Status500InternalServerError, new { Error = error.Message })
-        };
-    }
-
+    
     /// <summary>
     /// Validates RabbitMQ connection for recipe operations.
     /// </summary>
@@ -414,14 +376,11 @@ public class RecipesController : ControllerBase
 
             if (!connectionStatus.IsSuccess)
             {
-                _logger.LogWarning("❌ فشل في التحقق من حالة اتصال الآلة: {MachineId} - {Error}",
-                    machineId, connectionStatus.Error.Message);
 
                 return StatusCode(500, new
                 {
                     Error = "Connection.Status.Check.Failed",
                     Message = $"فشل في التحقق من حالة اتصال الآلة '{machineId}' قبل إرسال الوصفة.",
-                    Details = connectionStatus.Error.Message,
                     MachineId = machineId,
                     Timestamp = DateTime.UtcNow
                 });
@@ -449,14 +408,11 @@ public class RecipesController : ControllerBase
 
             if (!pingResult.IsSuccess)
             {
-                _logger.LogWarning(LogMessages.RecipeManagement.MachinePingFailed,
-                    machineId, pingResult.Error.Message);
 
                 return StatusCode(500, new
                 {
                     Error = "Machine.Ping.Failed",
                     Message = $"فشل في التحقق من استجابة الآلة '{machineId}' قبل إرسال الوصفة.",
-                    Details = pingResult.Error.Message,
                     MachineId = machineId,
                     Timestamp = DateTime.UtcNow
                 });

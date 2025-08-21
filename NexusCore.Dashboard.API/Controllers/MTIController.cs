@@ -5,6 +5,7 @@ using NexusCore.Application.Machines.Commands.RegisterMachine;
 using NexusCore.Application.MTI.Commands.ConnectMachine;
 using NexusCore.Core.Common;
 using NexusCore.Core.MTI;
+using NexusCore.Core.SharedKernel;
 using NexusCore.Infrastructure.Messaging.RabbitMQ;
 
 namespace NexusCore.Dashboard.API.Controllers;
@@ -69,14 +70,12 @@ public class MTIController : ControllerBase
 
             if (!rabbitMQConnectionResult.IsSuccess)
             {
-                _logger.LogWarning("❌ فشل في إنشاء اتصال RabbitMQ للآلة: {MachineId} - {Error}",
-                    command.MachineId, rabbitMQConnectionResult.Error.Message);
+               
 
                 return BadRequest(new
                 {
                     Error = "RabbitMQ.Connection.Failed",
                     Message = $"فشل في إنشاء اتصال RabbitMQ مع الآلة '{command.MachineId}'.",
-                    Details = rabbitMQConnectionResult.Error.Message,
                     MachineId = command.MachineId,
                     Timestamp = DateTime.UtcNow
                 });
@@ -90,8 +89,6 @@ public class MTIController : ControllerBase
 
             if (!handshakeResult.IsSuccess)
             {
-                _logger.LogWarning("❌ فشل في handshake مع الآلة: {MachineId} - {Error}",
-                    command.MachineId, handshakeResult.Error.Message);
 
                 // قطع اتصال RabbitMQ لأن الآلة لا تستجيب
                 await _connectionValidator.DisconnectMachineAsync(command.MachineId, cancellationToken);
@@ -100,7 +97,6 @@ public class MTIController : ControllerBase
                 {
                     Error = "Machine.Handshake.Failed",
                     Message = $"تم إنشاء اتصال RabbitMQ مع الآلة '{command.MachineId}' لكن الآلة لا تستجيب للرسائل. يجب أن ترد الآلة على رسائل RabbitMQ قبل التسجيل في قاعدة البيانات.",
-                    Details = handshakeResult.Error.Message,
                     MachineId = command.MachineId,
                     Timestamp = DateTime.UtcNow,
                     Instructions = new
@@ -117,27 +113,16 @@ public class MTIController : ControllerBase
             // الخطوة 3: إنشاء جميع الطوابير للآلة لضمان ظهورها في واجهة RabbitMQ
             await _rabbitMQMachineService.EnsureMachineQueuesExistAsync(command.MachineId);
             _logger.LogInformation("📦 تم إنشاء وربط جميع الطوابير للآلة {MachineId}", command.MachineId);
-            
+
             // الخطوة 4: إضافة الآلة إلى قائمة الانتظار للتسجيل عند استلام أول رسالة
-            _registrationService.AddPendingRegistration(
-                command.MachineId,
-                command.ConnectionType,
-                command.SerialPort,
-                command.BaudRate,
-                (int)command.Parity,
-                (int)command.StopBits,
-                command.DataBits,
-                command.TimeoutMs,
-                command.RetryCount,
-                command.SlaveId);
+            _registrationService.AddPendingRegistration(command.MachineId);
 
             _logger.LogInformation("📋 تم إضافة الآلة {MachineId} إلى قائمة انتظار التسجيل", command.MachineId);
 
             return Ok(new
             {
                 Message = $"تم إنشاء اتصال RabbitMQ مع الآلة '{command.MachineId}' بنجاح. الآلة تستجيب للرسائل. سيتم التسجيل في قاعدة البيانات تلقائياً عند استلام أول رسالة من الآلة.",
-                MachineId = command.MachineId,
-                ConnectionType = command.ConnectionType.ToString(),
+                MachineId = command.MachineId,               
                 Status = "RabbitMQ Connected - Awaiting First Message for Database Registration",
                 ConnectedAt = DateTime.UtcNow,
                 NextStep = "الآلة ستُسجل في قاعدة البيانات تلقائياً عند إرسال أول رسالة telemetry أو status",
@@ -189,10 +174,13 @@ public class MTIController : ControllerBase
     {
         var result = await _mtiService.DisconnectAsync(machineId, cancellationToken);
 
-        if (result.IsSuccess)
+        if (!result.IsSuccess)
+            return BadRequest();
+
+
             return Ok(new { Message = $"Successfully disconnected from machine '{machineId}'." });
 
-        return HandleError(result.Error);
+      //  return HandleError(result.Error);
     }
 
     /// <summary>
@@ -209,42 +197,7 @@ public class MTIController : ControllerBase
 
 
 
-    /// <summary>
-    /// Handles error results and converts them to appropriate HTTP responses.
-    /// </summary>
-    /// <param name="error">The error to handle.</param>
-    /// <returns>An appropriate HTTP response.</returns>
-    private ActionResult HandleError(Error error)
-    {
-        return error.Code switch
-        {
-            "Error.Validation" => BadRequest(new { Error = error.Message }),
-            "Error.NotFound" => NotFound(new { Error = error.Message }),
-            "Error.Conflict" => Conflict(new { Error = error.Message }),
-            "Error.Unauthorized" => Unauthorized(new { Error = error.Message }),
-            "Error.Forbidden" => Forbid(error.Message),
-            _ => StatusCode(StatusCodes.Status500InternalServerError, new { Error = error.Message })
-        };
-    }
 
-    /// <summary>
-    /// Handles error results and converts them to appropriate HTTP responses for generic types.
-    /// </summary>
-    /// <typeparam name="T">The expected return type.</typeparam>
-    /// <param name="error">The error to handle.</param>
-    /// <returns>An appropriate HTTP response.</returns>
-    private ActionResult<T> HandleError<T>(Error error)
-    {
-        return error.Code switch
-        {
-            "Error.Validation" => BadRequest(new { Error = error.Message }),
-            "Error.NotFound" => NotFound(new { Error = error.Message }),
-            "Error.Conflict" => Conflict(new { Error = error.Message }),
-            "Error.Unauthorized" => Unauthorized(new { Error = error.Message }),
-            "Error.Forbidden" => Forbid(error.Message),
-            _ => StatusCode(StatusCodes.Status500InternalServerError, new { Error = error.Message })
-        };
-    }
 
     /// <summary>
     /// تسجيل الآلة تلقائياً في قاعدة البيانات عند الاتصال الناجح.
@@ -259,18 +212,7 @@ public class MTIController : ControllerBase
 
             var registerCommand = new RegisterMachineCommand
             {
-                MachineId = connectCommand.MachineId,
-                ConnectionType = connectCommand.ConnectionType,
-                Host = connectCommand.Host,
-                Port = connectCommand.Port,
-                SerialPort = connectCommand.SerialPort,
-                BaudRate = connectCommand.BaudRate,
-                Parity = connectCommand.Parity,
-                StopBits = connectCommand.StopBits,
-                DataBits = connectCommand.DataBits,
-                TimeoutMs = connectCommand.TimeoutMs,
-                RetryCount = connectCommand.RetryCount,
-                SlaveId = connectCommand.SlaveId,
+                MachineId = connectCommand.MachineId,               
                 MachineName = $"آلة {connectCommand.MachineId}",
                 Description = "آلة تمبرة الشوكولاتة - تم تسجيلها تلقائياً عند الاتصال",
                 RegisteredBy = "النظام - اتصال تلقائي"
@@ -280,14 +222,10 @@ public class MTIController : ControllerBase
 
             if (registrationResult.IsSuccess)
             {
-                _logger.LogInformation("✅ تم تسجيل الآلة تلقائياً: {MachineId} - ID: {Id}",
-                    connectCommand.MachineId, registrationResult.Value.Id);
+                _logger.LogInformation("✅ تم تسجيل الآلة تلقائياً: {MachineId}",
+                    connectCommand.MachineId);
             }
-            else
-            {
-                _logger.LogWarning("⚠️ فشل في التسجيل التلقائي للآلة: {MachineId} - {Error}",
-                    connectCommand.MachineId, registrationResult.Error.Message);
-            }
+            
         }
         catch (Exception ex)
         {
@@ -311,35 +249,35 @@ public class MTIController : ControllerBase
 
             var connectionParameters = new MachineConnectionParameters
             {
-                SerialPort = command.SerialPort,
-                BaudRate = command.BaudRate,
-                Parity = command.Parity,
-                StopBits = command.StopBits,
-                DataBits = command.DataBits,
-                TimeoutMs = command.TimeoutMs,
-                RetryCount = command.RetryCount,
-                SlaveId = command.SlaveId
+                //SerialPort = command.SerialPort,
+                //BaudRate = command.BaudRate,
+                //Parity = command.Parity,
+                //StopBits = command.StopBits,
+                //DataBits = command.DataBits,
+                //TimeoutMs = command.TimeoutMs,
+                //RetryCount = command.RetryCount,
+                //SlaveId = command.SlaveId
             };
 
             // إنشاء اتصال RabbitMQ فقط (بدون تسجيل في قاعدة البيانات)
-            var connectionResult = await _connectionValidator.ValidateConnectionAsync(
-                command.MachineId,
-                command.ConnectionType,
-                connectionParameters,
-                cancellationToken);
+            //var connectionResult = await _connectionValidator.ValidateConnectionAsync(
+            //    command.MachineId,
+            //    command.ConnectionType,
+            //    connectionParameters,
+            //    cancellationToken);
 
-            if (!connectionResult.IsSuccess)
-            {
-                _logger.LogWarning("❌ فشل في إنشاء اتصال RabbitMQ: {MachineId} - {Error}",
-                    command.MachineId, connectionResult.Error.Message);
-                return Result.Failure<object>(connectionResult.Error);
-            }
+            //if (!connectionResult.IsSuccess)
+            //{
+            //    _logger.LogWarning("❌ فشل في إنشاء اتصال RabbitMQ: {MachineId} - {Error}",
+            //        command.MachineId, connectionResult.Error.Message);
+            //    return Result.Failure<object>(connectionResult.Error);
+            //}
 
             // إرجاع معلومات الاتصال فقط
             var connectionInfo = new
             {
                 MachineId = command.MachineId,
-                ConnectionType = command.ConnectionType,
+                //ConnectionType = command.ConnectionType,
                 ConnectedAt = DateTime.UtcNow,
                 Status = "RabbitMQ Connected - Awaiting Message Response"
             };
@@ -349,8 +287,8 @@ public class MTIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ خطأ في إنشاء اتصال RabbitMQ: {MachineId}", command.MachineId);
-            return Result.Failure<object>(
-                new Error("RabbitMQ.Connection.Error", $"خطأ في إنشاء اتصال RabbitMQ: {ex.Message}"));
+            return Result<object>.Conflict(
+                "RabbitMQ.Connection.Error", $"خطأ في إنشاء اتصال RabbitMQ: {ex.Message}");
         }
     }
 
@@ -401,8 +339,8 @@ public class MTIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ خطأ في handshake مع الآلة: {MachineId}", command.MachineId);
-            return Result.Failure<object>(
-                new Error("Machine.Handshake.Error", $"خطأ في handshake مع الآلة: {ex.Message}"));
+            return Result<object>.Conflict(
+                "Machine.Handshake.Error", $"خطأ في handshake مع الآلة: {ex.Message}");
         }
     }
 
@@ -423,15 +361,15 @@ public class MTIController : ControllerBase
             var pendingRegistration = new
             {
                 MachineId = command.MachineId,
-                ConnectionType = command.ConnectionType,
-                SerialPort = command.SerialPort,
-                BaudRate = command.BaudRate,
-                Parity = command.Parity,
-                StopBits = command.StopBits,
-                DataBits = command.DataBits,
-                TimeoutMs = command.TimeoutMs,
-                RetryCount = command.RetryCount,
-                SlaveId = command.SlaveId,
+                //ConnectionType = command.ConnectionType,
+                //SerialPort = command.SerialPort,
+                //BaudRate = command.BaudRate,
+                //Parity = command.Parity,
+                //StopBits = command.StopBits,
+                //DataBits = command.DataBits,
+                //TimeoutMs = command.TimeoutMs,
+                //RetryCount = command.RetryCount,
+                //SlaveId = command.SlaveId,
                 PendingSince = DateTime.UtcNow,
                 Status = "Awaiting First Message for Registration"
             };
@@ -446,8 +384,8 @@ public class MTIController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ خطأ في حفظ معلومات الآلة مؤقتاً: {MachineId}", command.MachineId);
-            return Result.Failure<object>(
-                new Error("Pending.Registration.Error", $"خطأ في حفظ معلومات الآلة مؤقتاً: {ex.Message}"));
+            return Result<object>.Conflict(
+                "Pending.Registration.Error", $"خطأ في حفظ معلومات الآلة مؤقتاً: {ex.Message}");
         }
     }
 

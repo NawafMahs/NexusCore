@@ -4,6 +4,7 @@ using NexusCore.Core.Common;
 using NexusCore.Utilities;
 
 using NexusCore.Domain.Recipes.Entities;
+using NexusCore.Core.SharedKernel;
 
 namespace NexusCore.Application.Recipes.Commands.CreateRecipe;
 
@@ -40,7 +41,7 @@ public sealed class CreateRecipeCommandHandler : ICommandHandler<CreateRecipeCom
 
             if (existingRecipe != null)
             {
-                return Result.Failure<Guid>(Error.Conflict($"Recipe with code '{request.Code}' already exists."));
+                return Result.Conflict($"Recipe with code '{request.Code}' already exists.");
             }
 
             // Create new recipe
@@ -85,7 +86,7 @@ public sealed class CreateRecipeCommandHandler : ICommandHandler<CreateRecipeCom
         catch (Exception ex)
         {
             _logger.LogError(ex, LogMessages.RecipeManagement.RecipeCreationFailed, request.Code);
-            return Result.Failure<Guid>(Error.InternalServerError("An error occurred while creating the recipe."));
+            return Result.Conflict("An error occurred while creating the recipe.");
         }
     }
 }

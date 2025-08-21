@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
+using NexusCore.Core.SharedKernel;
 
 namespace NexusCore.Infrastructure.Messaging.RabbitMQ;
 
@@ -31,18 +32,18 @@ public sealed class RabbitMQMachineConnectivityService : IMachineConnectivitySer
     {
         try
         {
-            _logger.LogDebug("🔍 التحقق من اتصال الآلة: {MachineId}", machineId);
+            _logger.LogDebug("التحقق من اتصال الآلة: {MachineId}", machineId);
 
             var statusResult = await _connectionValidator.GetConnectionStatusAsync(machineId, cancellationToken);
             if (!statusResult.IsSuccess)
             {
-                _logger.LogWarning("⚠️ فشل في الحصول على حالة اتصال الآلة: {MachineId} - {Error}", 
-                    machineId, statusResult.Error.Message);
+                _logger.LogWarning("⚠ فشل في الحصول على حالة اتصال الآلة: {MachineId}",
+                    machineId);
                 return Result.Success(false);
             }
 
             var isConnected = statusResult.Value == MachineConnectionStatus.Connected;
-            
+
             // إذا كانت متصلة، تحقق من الاستجابة
             if (isConnected)
             {
@@ -54,14 +55,14 @@ public sealed class RabbitMQMachineConnectivityService : IMachineConnectivitySer
                 }
             }
 
-            _logger.LogDebug("✅ حالة اتصال الآلة {MachineId}: {IsConnected}", machineId, isConnected);
+            _logger.LogDebug(" حالة اتصال الآلة {MachineId}: {IsConnected}", machineId, isConnected);
             return Result.Success(isConnected);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في التحقق من اتصال الآلة: {MachineId}", machineId);
-            return Result.Failure<bool>(new Error("Machine.Connectivity.CheckFailed", 
-                $"فشل في التحقق من اتصال الآلة: {ex.Message}"));
+            _logger.LogError(ex, " خطأ في التحقق من اتصال الآلة: {MachineId}", machineId);
+            return Result.Conflict("Machine.Connectivity.CheckFailed",
+                $"فشل في التحقق من اتصال الآلة: {ex.Message}");
         }
     }
 
@@ -70,12 +71,12 @@ public sealed class RabbitMQMachineConnectivityService : IMachineConnectivitySer
     {
         try
         {
-            _logger.LogDebug("📊 الحصول على حالة اتصال الآلة: {MachineId}", machineId);
+            _logger.LogDebug(" الحصول على حالة اتصال الآلة: {MachineId}", machineId);
 
             var statusResult = await _connectionValidator.GetConnectionStatusAsync(machineId, cancellationToken);
             if (!statusResult.IsSuccess)
             {
-                return Result.Failure<MachineConnectivityStatus>(statusResult.Error);
+                return Result.Conflict("Nawaf");
             }
 
             var rabbitMQStatus = statusResult.Value;
@@ -109,16 +110,16 @@ public sealed class RabbitMQMachineConnectivityService : IMachineConnectivitySer
                 StatusDetails = GetStatusDetails(connectionStatus, pingResponseTime)
             };
 
-            _logger.LogDebug("📋 حالة اتصال الآلة {MachineId}: {Status} (متصلة: {IsConnected})", 
+            _logger.LogDebug(" حالة اتصال الآلة {MachineId}: {Status} (متصلة: {IsConnected})",
                 machineId, connectionStatus, isConnected);
 
             return Result.Success(connectivityStatus);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في الحصول على حالة اتصال الآلة: {MachineId}", machineId);
-            return Result.Failure<MachineConnectivityStatus>(new Error("Machine.Connectivity.StatusFailed", 
-                $"فشل في الحصول على حالة اتصال الآلة: {ex.Message}"));
+            _logger.LogError(ex, " خطأ في الحصول على حالة اتصال الآلة: {MachineId}", machineId);
+            return Result.Conflict("Machine.Connectivity.StatusFailed",
+                $"فشل في الحصول على حالة اتصال الآلة: {ex.Message}");
         }
     }
 
@@ -127,12 +128,12 @@ public sealed class RabbitMQMachineConnectivityService : IMachineConnectivitySer
     {
         try
         {
-            _logger.LogDebug("🏓 ping الآلة: {MachineId} (timeout: {TimeoutMs}ms)", machineId, timeoutMs);
+            _logger.LogDebug(" ping الآلة: {MachineId} (timeout: {TimeoutMs}ms)", machineId, timeoutMs);
 
             var pingResult = await _connectionValidator.PingMachineAsync(machineId, timeoutMs, cancellationToken);
             if (!pingResult.IsSuccess)
             {
-                return Result.Failure<MachinePingResult>(pingResult.Error);
+                return Result.Conflict("");
             }
 
             var result = new MachinePingResult
@@ -143,16 +144,16 @@ public sealed class RabbitMQMachineConnectivityService : IMachineConnectivitySer
                 ErrorMessage = pingResult.Value.ErrorMessage
             };
 
-            _logger.LogDebug("📡 نتيجة ping الآلة {MachineId}: {IsResponsive} ({ResponseTime}ms)", 
+            _logger.LogDebug(" نتيجة ping الآلة {MachineId}: {IsResponsive} ({ResponseTime}ms)",
                 machineId, result.IsResponsive, result.ResponseTimeMs);
 
             return Result.Success(result);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في ping الآلة: {MachineId}", machineId);
-            return Result.Failure<MachinePingResult>(new Error("Machine.Ping.Failed", 
-                $"فشل في ping الآلة: {ex.Message}"));
+            _logger.LogError(ex, " خطأ في ping الآلة: {MachineId}", machineId);
+            return Result.Conflict("Machine.Ping.Failed",
+                $"فشل في ping الآلة: {ex.Message}");
         }
     }
 
@@ -161,24 +162,24 @@ public sealed class RabbitMQMachineConnectivityService : IMachineConnectivitySer
     {
         try
         {
-            _logger.LogDebug("📋 الحصول على قائمة الآلات المتصلة");
+            _logger.LogDebug(" الحصول على قائمة الآلات المتصلة");
 
             var connectedMachinesResult = await _connectionValidator.GetConnectedMachinesAsync(cancellationToken);
             if (!connectedMachinesResult.IsSuccess)
             {
-                return Result.Failure<IEnumerable<string>>(connectedMachinesResult.Error);
+                return Result.Conflict("");
             }
 
             var connectedMachines = connectedMachinesResult.Value.ToList();
-            _logger.LogDebug("✅ تم العثور على {Count} آلة متصلة", connectedMachines.Count);
+            _logger.LogDebug("تم العثور على {Count} آلة متصلة", connectedMachines.Count);
 
             return Result.Success<IEnumerable<string>>(connectedMachines);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في الحصول على قائمة الآلات المتصلة");
-            return Result.Failure<IEnumerable<string>>(new Error("Machine.ConnectedList.Failed", 
-                $"فشل في الحصول على قائمة الآلات المتصلة: {ex.Message}"));
+            _logger.LogError(ex, " خطأ في الحصول على قائمة الآلات المتصلة");
+            return Result.Conflict("Machine.ConnectedList.Failed",
+                $"فشل في الحصول على قائمة الآلات المتصلة: {ex.Message}");
         }
     }
 
@@ -206,7 +207,7 @@ public sealed class RabbitMQMachineConnectivityService : IMachineConnectivitySer
     {
         return status switch
         {
-            ConnectionStatus.Connected when pingResponseTime.HasValue => 
+            ConnectionStatus.Connected when pingResponseTime.HasValue =>
                 $"متصلة ومستجيبة (وقت الاستجابة: {pingResponseTime}ms)",
             ConnectionStatus.Connected => "متصلة",
             ConnectionStatus.Disconnected => "غير متصلة",

@@ -1,9 +1,11 @@
 using FluentValidation;
 using NexusCore.Application.Common.Interfaces;
 using NexusCore.Dashboard.API.Services;
+using NexusCore.Infrastructure;
 using NexusCore.Infrastructure.Messaging.RabbitMQ;
 using NexusCore.Infrastructure.MTI;
 using NexusCore.Infrastructure.Repositories;
+using NexusCore.Query;
 using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,14 +14,20 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 // Add database context
-builder.Services.AddDbContext<NexusCoreDbContext>(options =>
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection"),
         sqlOptions => sqlOptions.EnableRetryOnFailure()));
 
 // Register IApplicationDbContext
+builder.Services
+    .AddQueryHandlers()
+    .AddReadOnlyRepositories()
+    .AddWriteOnlyRepositories();
+
+
 builder.Services.AddScoped<IApplicationDbContext>(provider =>
-    provider.GetRequiredService<NexusCoreDbContext>());
+    provider.GetRequiredService<ApplicationDbContext>());
 
 // Add Repository Pattern
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -41,32 +49,32 @@ builder.Services.AddScoped<IMachineTelemetryService, MachineTelemetryService>();
 builder.Services.AddTransient<MachineRecipeResponseHandler>();
 
 // Add RabbitMQ Machine Service
-builder.Services.AddSingleton<NexusCore.Infrastructure.Messaging.RabbitMQ.RabbitMQMachineService>();
+builder.Services.AddSingleton<RabbitMQMachineService>();
 
 // Add RabbitMQ Connection Validator
-builder.Services.AddSingleton<NexusCore.Infrastructure.Messaging.RabbitMQ.IRabbitMQConnectionValidator>(provider =>
+builder.Services.AddSingleton<IRabbitMQConnectionValidator>(provider =>
 {
-    var rabbitMQService = provider.GetRequiredService<NexusCore.Infrastructure.Messaging.RabbitMQ.RabbitMQMachineService>();
-    var logger = provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<NexusCore.Infrastructure.Messaging.RabbitMQ.RabbitMQConnectionValidator>>();
+    var rabbitMQService = provider.GetRequiredService<RabbitMQMachineService>();
+    var logger = provider.GetRequiredService<ILogger<RabbitMQConnectionValidator>>();
 
     // Create a connection from RabbitMQ service (we'll need to expose this)
     // For now, we'll create a simple implementation
-    return new NexusCore.Infrastructure.Messaging.RabbitMQ.RabbitMQConnectionValidator(
+    return new RabbitMQConnectionValidator(
         rabbitMQService.GetConnection(), logger);
 });
 
 // Add Machine Connectivity Service
-builder.Services.AddSingleton<NexusCore.Application.Common.Interfaces.IMachineConnectivityService>(provider =>
+builder.Services.AddSingleton<IMachineConnectivityService>(provider =>
 {
-    var connectionValidator = provider.GetRequiredService<NexusCore.Infrastructure.Messaging.RabbitMQ.IRabbitMQConnectionValidator>();
-    var logger = provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<NexusCore.Infrastructure.Messaging.RabbitMQ.RabbitMQMachineConnectivityService>>();
+    var connectionValidator = provider.GetRequiredService<IRabbitMQConnectionValidator>();
+    var logger = provider.GetRequiredService<ILogger<RabbitMQMachineConnectivityService>>();
 
-    return new NexusCore.Infrastructure.Messaging.RabbitMQ.RabbitMQMachineConnectivityService(
+    return new RabbitMQMachineConnectivityService(
         connectionValidator, logger);
 });
 
 // Add Background Services
-builder.Services.AddHostedService<NexusCore.Infrastructure.Messaging.RabbitMQ.MachineResponseBackgroundService>();
+builder.Services.AddHostedService<MachineResponseBackgroundService>();
 
 // Note: MachineResponseConsumerService removed - now only on-demand consumption
 

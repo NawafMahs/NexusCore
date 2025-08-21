@@ -4,6 +4,7 @@ using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
 using NexusCore.Core.Entities;
 using NexusCore.Core.Repositories;
+using NexusCore.Core.SharedKernel;
 using NexusCore.Utilities;
 
 namespace NexusCore.Application.Machines.Queries.GetMachines;
@@ -95,9 +96,8 @@ public sealed class GetMachinesQueryHandler : IQueryHandler<GetMachinesQuery, Pa
         catch (Exception ex)
         {
             _logger.LogError(ex, LogMessages.Application.QueryFailed, "GetMachines");
-            var error = new Error("Machines.Query.Failed",
+            return Result<PagedResult<MachineOverviewDto>>.Conflict("Machines.Query.Failed",
                 $"فشل في استرداد قائمة الآلات: {ex.Message}");
-            return Result.Failure<PagedResult<MachineOverviewDto>>(error);
         }
     }
 

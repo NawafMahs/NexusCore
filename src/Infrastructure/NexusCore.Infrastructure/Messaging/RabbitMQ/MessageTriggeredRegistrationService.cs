@@ -1,16 +1,15 @@
-using System.Collections.Concurrent;
-using System.Text;
-using System.Text.Json;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NexusCore.Application.Machines.Commands.RegisterMachine;
-using NexusCore.Core.Common;
 using NexusCore.Core.MTI;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using System.Collections.Concurrent;
+using System.Text;
+using System.Text.Json;
 
 namespace NexusCore.Infrastructure.Messaging.RabbitMQ;
 
@@ -151,18 +150,18 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
     private async Task SetupMessageTriggeredRegistrationListeners(CancellationToken cancellationToken)
     {
         await _processingLock.WaitAsync(cancellationToken);
-        
+
         try
         {
             // Listen for status messages from machines
             await SetupStatusMessageListener();
-            
+
             // Listen for telemetry messages from machines
             await SetupTelemetryMessageListener();
-            
+
             // Listen for handshake acknowledgments from machines
             await SetupHandshakeAckListener();
-            
+
             _logger.LogInformation("✅ Message-triggered registration listeners set up successfully");
         }
         finally
@@ -384,17 +383,17 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
         {
             // Try to parse as JSON and extract machine ID
             using var document = JsonDocument.Parse(message);
-            
+
             if (document.RootElement.TryGetProperty("MachineId", out var machineIdElement))
             {
                 return machineIdElement.GetString();
             }
-            
+
             if (document.RootElement.TryGetProperty("machineId", out var machineIdElement2))
             {
                 return machineIdElement2.GetString();
             }
-            
+
             return null;
         }
         catch
@@ -414,8 +413,8 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
         {
             using var scope = _serviceProvider.CreateScope();
             var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
-            
-            _logger.LogInformation("📝 Registering machine {MachineId} in database after receiving first {MessageType} message", 
+
+            _logger.LogInformation("📝 Registering machine {MachineId} in database after receiving first {MessageType} message",
                 pendingRegistration.MachineId, messageType);
 
             var registerCommand = new RegisterMachineCommand
@@ -440,13 +439,9 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
             if (result.IsSuccess)
             {
                 _logger.LogInformation("✅ تم تسجيل الآلة {MachineId} في قاعدة البيانات بنجاح بعد استلام أول رسالة - ID: {Id}",
-                    pendingRegistration.MachineId, result.Value.Id);
+                    pendingRegistration.MachineId, result.Value.registerMachineId);
             }
-            else
-            {
-                _logger.LogError("❌ فشل في تسجيل الآلة {MachineId} في قاعدة البيانات: {Error}",
-                    pendingRegistration.MachineId, result.Error.Message);
-            }
+           
         }
         catch (Exception ex)
         {
@@ -457,9 +452,9 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
     /// <summary>
     /// Adds a machine to pending registrations.
     /// </summary>
-    public void AddPendingRegistration(string machineId, MTIConnectionType connectionType, 
-        string? serialPort = null, int? baudRate = null, int? parity = null, 
-        int? stopBits = null, int? dataBits = null, int? timeoutMs = null, 
+    public void AddPendingRegistration(string machineId, MTIConnectionType connectionType,
+        string? serialPort = null, int? baudRate = null, int? parity = null,
+        int? stopBits = null, int? dataBits = null, int? timeoutMs = null,
         int? retryCount = null, int? slaveId = null)
     {
         var pendingRegistration = new PendingMachineRegistration
@@ -478,9 +473,19 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
         };
 
         _pendingRegistrations.TryAdd(machineId, pendingRegistration);
-        _logger.LogInformation("📋 Added machine {MachineId} to pending registrations", machineId);
+        _logger.LogInformation("Added machine {MachineId} to pending registrations", machineId);
     }
+    public void AddPendingRegistration(string machineId)
+    {
+        var pendingRegistration = new PendingMachineRegistration
+        {
+            MachineId = machineId,
 
+        };
+
+        _pendingRegistrations.TryAdd(machineId, pendingRegistration);
+        _logger.LogInformation("Added machine {MachineId} to pending registrations", machineId);
+    }
     /// <summary>
     /// Cleans up expired pending registrations.
     /// </summary>
@@ -559,4 +564,12 @@ public class PendingMachineRegistration
     public int? RetryCount { get; set; }
     public int? SlaveId { get; set; }
     public DateTime PendingSince { get; set; }
+    public PendingMachineRegistration()
+    {
+
+    }
+    public PendingMachineRegistration(string machineId)
+    {
+        MachineId = machineId;
+    }
 }

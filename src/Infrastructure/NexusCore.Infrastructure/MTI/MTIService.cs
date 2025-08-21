@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
 using NexusCore.Core.MTI;
+using NexusCore.Core.SharedKernel;
 using NexusCore.Infrastructure.Messaging.RabbitMQ;
 using NexusCore.Utilities;
 
@@ -12,12 +13,11 @@ namespace NexusCore.Infrastructure.MTI;
 /// Implementation of MTI (Machine Tool Interface) service for chocolate tempering machines.
 /// This is a simplified implementation that can be extended with actual hardware communication protocols.
 /// </summary>
-public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDisposable
+public sealed class MTIService : IMTIService, IDisposable
 {
     private readonly ILogger<MTIService> _logger;
     private readonly RabbitMQMachineService _rabbitMQService;
     private readonly ConcurrentDictionary<string, MTIConnection> _connections = new();
-    private readonly ConcurrentDictionary<string, MTIConnectionParameters> _connectionParams = new();
     private readonly Timer _healthCheckTimer;
     private bool _disposed;
 
@@ -36,19 +36,16 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
     }
 
     /// <inheritdoc />
-    public async Task<Result> ConnectAsync(string machineId, MTIConnectionParameters connectionParams, CancellationToken cancellationToken = default)
+    public async Task<Result> ConnectAsync(string machineId, CancellationToken cancellationToken = default)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(machineId))
             {
-                return Result.Failure(Error.Validation("Machine ID cannot be empty."));
+                return Result.Conflict("Machine ID cannot be empty.");
             }
 
-            if (connectionParams == null)
-            {
-                return Result.Failure(Error.Validation("Connection parameters cannot be null."));
-            }
+          
 
             // Check if already connected
             if (_connections.ContainsKey(machineId))
@@ -60,11 +57,10 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
                 }
             }
 
-            // Store connection parameters
-            _connectionParams.AddOrUpdate(machineId, connectionParams, (_, _) => connectionParams);
+          
 
             // Create connection
-            var connection = new MTIConnection(machineId, connectionParams);
+            var connection = new MTIConnection(machineId);
             
             // Update status to connecting
             connection.Status = MTIConnectionStatus.Connecting;
@@ -72,21 +68,20 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
             
 
 
-            // Simulate connection process
-            await Task.Delay(1000, cancellationToken);
+           
 
-            // Validate connection parameters
-            var validationResult = ValidateConnectionParameters(connectionParams);
-            if (validationResult.IsFailure)
-            {
-                connection.Status = MTIConnectionStatus.Error;
-                connection.LastError = validationResult.Error.Message;
+            //// Validate connection parameters
+            //var validationResult = ValidateConnectionParameters(connectionParams);
+            //if (validationResult.IsFailure)
+            //{
+            //    connection.Status = MTIConnectionStatus.Error;
+            //    connection.LastError = validationResult.Error.Message;
 
-                return validationResult;
-            }
+            //    return validationResult;
+            //}
 
             // Send connection command via RabbitMQ
-            await _rabbitMQService.SendMachineConnectionCommandAsync(machineId, connectionParams);
+            await _rabbitMQService.SendMachineConnectionCommandAsync(machineId);
 
             // Mark as connected
             connection.Status = MTIConnectionStatus.Connected;
@@ -95,7 +90,7 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
 
 
 
-            _logger.LogInformation(LogMessages.MachineRegistration.ConnectionCompleted, machineId, connectionParams.ConnectionType);
+            _logger.LogInformation(LogMessages.MachineRegistration.ConnectionCompleted, machineId);
 
             return Result.Success();
         }
@@ -110,7 +105,7 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
 
             }
 
-            return Result.Failure(Error.InternalServerError($"Failed to connect to machine {machineId}: {ex.Message}"));
+            return Result.Conflict($"Failed to connect to machine {machineId}: {ex.Message}");
         }
     }
 
@@ -144,7 +139,7 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
         catch (Exception ex)
         {
             _logger.LogError(ex, LogMessages.MachineRegistration.DisconnectionFailed, machineId);
-            return Result.Failure(Error.InternalServerError($"Failed to disconnect from machine {machineId}: {ex.Message}"));
+            return Result.Conflict($"Failed to disconnect from machine {machineId}: {ex.Message}");
         }
     }
 
@@ -178,31 +173,31 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
     /// </summary>
     /// <param name="parameters">The parameters to validate.</param>
     /// <returns>A result indicating success or failure.</returns>
-    private static Result ValidateConnectionParameters(MTIConnectionParameters parameters)
-    {
-        switch (parameters.ConnectionType)
-        {
-            case MTIConnectionType.TcpIp:
-                if (string.IsNullOrWhiteSpace(parameters.Host))
-                    return Result.Failure(Error.Validation("Host is required for TCP/IP connections."));
-                if (parameters.Port <= 0 || parameters.Port > 65535)
-                    return Result.Failure(Error.Validation("Port must be between 1 and 65535."));
-                break;
+    //private static Result ValidateConnectionParameters(MTIConnectionParameters parameters)
+    //{
+    //    switch (parameters.ConnectionType)
+    //    {
+    //        case MTIConnectionType.TcpIp:
+    //            if (string.IsNullOrWhiteSpace(parameters.Host))
+    //                return Result.Failure(Error.Validation("Host is required for TCP/IP connections."));
+    //            if (parameters.Port <= 0 || parameters.Port > 65535)
+    //                return Result.Failure(Error.Validation("Port must be between 1 and 65535."));
+    //            break;
 
-            case MTIConnectionType.Serial:
-                if (string.IsNullOrWhiteSpace(parameters.SerialPort))
-                    return Result.Failure(Error.Validation("Serial port is required for serial connections."));
-                if (parameters.BaudRate <= 0)
-                    return Result.Failure(Error.Validation("Baud rate must be greater than 0."));
-                break;
+    //        case MTIConnectionType.Serial:
+    //            if (string.IsNullOrWhiteSpace(parameters.SerialPort))
+    //                return Result.Failure(Error.Validation("Serial port is required for serial connections."));
+    //            if (parameters.BaudRate <= 0)
+    //                return Result.Failure(Error.Validation("Baud rate must be greater than 0."));
+    //            break;
 
-            case MTIConnectionType.Usb:
-                // USB validation logic would go here
-                break;
-        }
+    //        case MTIConnectionType.Usb:
+    //            // USB validation logic would go here
+    //            break;
+    //    }
 
-        return Result.Success();
-    }
+    //    return Result.Success();
+    //}
 
     /// <summary>
     /// Validates that a value matches the expected data type.
@@ -225,7 +220,7 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
             MTIDataType.Float when value is double => Result.Success(),
             MTIDataType.Double when value is double => Result.Success(),
             MTIDataType.String when value is string => Result.Success(),
-            _ => Result.Failure(Error.Validation($"Value type {value.GetType().Name} does not match expected type {dataType}."))
+            _ => Result.Conflict($"Value type {value.GetType().Name} does not match expected type {dataType}.")
         };
     }
 
@@ -369,7 +364,6 @@ public sealed class MTIService : Application.Common.Interfaces.IMTIService, IDis
         }
 
         _connections.Clear();
-        _connectionParams.Clear();
 
         _disposed = true;
     }
@@ -385,10 +379,7 @@ internal sealed class MTIConnection
     /// </summary>
     public string MachineId { get; }
 
-    /// <summary>
-    /// Gets the connection parameters.
-    /// </summary>
-    public MTIConnectionParameters Parameters { get; }
+  
 
     /// <summary>
     /// Gets or sets the connection status.
@@ -420,9 +411,8 @@ internal sealed class MTIConnection
     /// </summary>
     /// <param name="machineId">The machine ID.</param>
     /// <param name="parameters">The connection parameters.</param>
-    public MTIConnection(string machineId, MTIConnectionParameters parameters)
+    public MTIConnection(string machineId)
     {
         MachineId = machineId;
-        Parameters = parameters;
     }
 }

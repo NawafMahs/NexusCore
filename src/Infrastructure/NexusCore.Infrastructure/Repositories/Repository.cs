@@ -13,14 +13,14 @@ namespace NexusCore.Infrastructure.Repositories;
 /// <typeparam name="TEntity">The entity type.</typeparam>
 public class Repository<TEntity> : IRepository<TEntity> where TEntity : BaseEntity
 {
-    protected readonly NexusCoreDbContext _context;
+    protected readonly ApplicationDbContext _context;
     protected readonly DbSet<TEntity> _dbSet;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Repository{TEntity}"/> class.
     /// </summary>
     /// <param name="context">The database context.</param>
-    public Repository(NexusCoreDbContext context)
+    public Repository(ApplicationDbContext context)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _dbSet = _context.Set<TEntity>();

@@ -313,7 +313,7 @@ public static class LogMessages
         public const string RegistrationCompleted = "Machine registered successfully: {MachineId} - ID: {Id}";
         public const string RegistrationFailed = "Failed to register machine: {MachineId}";
         public const string ConnectionStarted = "Starting connection to machine: {MachineId} via {ConnectionType}";
-        public const string ConnectionCompleted = "Successfully connected to machine: {MachineId} via {ConnectionType}";
+        public const string ConnectionCompleted = "Successfully connected to machine: {MachineId}";
         public const string ConnectionFailed = "Failed to connect to machine: {MachineId}";
         public const string ConnectionWarning = "Failed to connect to machine: {MachineId}: {Error}";
         public const string DisconnectionStarted = "Starting disconnection from machine: {MachineId}";

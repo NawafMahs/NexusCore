@@ -2,7 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using NexusCore.Application.Machines.Commands.RegisterMachine;
 using NexusCore.Application.Machines.Queries.GetMachines;
-using NexusCore.Core.Common;
+using NexusCore.Application.Machines.Responses;
 using NexusCore.Core.Repositories;
 using NexusCore.Infrastructure.Messaging.RabbitMQ;
 
@@ -11,26 +11,19 @@ namespace NexusCore.Dashboard.API.Controllers;
 /// <summary>
 /// تحكم في عمليات الآلات.
 /// </summary>
+/// <remarks>
+/// يقوم بتهيئة تحكم الآلات.
+/// </remarks>
+/// <param name="mediator">وسيط MediatR.</param>
+/// <param name="logger">مسجل الأحداث.</param>
+/// <param name="rabbitMQService">خدمة RabbitMQ للآلات.</param>
 [ApiController]
 [Route("api/[controller]")]
-public class MachinesController : ControllerBase
-{
-    private readonly IMediator _mediator;
-    private readonly ILogger<MachinesController> _logger;
-    private readonly RabbitMQMachineService _rabbitMQService;
-
-    /// <summary>
-    /// يقوم بتهيئة تحكم الآلات.
-    /// </summary>
-    /// <param name="mediator">وسيط MediatR.</param>
-    /// <param name="logger">مسجل الأحداث.</param>
-    /// <param name="rabbitMQService">خدمة RabbitMQ للآلات.</param>
-    public MachinesController(IMediator mediator, ILogger<MachinesController> logger, RabbitMQMachineService rabbitMQService)
-    {
-        _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
-        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _rabbitMQService = rabbitMQService ?? throw new ArgumentNullException(nameof(rabbitMQService));
-    }
+public class MachinesController(
+    IMediator mediator, 
+    ILogger<MachinesController> logger, 
+    RabbitMQMachineService rabbitMQService) : ControllerBase
+{  
 
     /// <summary>
     /// تسجيل آلة جديدة في النظام.
@@ -39,35 +32,26 @@ public class MachinesController : ControllerBase
     /// <param name="cancellationToken">رمز الإلغاء.</param>
     /// <returns>معلومات الآلة المسجلة.</returns>
     [HttpPost("register")]
-    public async Task<ActionResult<MachineRegistrationResultDto>> RegisterMachine(
-        [FromBody] RegisterMachineCommand command,
+    public async Task<ActionResult<RegisterMachineResponse>> RegisterMachine(
+        [FromForm] RegisterMachineCommand command,
         CancellationToken cancellationToken = default)
     {
         try
         {
-            _logger.LogInformation("🔧 طلب تسجيل آلة: {MachineId}", command.MachineId);
+            logger.LogInformation("🔧 طلب تسجيل آلة: {MachineId}", command.MachineId);
 
-            var result = await _mediator.Send(command, cancellationToken);
+            var result = await mediator.Send(command, cancellationToken);
 
             if (result.IsSuccess)
             {
-                _logger.LogInformation("✅ تم تسجيل الآلة بنجاح: {MachineId}", command.MachineId);
+                logger.LogInformation("✅ تم تسجيل الآلة بنجاح: {MachineId}", command.MachineId);
                 return Ok(result.Value);
             }
-
-            _logger.LogWarning("⚠️ فشل في تسجيل الآلة: {MachineId} - {Error}", 
-                command.MachineId, result.Error.Message);
-            
-            return BadRequest(new
-            {
-                error = result.Error.Code,
-                message = result.Error.Message,
-                timestamp = DateTime.UtcNow
-            });
+            return BadRequest();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في تسجيل الآلة: {MachineId}", command.MachineId);
+            logger.LogError(ex, "❌ خطأ في تسجيل الآلة: {MachineId}", command.MachineId);
             
             return StatusCode(500, new
             {
@@ -85,17 +69,17 @@ public class MachinesController : ControllerBase
     /// <param name="cancellationToken">رمز الإلغاء.</param>
     /// <returns>معلومات الآلة.</returns>
     [HttpGet("{machineId}")]
-    public async Task<ActionResult<MachineRegistrationResultDto>> GetMachine(
+    public async Task<IActionResult> GetMachine(
         string machineId,
         CancellationToken cancellationToken = default)
     {
         try
         {
-            _logger.LogInformation("🔍 البحث عن الآلة: {MachineId}", machineId);
+            logger.LogInformation("🔍 البحث عن الآلة: {MachineId}", machineId);
 
             // TODO: إنشاء Query للحصول على معلومات الآلة
             // var query = new GetMachineQuery { MachineId = machineId };
-            // var result = await _mediator.Send(query, cancellationToken);
+            // var result = await mediator.Send(query, cancellationToken);
 
             return NotFound(new
             {
@@ -106,7 +90,7 @@ public class MachinesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في البحث عن الآلة: {MachineId}", machineId);
+            logger.LogError(ex, "❌ خطأ في البحث عن الآلة: {MachineId}", machineId);
             
             return StatusCode(500, new
             {
@@ -146,7 +130,7 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("📋 طلب قائمة الآلات - الصفحة: {PageNumber}, الحجم: {PageSize}",
+            logger.LogInformation("📋 طلب قائمة الآلات - الصفحة: {PageNumber}, الحجم: {PageSize}",
                 pageNumber, pageSize);
 
             var query = new GetMachinesQuery
@@ -162,27 +146,21 @@ public class MachinesController : ControllerBase
                 OrderAscending = orderAscending
             };
 
-            var result = await _mediator.Send(query, cancellationToken);
+            var result = await mediator.Send(query, cancellationToken);
 
             if (result.IsSuccess)
             {
-                _logger.LogInformation("✅ تم استرداد قائمة الآلات بنجاح - العدد: {Count}",
+                logger.LogInformation("✅ تم استرداد قائمة الآلات بنجاح - العدد: {Count}",
                     result.Value.Items.Count());
                 return Ok(result.Value);
             }
 
-            _logger.LogWarning("⚠️ فشل في استرداد قائمة الآلات: {Error}", result.Error.Message);
 
-            return BadRequest(new
-            {
-                error = result.Error.Code,
-                message = result.Error.Message,
-                timestamp = DateTime.UtcNow
-            });
+            return BadRequest();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في الحصول على قائمة الآلات");
+            logger.LogError(ex, "❌ خطأ في الحصول على قائمة الآلات");
 
             return StatusCode(500, new
             {
@@ -208,7 +186,7 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("🔄 تحديث حالة الآلة: {MachineId} إلى {Status}", machineId, status);
+            logger.LogInformation("🔄 تحديث حالة الآلة: {MachineId} إلى {Status}", machineId, status);
 
             // TODO: إنشاء Command لتحديث حالة الآلة
             // var command = new UpdateMachineStatusCommand
@@ -216,7 +194,7 @@ public class MachinesController : ControllerBase
             //     MachineId = machineId,
             //     Status = status
             // };
-            // var result = await _mediator.Send(command, cancellationToken);
+            // var result = await mediator.Send(command, cancellationToken);
 
             return Ok(new
             {
@@ -226,7 +204,7 @@ public class MachinesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في تحديث حالة الآلة: {MachineId}", machineId);
+            logger.LogError(ex, "❌ خطأ في تحديث حالة الآلة: {MachineId}", machineId);
 
             return StatusCode(500, new
             {
@@ -250,7 +228,7 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("🔌 محاولة الاتصال بالآلة: {MachineId}", machineId);
+            logger.LogInformation("🔌 محاولة الاتصال بالآلة: {MachineId}", machineId);
 
             // Send connection command via RabbitMQ
             var connectionParams = new
@@ -259,15 +237,15 @@ public class MachinesController : ControllerBase
                 RequestedAt = DateTime.UtcNow,
                 InitiatedBy = "Dashboard API"
             };
-            await _rabbitMQService.SendMachineConnectionCommandAsync(machineId, connectionParams);
+            await rabbitMQService.SendMachineConnectionCommandAsync(machineId);
 
             // Start listening for machine status updates
-            await _rabbitMQService.ListenForMachineStatusAsync(machineId, async (message) =>
+            await rabbitMQService.ListenForMachineStatusAsync(machineId, async (message) =>
             {
-                _logger.LogInformation("📡 تم استلام رسالة من الآلة {MachineId}: {Message}", machineId, message);
+                logger.LogInformation("📡 تم استلام رسالة من الآلة {MachineId}: {Message}", machineId, message);
             });
 
-            _logger.LogInformation("✅ تم الاتصال بالآلة بنجاح: {MachineId}", machineId);
+            logger.LogInformation("✅ تم الاتصال بالآلة بنجاح: {MachineId}", machineId);
 
             return Ok(new
             {
@@ -279,7 +257,7 @@ public class MachinesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في الاتصال بالآلة: {MachineId}", machineId);
+            logger.LogError(ex, "❌ خطأ في الاتصال بالآلة: {MachineId}", machineId);
 
             return StatusCode(500, new
             {
@@ -304,12 +282,12 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("🔌 محاولة قطع الاتصال مع الآلة: {MachineId}", machineId);
+            logger.LogInformation("🔌 محاولة قطع الاتصال مع الآلة: {MachineId}", machineId);
 
             // Send disconnection command via RabbitMQ
-            await _rabbitMQService.SendMachineDisconnectionCommandAsync(machineId);
+            await rabbitMQService.SendMachineDisconnectionCommandAsync(machineId);
 
-            _logger.LogInformation("✅ تم قطع الاتصال مع الآلة بنجاح: {MachineId}", machineId);
+            logger.LogInformation("✅ تم قطع الاتصال مع الآلة بنجاح: {MachineId}", machineId);
 
             return Ok(new
             {
@@ -321,7 +299,7 @@ public class MachinesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في قطع الاتصال مع الآلة: {MachineId}", machineId);
+            logger.LogError(ex, "❌ خطأ في قطع الاتصال مع الآلة: {MachineId}", machineId);
 
             return StatusCode(500, new
             {
@@ -350,7 +328,7 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("📋 طلب عرض رسائل الطابور للآلة: {MachineId}, النوع: {MessageType}, العدد: {Limit}",
+            logger.LogInformation("📋 طلب عرض رسائل الطابور للآلة: {MachineId}, النوع: {MessageType}, العدد: {Limit}",
                 machineId, messageType, limit);
 
             // For now, return a simulated response showing the queue structure
@@ -403,7 +381,7 @@ public class MachinesController : ControllerBase
             // Take only the requested number of messages
             var limitedMessages = queueMessages.Take(limit).ToList();
 
-            _logger.LogInformation("✅ تم استرداد {Count} رسالة من الطابور للآلة: {MachineId}",
+            logger.LogInformation("✅ تم استرداد {Count} رسالة من الطابور للآلة: {MachineId}",
                 limitedMessages.Count, machineId);
 
             return Ok(new
@@ -424,7 +402,7 @@ public class MachinesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في استرداد رسائل الطابور للآلة: {MachineId}", machineId);
+            logger.LogError(ex, "❌ خطأ في استرداد رسائل الطابور للآلة: {MachineId}", machineId);
 
             return StatusCode(500, new
             {
@@ -449,10 +427,10 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("🔍 فحص حالة اتصال RabbitMQ للآلة: {MachineId}", machineId);
+            logger.LogInformation("🔍 فحص حالة اتصال RabbitMQ للآلة: {MachineId}", machineId);
 
             // Check if RabbitMQ service is connected
-            var isServiceConnected = _rabbitMQService.IsConnected;
+            var isServiceConnected = rabbitMQService.IsConnected;
 
             return Ok(new
             {
@@ -471,7 +449,7 @@ public class MachinesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في فحص حالة اتصال الآلة: {MachineId}", machineId);
+            logger.LogError(ex, "❌ خطأ في فحص حالة اتصال الآلة: {MachineId}", machineId);
 
             return StatusCode(500, new
             {
@@ -493,9 +471,9 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("🧪 اختبار اتصال RabbitMQ");
+            logger.LogInformation("🧪 اختبار اتصال RabbitMQ");
 
-            var connectionStatus = _rabbitMQService.IsConnected;
+            var connectionStatus = rabbitMQService.IsConnected;
 
             return Ok(new
             {
@@ -517,7 +495,7 @@ public class MachinesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في اختبار اتصال RabbitMQ");
+            logger.LogError(ex, "❌ خطأ في اختبار اتصال RabbitMQ");
 
             return StatusCode(500, new
             {
@@ -544,7 +522,7 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("📤 إرسال أمر اختبار إلى الآلة: {MachineId}", machineId);
+            logger.LogInformation("📤 إرسال أمر اختبار إلى الآلة: {MachineId}", machineId);
 
             // Create a test command for ESP32 temperature control
             var testCommand = new
@@ -563,9 +541,9 @@ public class MachinesController : ControllerBase
             };
 
             // Send command via RabbitMQ
-            await _rabbitMQService.SendMachineConnectionCommandAsync(machineId, testCommand);
+            await rabbitMQService.SendMachineConnectionCommandAsync(machineId);
 
-            _logger.LogInformation("✅ تم إرسال أمر الاختبار بنجاح إلى الآلة: {MachineId}", machineId);
+            logger.LogInformation("✅ تم إرسال أمر الاختبار بنجاح إلى الآلة: {MachineId}", machineId);
 
             return Ok(new
             {
@@ -583,7 +561,7 @@ public class MachinesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في إرسال أمر الاختبار إلى الآلة: {MachineId}", machineId);
+            logger.LogError(ex, "❌ خطأ في إرسال أمر الاختبار إلى الآلة: {MachineId}", machineId);
 
             return StatusCode(500, new
             {
@@ -608,7 +586,7 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("🔍 بدء تشخيص مشكلة ظهور الآلة: {MachineId}", machineId);
+            logger.LogInformation("🔍 بدء تشخيص مشكلة ظهور الآلة: {MachineId}", machineId);
 
             var diagnosticReport = new
             {
@@ -624,7 +602,7 @@ public class MachinesController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في تشخيص الآلة: {MachineId}", machineId);
+            logger.LogError(ex, "❌ خطأ في تشخيص الآلة: {MachineId}", machineId);
 
             return StatusCode(500, new
             {
@@ -669,7 +647,7 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            var isServiceConnected = _rabbitMQService.IsConnected;
+            var isServiceConnected = rabbitMQService.IsConnected;
 
             return new
             {
@@ -765,7 +743,7 @@ public class MachinesController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("📋 طلب قائمة جميع الآلات (بدون فلترة) - الصفحة: {PageNumber}, الحجم: {PageSize}",
+            logger.LogInformation("📋 طلب قائمة جميع الآلات (بدون فلترة) - الصفحة: {PageNumber}, الحجم: {PageSize}",
                 pageNumber, pageSize);
 
             // Create a query that bypasses connectivity filtering
@@ -782,11 +760,11 @@ public class MachinesController : ControllerBase
                 OrderAscending = false
             };
 
-            var result = await _mediator.Send(query, cancellationToken);
+            var result = await mediator.Send(query, cancellationToken);
 
             if (result.IsSuccess)
             {
-                _logger.LogInformation("✅ تم استرداد قائمة جميع الآلات بنجاح - العدد: {Count}",
+                logger.LogInformation("✅ تم استرداد قائمة جميع الآلات بنجاح - العدد: {Count}",
                     result.Value.Items.Count());
 
                 // Add diagnostic information
@@ -805,18 +783,12 @@ public class MachinesController : ControllerBase
                 return Ok(response);
             }
 
-            _logger.LogWarning("⚠️ فشل في استرداد قائمة جميع الآلات: {Error}", result.Error.Message);
 
-            return BadRequest(new
-            {
-                error = result.Error.Code,
-                message = result.Error.Message,
-                timestamp = DateTime.UtcNow
-            });
+            return BadRequest();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في الحصول على قائمة جميع الآلات");
+            logger.LogError(ex, "❌ خطأ في الحصول على قائمة جميع الآلات");
 
             return StatusCode(500, new
             {

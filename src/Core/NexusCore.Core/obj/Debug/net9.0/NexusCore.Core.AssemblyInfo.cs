@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NexusCore.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+436c61f3e5240331c897240650d699e9c839b5e5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+74cb103bc62d7971b24e6b24af25cb73fed573ae")]
 [assembly: System.Reflection.AssemblyProductAttribute("NexusCore.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NexusCore.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

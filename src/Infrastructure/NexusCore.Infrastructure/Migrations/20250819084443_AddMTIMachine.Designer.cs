@@ -11,7 +11,7 @@ using NexusCore.Infrastructure.Data;
 
 namespace NexusCore.Infrastructure.Migrations
 {
-    [DbContext(typeof(NexusCoreDbContext))]
+    [DbContext(typeof(ApplicationDbContext))]
     [Migration("20250819084443_AddMTIMachine")]
     partial class AddMTIMachine
     {

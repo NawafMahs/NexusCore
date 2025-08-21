@@ -18,7 +18,7 @@ namespace NexusCore.Dashboard.API.Services
     /// </summary>
     public class MachineTelemetryService : IMachineTelemetryService
     {
-        private readonly NexusCoreDbContext _dbContext;
+        private readonly ApplicationDbContext _dbContext;
         private readonly ILogger<MachineTelemetryService> _logger;
 
         /// <summary>
@@ -26,7 +26,7 @@ namespace NexusCore.Dashboard.API.Services
         /// </summary>
         /// <param name="dbContext">Database context</param>
         /// <param name="logger">Logger</param>
-        public MachineTelemetryService(NexusCoreDbContext dbContext, ILogger<MachineTelemetryService> logger)
+        public MachineTelemetryService(ApplicationDbContext dbContext, ILogger<MachineTelemetryService> logger)
         {
             _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));

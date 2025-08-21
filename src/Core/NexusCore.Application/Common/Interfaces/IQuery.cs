@@ -1,5 +1,6 @@
 using MediatR;
 using NexusCore.Core.Common;
+using NexusCore.Core.SharedKernel;
 
 namespace NexusCore.Application.Common.Interfaces;
 

@@ -141,7 +141,7 @@ public class RabbitMQMachineService : IDisposable
     /// <param name="machineId">The machine ID.</param>
     /// <param name="connectionParams">The connection parameters.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
-    public async Task SendMachineConnectionCommandAsync(string machineId, object connectionParams)
+    public async Task SendMachineConnectionCommandAsync(string machineId)
     {
         await EnsureConnectionAsync();
 
@@ -155,7 +155,6 @@ public class RabbitMQMachineService : IDisposable
                 CommandType = "CONNECT",
                 MachineId = machineId,
                 Timestamp = DateTime.UtcNow,
-                Parameters = connectionParams,
                 RequestId = Guid.NewGuid().ToString()
             };
 

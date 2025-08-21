@@ -1,5 +1,5 @@
 using NexusCore.Application.Common.Interfaces;
-using NexusCore.Core.Common;
+using NexusCore.Core.SharedKernel;
 
 namespace NexusCore.Application.Recipes.Commands.CreateRecipe;
 

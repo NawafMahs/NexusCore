@@ -10,7 +10,7 @@ using NexusCore.Infrastructure.Data;
 
 namespace NexusCore.Infrastructure.Migrations
 {
-    [DbContext(typeof(NexusCoreDbContext))]
+    [DbContext(typeof(ApplicationDbContext))]
     partial class NexusCoreDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

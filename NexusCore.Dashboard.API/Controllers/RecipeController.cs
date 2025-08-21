@@ -14,7 +14,7 @@ namespace NexusCore.Dashboard.API.Controllers;
 [Route("api/[controller]")]
 public class RecipeController : ControllerBase
 {
-    private readonly NexusCoreDbContext _dbContext;
+    private readonly ApplicationDbContext _dbContext;
     private readonly MachineMessagingService _messagingService;
     private readonly ILogger<RecipeController> _logger;
 
@@ -25,7 +25,7 @@ public class RecipeController : ControllerBase
     /// <param name="messagingService">The messaging service.</param>
     /// <param name="logger">The logger.</param>
     public RecipeController(
-        NexusCoreDbContext dbContext,
+        ApplicationDbContext dbContext,
         MachineMessagingService messagingService,
         ILogger<RecipeController> logger)
     {

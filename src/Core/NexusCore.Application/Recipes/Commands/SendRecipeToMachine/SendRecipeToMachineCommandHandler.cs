@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using NexusCore.Application.Common.Interfaces;
-using NexusCore.Core.Common;
+using NexusCore.Core.SharedKernel;
 using NexusCore.Utilities;
 
 
@@ -41,13 +41,13 @@ public sealed class SendRecipeToMachineCommandHandler : ICommandHandler<SendReci
             var recipe = await _unitOfWork.Recipes.GetByIdAsync(request.RecipeId, cancellationToken);
             if (recipe == null)
             {
-                return Result.Failure(Error.NotFound($"Recipe with ID {request.RecipeId} not found."));
+                return Result.Conflict($"Recipe with ID {request.RecipeId} not found.");
             }
 
             // Check if recipe is approved
             if (!recipe.IsApproved)
             {
-                return Result.Failure(Error.Validation("Recipe must be approved before sending to machine."));
+                return Result.Conflict("Recipe must be approved before sending to machine.");
             }
 
             // Get the machine
@@ -57,7 +57,7 @@ public sealed class SendRecipeToMachineCommandHandler : ICommandHandler<SendReci
 
             if (machine == null)
             {
-                return Result.Failure(Error.NotFound($"Machine with ID {request.MachineId} not found."));
+                return Result.Conflict($"Machine with ID {request.MachineId} not found.");
             }
 
             // Create recipe command for the machine
@@ -97,7 +97,7 @@ public sealed class SendRecipeToMachineCommandHandler : ICommandHandler<SendReci
         catch (Exception ex)
         {
             _logger.LogError(ex, LogMessages.RecipeManagement.RecipeSendingToMachineFailed, request.RecipeId, request.MachineId);
-            return Result.Failure(Error.InternalServerError("An error occurred while sending the recipe to the machine."));
+            return Result.Conflict("An error occurred while sending the recipe to the machine.");
         }
     }
 }

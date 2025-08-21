@@ -1,6 +1,6 @@
 using FluentValidation;
 using MediatR;
-using NexusCore.Core.Common;
+using NexusCore.Core.SharedKernel;
 
 namespace NexusCore.Application.Common.Behaviors;
 
@@ -71,18 +71,18 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
             {
                 var resultType = typeof(T).GetGenericArguments()[0];
                 var failureMethod = typeof(Result)
-                    .GetMethod(nameof(Result.Failure))!
+                    .GetMethod(nameof(Result.Conflict))!
                     .MakeGenericMethod(resultType);
 
-                var error = Error.Validation(errorMessage);
+                var error = errorMessage;
                 return (T)failureMethod.Invoke(null, new object[] { error })!;
             }
         }
 
         if (typeof(T) == typeof(Result))
         {
-            var error = Error.Validation(errorMessage);
-            return (T)(object)Result.Failure(error);
+            var error = errorMessage;
+            return (T)(object)error;
         }
 
         throw new ValidationException(failures);

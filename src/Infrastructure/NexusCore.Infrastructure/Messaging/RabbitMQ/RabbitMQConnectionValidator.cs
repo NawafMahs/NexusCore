@@ -1,12 +1,9 @@
+using Microsoft.Extensions.Logging;
+using NexusCore.Core.MTI;
+using NexusCore.Core.SharedKernel;
+using RabbitMQ.Client;
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Text;
-using System.Text.Json;
-using Microsoft.Extensions.Logging;
-using NexusCore.Core.Common;
-using NexusCore.Core.MTI;
-using RabbitMQ.Client;
-using RabbitMQ.Client.Events;
 
 namespace NexusCore.Infrastructure.Messaging.RabbitMQ;
 
@@ -59,7 +56,7 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
 
             if (!connectionResult.IsSuccess)
             {
-                return Result.Failure<MachineConnectionResult>(connectionResult.Error);
+                return Result<MachineConnectionResult>.Invalid(connectionResult.ValidationErrors);
             }
 
             // انتظار استجابة الآلة
@@ -95,20 +92,19 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
                 return Result.Success(result);
             }
 
-            var failureResult = new MachineConnectionResult
+            var ConflictResult = new MachineConnectionResult
             {
                 IsConnected = false,
                 MachineId = machineId,
                 ConnectionType = connectionType,
                 ResponseTimeMs = stopwatch.ElapsedMilliseconds,
                 ConnectedAt = DateTime.UtcNow,
-                ErrorMessage = responseResult.Error.Message
+                ErrorMessage = responseResult.ValidationErrors?.FirstOrDefault()?.ErrorMessage
             };
 
-            _logger.LogWarning("⚠️ فشل في التحقق من اتصال الآلة: {MachineId} - {Error}", 
-                machineId, responseResult.Error.Message);
+           
 
-            return Result.Success(failureResult);
+            return Result.Success(ConflictResult);
         }
         catch (Exception ex)
         {
@@ -152,8 +148,8 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ خطأ في الحصول على حالة اتصال الآلة: {MachineId}", machineId);
-            return Task.FromResult(Result.Failure<MachineConnectionStatus>(
-                new Error("Connection.Status.Error", $"خطأ في الحصول على حالة الاتصال: {ex.Message}")));
+            return Task.FromResult(Result<MachineConnectionStatus>.Conflict(
+                "Connection.Status.Error", $"خطأ في الحصول على حالة الاتصال: {ex.Message}"));
         }
     }
 
@@ -254,8 +250,8 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ خطأ في قطع اتصال الآلة: {MachineId}", machineId);
-            return Result.Failure(new Error("Connection.Disconnect.Error", 
-                $"خطأ في قطع الاتصال: {ex.Message}"));
+            return Result.Conflict("Connection.Disconnect.Error", 
+                $"خطأ في قطع الاتصال: {ex.Message}");
         }
     }
 
@@ -275,8 +271,8 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ خطأ في الحصول على قائمة الآلات المتصلة");
-            return Result.Failure<IEnumerable<string>>(
-                new Error("Connection.List.Error", $"خطأ في الحصول على قائمة الآلات: {ex.Message}"));
+            return Result.Conflict(
+                "Connection.List.Error", $"خطأ في الحصول على قائمة الآلات: {ex.Message}");
         }
     }
 
@@ -298,8 +294,8 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
             if (_channel == null || !_channel.IsOpen)
             {
                 _logger.LogError("❌ قناة RabbitMQ غير متاحة لإرسال أمر الاتصال للآلة: {MachineId}", machineId);
-                return Result.Failure(new Error("RabbitMQ.Channel.NotAvailable",
-                    "قناة RabbitMQ غير متاحة لإرسال الأوامر"));
+                return Result.Conflict("RabbitMQ.Channel.NotAvailable",
+                    "قناة RabbitMQ غير متاحة لإرسال الأوامر");
             }
 
             // إنشاء رسالة الاتصال
@@ -331,15 +327,15 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
             else
             {
                 _logger.LogWarning("❌ فشل في إرسال أمر الاتصال للآلة: {MachineId}", machineId);
-                return Result.Failure(new Error("Machine.Connection.SendFailed",
-                    "فشل في إرسال أمر الاتصال للآلة"));
+                return Result.Conflict("Machine.Connection.SendFailed",
+                    "فشل في إرسال أمر الاتصال للآلة");
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ خطأ في إرسال أمر الاتصال للآلة: {MachineId}", machineId);
-            return Result.Failure(new Error("Machine.Connection.SendError",
-                $"خطأ في إرسال أمر الاتصال: {ex.Message}"));
+            _logger.LogError(ex, " خطأ في إرسال أمر الاتصال للآلة: {MachineId}", machineId);
+            return Result.Conflict("Machine.Connection.SendError",
+                $"خطأ في إرسال أمر الاتصال: {ex.Message}");
         }
     }
 
@@ -388,8 +384,8 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
                 else
                 {
                     _logger.LogWarning("❌ استجابة اتصال غير صحيحة من الآلة: {MachineId}", machineId);
-                    return Result.Failure(new Error("Machine.Connection.InvalidResponse",
-                        "استجابة الآلة غير صحيحة أو غير مكتملة"));
+                    return Result.Conflict("Machine.Connection.InvalidResponse",
+                        "استجابة الآلة غير صحيحة أو غير مكتملة");
                 }
             }
             catch (OperationCanceledException) when (timeoutCts.Token.IsCancellationRequested)
@@ -397,15 +393,15 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
                 _logger.LogWarning("⏰ انتهت مهلة انتظار استجابة الاتصال من الآلة: {MachineId} ({TimeoutMs}ms)",
                     machineId, timeoutMs);
 
-                return Result.Failure(new Error("Machine.Connection.Timeout",
-                    $"انتهت مهلة انتظار استجابة الاتصال من الآلة ({timeoutMs}ms). تأكد من أن الآلة تعمل وقادرة على الاستجابة."));
+                return Result.Conflict("Machine.Connection.Timeout",
+                    $"انتهت مهلة انتظار استجابة الاتصال من الآلة ({timeoutMs}ms). تأكد من أن الآلة تعمل وقادرة على الاستجابة.");
             }
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ خطأ في انتظار استجابة الاتصال من الآلة: {MachineId}", machineId);
-            return Result.Failure(new Error("Machine.Connection.ResponseError",
-                $"خطأ في انتظار استجابة الاتصال: {ex.Message}"));
+            return Result.Conflict("Machine.Connection.ResponseError",
+                $"خطأ في انتظار استجابة الاتصال: {ex.Message}");
         }
     }
 

@@ -1,5 +1,6 @@
 using NexusCore.Core.Common;
 using NexusCore.Core.MTI;
+using NexusCore.Core.SharedKernel;
 
 namespace NexusCore.Infrastructure.Messaging.RabbitMQ;
 

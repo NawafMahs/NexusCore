@@ -7,9 +7,9 @@ namespace NexusCore.Infrastructure.Data
     /// <summary>
     /// Factory for creating NexusCoreDbContext instances at design time (for migrations)
     /// </summary>
-    public class NexusCoreDbContextFactory : IDesignTimeDbContextFactory<NexusCoreDbContext>
+    public class NexusCoreDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
     {
-        public NexusCoreDbContext CreateDbContext(string[] args)
+        public ApplicationDbContext CreateDbContext(string[] args)
         {
             // Get the configuration from appsettings.json
             var configuration = new ConfigurationBuilder()
@@ -23,11 +23,11 @@ namespace NexusCore.Infrastructure.Data
             var connectionString = configuration.GetConnectionString("DefaultConnection");
             
             // Create options builder
-            var optionsBuilder = new DbContextOptionsBuilder<NexusCoreDbContext>();
+            var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
             optionsBuilder.UseSqlServer(connectionString);
             
             // Create and return the context
-            return new NexusCoreDbContext(optionsBuilder.Options);
+            return new ApplicationDbContext(optionsBuilder.Options);
         }
     }
 }
