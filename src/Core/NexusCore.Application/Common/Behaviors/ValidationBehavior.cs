@@ -60,9 +60,9 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
     /// <returns>The validation result.</returns>
     private static T CreateValidationResult<T>(IEnumerable<FluentValidation.Results.ValidationFailure> failures)
     {
-        var errorMessages = failures.Select(f => f.ErrorMessage).ToList();
-        var errorMessage = string.Join("; ", errorMessages);
+        var errorMessages = failures.Select(f => f.ErrorMessage).ToArray();
 
+        // Handle Result<T> types
         if (typeof(T).IsGenericType)
         {
             var genericType = typeof(T).GetGenericTypeDefinition();
@@ -71,20 +71,42 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
             {
                 var resultType = typeof(T).GetGenericArguments()[0];
                 var failureMethod = typeof(Result)
-                    .GetMethod(nameof(Result.Conflict))!
+                    .GetMethod(nameof(Result.Invalid))!
                     .MakeGenericMethod(resultType);
 
-                var error = errorMessage;
-                return (T)failureMethod.Invoke(null, new object[] { error })!;
+                // Convert validation failures to ValidationError objects
+                var validationErrors = failures.Select(f => new ValidationError(
+                    f.PropertyName ?? "Unknown",
+                    f.ErrorMessage,
+                    f.ErrorCode ?? "ValidationError",
+                    ValidationSeverity.Error
+                )).ToArray();
+
+                return (T)failureMethod.Invoke(null, new object[] { validationErrors })!;
             }
         }
 
+        // Handle Result types (non-generic)
         if (typeof(T) == typeof(Result))
         {
-            var error = errorMessage;
-            return (T)(object)error;
+            var validationErrors = failures.Select(f => new ValidationError(
+                f.PropertyName ?? "Unknown",
+                f.ErrorMessage,
+                f.ErrorCode ?? "ValidationError",
+                ValidationSeverity.Error
+            )).ToArray();
+
+            return (T)(object)Result.Invalid(validationErrors);
         }
 
-        throw new ValidationException(failures);
+        // For non-Result types, we need to handle this case properly
+        // Since we're enforcing Result<T> usage, this should rarely happen
+        // But we'll provide a fallback that creates a Result<T> with the expected type
+        var fallbackResultType = typeof(Result<>).MakeGenericType(typeof(T));
+        var fallbackFailureMethod = typeof(Result)
+            .GetMethod(nameof(Result.Error))!
+            .MakeGenericMethod(typeof(T));
+
+        return (T)fallbackFailureMethod.Invoke(null, new object[] { errorMessages })!;
     }
 }

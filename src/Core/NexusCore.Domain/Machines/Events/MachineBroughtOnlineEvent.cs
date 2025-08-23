@@ -68,17 +68,17 @@ public sealed class MachineBroughtOnlineEvent : DomainEvent
     /// <param name="previousStatus">The previous status.</param>
     /// <param name="operator">The operator.</param>
     /// <returns>A new MachineBroughtOnlineEvent.</returns>
-    public static MachineBroughtOnlineEvent FromMachine(
-        Machine machine, 
-        MachineStatus previousStatus, 
-        string @operator)
-    {
-        return new MachineBroughtOnlineEvent(
-            machine.Id,
-            machine.SerialNumber,
-            previousStatus.Name,
-            @operator,
-            machine.MachineTypeRef,
-            machine.BranchRef);
-    }
+    //public static MachineBroughtOnlineEvent FromMachine(
+    //    Machine machine, 
+    //    MachineStatus previousStatus, 
+    //    string @operator)
+    //{
+    //    return new MachineBroughtOnlineEvent(
+    //        machine.Id,
+    //        machine.SerialNumber,
+    //        previousStatus.Name,
+    //        @operator,
+    //        machine.MachineTypeRef,
+    //        machine.BranchRef);
+    //}
 }

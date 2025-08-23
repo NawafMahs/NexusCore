@@ -1,4 +1,5 @@
 ﻿using NexusCore.Core.SharedKernel;
+using System.Text.RegularExpressions;
 
 namespace NexusCore.Domain.Companies.Entities;
 
@@ -52,7 +53,7 @@ public class Company : BaseEntity
     /// <param name="phoneNumber">The company phone number.</param>
     /// <param name="email">The company email.</param>
     /// <exception cref="ArgumentException">Thrown when <paramref name="name"/> is null or whitespace.</exception>
-    public Company(string name, string address, string phoneNumber, string email)
+    private Company(string name, string address, string phoneNumber, string email)
     {
         SetName(name);
         SetAddress(address);
@@ -67,6 +68,65 @@ public class Company : BaseEntity
     /// Protected parameterless constructor for ORM (e.g., EF Core) materialization.
     /// </summary>
     protected Company() { }
+
+    /// <summary>
+    /// Creates a new company with the specified details.
+    /// </summary>
+    /// <param name="name">The company name.</param>
+    /// <param name="address">The company address.</param>
+    /// <param name="phoneNumber">The company phone number.</param>
+    /// <param name="email">The company email.</param>
+    /// <returns>A new Company instance.</returns>
+    /// <exception cref="ArgumentException">Thrown when inputs are invalid.</exception>
+    public static Company Create(string name, string address, string phoneNumber, string email)
+    {
+        // Validate inputs
+        ValidateCompanyData(name, phoneNumber, email);
+        
+        // Trim inputs
+        name = name.Trim();
+        address = address?.Trim() ?? string.Empty;
+        phoneNumber = phoneNumber?.Trim() ?? string.Empty;
+        email = email?.Trim() ?? string.Empty;
+        
+        return new Company(name, address, phoneNumber, email);
+    }
+
+    /// <summary>
+    /// Validates company data for creation or updates.
+    /// </summary>
+    /// <param name="name">Company name to validate.</param>
+    /// <param name="phoneNumber">Phone number to validate.</param>
+    /// <param name="email">Email to validate.</param>
+    /// <exception cref="ArgumentException">Thrown when any input is invalid.</exception>
+    private static void ValidateCompanyData(string name, string phoneNumber, string email)
+    {
+        // Validate name
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Company name must not be empty.", nameof(name));
+        
+        if (name.Length > 100)
+            throw new ArgumentException("Company name cannot exceed 100 characters.", nameof(name));
+        
+        // Validate phone number if provided
+        if (!string.IsNullOrWhiteSpace(phoneNumber))
+        {
+            var phoneRegex = new Regex(@"^\+?\d{7,15}$");
+            if (!phoneRegex.IsMatch(phoneNumber))
+                throw new ArgumentException("Phone number must be valid and contain 7 to 15 digits.", nameof(phoneNumber));
+        }
+        
+        // Validate email if provided
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            var emailRegex = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+            if (!emailRegex.IsMatch(email))
+                throw new ArgumentException("Email must be a valid email address.", nameof(email));
+            
+            if (email.EndsWith("@example.com"))
+                throw new ArgumentException("Email domain '@example.com' is not allowed.", nameof(email));
+        }
+    }
 
     /// <summary>
     /// Activates the company.
@@ -87,6 +147,9 @@ public class Company : BaseEntity
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Company name must not be empty.", nameof(name));
+        
+        if (name.Length > 100)
+            throw new ArgumentException("Company name cannot exceed 100 characters.", nameof(name));
 
         Name = name.Trim();
     }
@@ -104,8 +167,16 @@ public class Company : BaseEntity
     /// Updates the company phone number.
     /// </summary>
     /// <param name="phoneNumber">The new phone number.</param>
+    /// <exception cref="ArgumentException">Thrown when phone number is invalid.</exception>
     public void SetPhoneNumber(string phoneNumber)
     {
+        if (!string.IsNullOrWhiteSpace(phoneNumber))
+        {
+            var phoneRegex = new Regex(@"^\+?\d{7,15}$");
+            if (!phoneRegex.IsMatch(phoneNumber))
+                throw new ArgumentException("Phone number must be valid and contain 7 to 15 digits.", nameof(phoneNumber));
+        }
+        
         PhoneNumber = phoneNumber?.Trim() ?? string.Empty;
     }
 
@@ -113,8 +184,19 @@ public class Company : BaseEntity
     /// Updates the company email.
     /// </summary>
     /// <param name="email">The new email.</param>
+    /// <exception cref="ArgumentException">Thrown when email is invalid.</exception>
     public void SetEmail(string email)
     {
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            var emailRegex = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+            if (!emailRegex.IsMatch(email))
+                throw new ArgumentException("Email must be a valid email address.", nameof(email));
+            
+            if (email.EndsWith("@example.com"))
+                throw new ArgumentException("Email domain '@example.com' is not allowed.", nameof(email));
+        }
+        
         Email = email?.Trim() ?? string.Empty;
     }
 
@@ -143,7 +225,3 @@ public class Company : BaseEntity
         _branches.Remove(branch);
     }
 }
-
-
-
-

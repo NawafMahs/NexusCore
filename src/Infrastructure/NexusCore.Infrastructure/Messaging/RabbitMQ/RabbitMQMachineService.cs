@@ -51,7 +51,6 @@ public class RabbitMQMachineService : IDisposable
         // Start health check timer (every 30 seconds)
         _healthCheckTimer = new Timer(PerformHealthCheck, null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
 
-        _logger.LogInformation(LogMessages.SystemHealth.ServiceStarted, "RabbitMQ Machine Service");
     }
 
     /// <summary>
@@ -84,11 +83,9 @@ public class RabbitMQMachineService : IDisposable
             // Declare the main exchange
             _channel.ExchangeDeclare(_exchangeName, ExchangeType.Topic, durable: true);
 
-            _logger.LogInformation(LogMessages.RabbitMQConnection.Connected);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, LogMessages.RabbitMQConnection.ConnectionFailed);
 
             // Schedule retry after 5 seconds
             await Task.Delay(5000);
@@ -409,8 +406,7 @@ public class RabbitMQMachineService : IDisposable
                 throw new InvalidOperationException($"No active consumers on response queue {responseQueueName} for machine {machineId}");
             }
             
-            _logger.LogInformation(LogMessages.RabbitMQConsumer.ConsumerVerification, 
-                $"machine-responses-{machineId}", queueInfo.ConsumerCount);
+           
 
             // First ensure all queues exist for this machine
             await EnsureMachineQueuesExistAsync(machineId);
@@ -442,11 +438,9 @@ public class RabbitMQMachineService : IDisposable
                 basicProperties: properties,
                 body: body);
 
-            _logger.LogInformation(LogMessages.MachineCommands.CommandSent, "GET_RECIPES", machineId);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, LogMessages.MachineCommands.CommandFailed, "GET_RECIPES", machineId);
             throw;
         }
     }
@@ -629,7 +623,6 @@ public class RabbitMQMachineService : IDisposable
             var existingConsumerKey = $"{machineId}_responses_persistent";
             if (_consumers.ContainsKey(existingConsumerKey))
             {
-                _logger.LogInformation(LogMessages.RabbitMQConsumer.ConsumerAlreadyExists, machineId);
                 RemoveConsumer(machineId, "responses_persistent");
                 await Task.Delay(200); // Give time for cleanup
             }
@@ -640,18 +633,14 @@ public class RabbitMQMachineService : IDisposable
             var responseQueueName = $"machine-responses-{machineId}";
             var routingKey = $"{_responseQueuePrefix}{machineId}.*";
 
-            _logger.LogInformation(LogMessages.RabbitMQConsumer.ConsumerSettingUp, "responses_persistent", machineId, responseQueueName);
 
             // Double-check that the queue exists and has the right binding
             var queueInfo = _channel!.QueueDeclarePassive(responseQueueName);
-            _logger.LogInformation(LogMessages.RabbitMQQueue.QueueExists, 
-                responseQueueName, queueInfo.MessageCount, queueInfo.ConsumerCount);
             
             // Check if there are any existing messages in the queue
             if (queueInfo.MessageCount > 0)
             {
-                _logger.LogWarning(LogMessages.RabbitMQQueue.QueueExists, 
-                    responseQueueName, queueInfo.MessageCount, 0);
+               
             }
 
             var consumer = new EventingBasicConsumer(_channel);
@@ -664,8 +653,7 @@ public class RabbitMQMachineService : IDisposable
                     var routingKeyReceived = ea.RoutingKey;
                     var headers = ea.BasicProperties.Headers;
 
-                                _logger.LogInformation(LogMessages.MachineResponses.ResponseReceived, machineId, routingKeyReceived);
-                    _logger.LogInformation("Message content: {Message}", message);
+                             
                     
                     if (headers != null && headers.Count > 0)
                     {
@@ -673,7 +661,6 @@ public class RabbitMQMachineService : IDisposable
                         _logger.LogInformation("Headers: {Headers}", headerInfo);
                     }
 
-                    _logger.LogInformation(LogMessages.MachineResponses.ResponseProcessing, machineId);
                     
                     // Process the response
                     await onResponseReceived(message);
@@ -681,11 +668,9 @@ public class RabbitMQMachineService : IDisposable
                     // Acknowledge the message
                     _channel!.BasicAck(ea.DeliveryTag, false);
                     
-                    _logger.LogInformation(LogMessages.MachineResponses.ResponseProcessed, machineId);
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, LogMessages.MachineResponses.ResponseProcessingFailed, machineId);
                     
                     // Negative acknowledgment - reject and requeue
                     _channel!.BasicNack(ea.DeliveryTag, false, true);
@@ -701,19 +686,15 @@ public class RabbitMQMachineService : IDisposable
             // Store the consumer for later cleanup
             _consumers[$"{machineId}_responses_persistent"] = consumer;
 
-            _logger.LogInformation(LogMessages.RabbitMQConsumer.ConsumerSetup, "responses_persistent", machineId, responseQueueName);
-            _logger.LogInformation("Consumer Tag: {ConsumerTag}", consumerTag);
-            _logger.LogInformation(LogMessages.RabbitMQConsumer.ConsumerSettingUp, "responses_persistent", machineId, responseQueueName);
+           
             
             // Verify the consumer is actually working by checking queue status
             await Task.Delay(100); // Brief delay to let consumer settle
             var finalQueueInfo = _channel!.QueueDeclarePassive(responseQueueName);
-            _logger.LogInformation(LogMessages.RabbitMQConsumer.ConsumerVerification, 
-                responseQueueName, finalQueueInfo.ConsumerCount);
+           
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, LogMessages.RabbitMQConsumer.ConsumerSetupFailed, "responses_persistent", machineId);
             throw;
         }
     }
@@ -734,17 +715,14 @@ public class RabbitMQMachineService : IDisposable
                 {
                     // Store the consumer tag when creating the consumer
                     // For now, we'll just log that we're removing the consumer
-                    _logger.LogInformation(LogMessages.RabbitMQConsumer.ConsumerRemoved, consumerType, machineId);
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, LogMessages.RabbitMQConsumer.ConsumerRemoving, consumerType, machineId);
                 }
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, LogMessages.RabbitMQConsumer.ConsumerRemoving, "responses_persistent", machineId);
         }
     }
 
@@ -787,12 +765,10 @@ public class RabbitMQMachineService : IDisposable
                 status["channelOpen"] = false;
             }
             
-            _logger.LogInformation(LogMessages.RabbitMQConsumer.ConsumerStatus, machineId, 
-                string.Join(", ", status.Select(kvp => $"{kvp.Key}={kvp.Value}")));
+           
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, LogMessages.RabbitMQConsumer.ConsumerStatus, machineId, "Error occurred");
             status["error"] = ex.Message;
         }
         

@@ -53,7 +53,7 @@ namespace NexusCore.Infrastructure.Messaging
                 HandleCommandAckMessage,
                 "#");  // All routing keys
                 
-            _logger.LogInformation(LogMessages.MachineMessaging.ServiceInitialized);
+            //_logger.LogInformation(LogMessages.MachineMessaging.ServiceInitialized);
         }
 
         /// <summary>
@@ -104,9 +104,7 @@ namespace NexusCore.Infrastructure.Messaging
                 command,
                 $"{machineId}.{commandType}");  // Routing key: machineId.commandType
                 
-            _logger.LogInformation(
-                LogMessages.MachineMessaging.CommandSent, 
-                commandType, machineId);
+          
         }
 
         /// <summary>
@@ -136,9 +134,7 @@ namespace NexusCore.Infrastructure.Messaging
                 telemetry,
                 machineId);  // Routing key: machineId
                 
-            _logger.LogDebug(
-                LogMessages.MachineMessaging.TelemetryPublished, 
-                machineId, status);
+          
         }
 
         /// <summary>
@@ -168,16 +164,11 @@ namespace NexusCore.Infrastructure.Messaging
                 ack,
                 machineId);  // Routing key: machineId
                 
-            _logger.LogDebug(
-                LogMessages.MachineMessaging.CommandAckPublished, 
-                machineId, commandMessageId, success);
+          
         }
 
         private Task HandleTelemetryMessage(MachineTelemetryMessage message)
         {
-            _logger.LogDebug(
-                LogMessages.MachineMessaging.TelemetryReceived, 
-                message.MachineId, message.Status);
                 
             // Raise the event
             TelemetryReceived?.Invoke(this, message);
@@ -187,9 +178,7 @@ namespace NexusCore.Infrastructure.Messaging
 
         private async Task HandleCommandAckMessage(MachineCommandAckMessage message)
         {
-            _logger.LogDebug(
-                LogMessages.MachineMessaging.CommandAckReceived, 
-                message.MachineId, message.CommandMessageId, message.Success);
+          
                 
             // Find and invoke the callback, if any
             if (_commandCallbacks.TryGetValue(message.CommandMessageId, out var callback))
@@ -200,7 +189,6 @@ namespace NexusCore.Infrastructure.Messaging
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, LogMessages.MachineMessaging.CommandCallbackError);
                 }
                 finally
                 {

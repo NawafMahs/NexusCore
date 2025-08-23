@@ -13,7 +13,7 @@ namespace NexusCore.Domain.Machines.Entities;
 /// </summary>
 public class Machine : AggregateRoot
 {
-   
+    public string Name { get; set; } = default!;
 
     /// <summary>
     /// Gets the unique serial number of the machine.
@@ -59,35 +59,22 @@ public class Machine : AggregateRoot
     /// <summary>
     /// Gets the current recipe being used (if any).
     /// </summary>
-    public Recipe? CurrentRecipe { get; private set; }
+    public Recipe? CurrentRecipe { get; private set; }   
 
-    /// <summary>
-    /// Gets the current batch number being produced (if any).
-    /// </summary>
-    public string? CurrentBatchNumber { get; private set; }
-
-    /// <summary>
-    /// Gets when the current production started.
-    /// </summary>
-    public DateTime? ProductionStartedAt { get; private set; }
+    
 
     /// <summary>
     /// Gets the total operating hours of the machine.
     /// </summary>
-    public decimal TotalOperatingHours { get; private set; }
-
-    /// <summary>
-    /// Gets the total number of batches produced.
-    /// </summary>
-    public int TotalBatchesProduced { get; private set; }
+    public decimal TotalOperatingHours { get; private set; }   
 
     // Foreign Keys
     public Guid BranchRef { get; private set; }
-    public Guid MachineTypeRef { get; private set; }
+   
 
     // Navigation Properties
     public virtual Branch Branch { get; private set; } = default!;
-    public virtual MachineType Type { get; private set; } = default!;
+    
 
     /// <summary>
     /// Gets the sensors attached to this machine.
@@ -97,14 +84,14 @@ public class Machine : AggregateRoot
     /// <summary>
     /// Gets the operation logs for this machine.
     /// </summary>
-    public  ICollection<MachineOperationLog> OperationLogs {get; set; } = default!;
+    public ICollection<MachineOperationLog> OperationLogs { get; set; } = default!;
 
     /// <summary>
     /// Gets the recipes compatible with this machine.
     /// </summary>
-    public  ICollection<Recipe> Recipes { get; set; } = default!;
+    public ICollection<Recipe> Recipes { get; set; } = default!;
 
-    public ICollection<MachineOutput> MachineOutputs{get; set; } = default!;
+    public ICollection<MachineOutput> MachineOutputs { get; set; } = default!;
     /// <summary>
     /// Protected parameterless constructor for ORM.
     /// </summary>
@@ -117,31 +104,34 @@ public class Machine : AggregateRoot
     /// <param name="modelNumber">The model number.</param>
     /// <param name="branch">The branch where the machine is located.</param>
     /// <param name="machineType">The type of machine.</param>
-    public Machine(string serialNumber, string modelNumber, Branch branch, MachineType machineType)
+    public Machine(string name, string serialNumber, string modelNumber, Branch branch, MachineType machineType)
     {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentNullException("name cannot be empty.", nameof(name));
         if (string.IsNullOrWhiteSpace(serialNumber))
             throw new ArgumentException("Serial number cannot be empty.", nameof(serialNumber));
         if (string.IsNullOrWhiteSpace(modelNumber))
             throw new ArgumentException("Model number cannot be empty.", nameof(modelNumber));
 
+        Name = name.Trim();
         SerialNumber = serialNumber.Trim();
         ModelNumber = modelNumber.Trim();
-        
+
         Branch = branch ?? throw new ArgumentNullException(nameof(branch));
         BranchRef = branch.Id;
-        
-        Type = machineType ?? throw new ArgumentNullException(nameof(machineType));
-        MachineTypeRef = machineType.Id;
+
+        //Type = machineType ?? throw new ArgumentNullException(nameof(machineType));
+        //MachineTypeRef = machineType.Id;
 
         // Initial state
         Status = MachineStatus.Offline;
         IsActive = true;
         CreatedDate = DateTime.UtcNow;
         TotalOperatingHours = 0;
-        TotalBatchesProduced = 0;
+        //TotalBatchesProduced = 0;
 
         AddLog("Machine created", EventTypeEnum.MachineStart, "System");
-        
+
         // Register with machine type
         machineType.RegisterMachine(this);
     }
@@ -158,16 +148,16 @@ public class Machine : AggregateRoot
         var previousStatus = Status;
         TransitionToStatus(MachineStatus.Online, @operator);
         AddLog("Machine brought online", EventTypeEnum.MachineStart, @operator);
-        
-        // Raise domain event
-        var @event = new MachineBroughtOnlineEvent(
-            Id,
-            SerialNumber,
-            previousStatus.Name,
-            @operator,
-            MachineTypeRef,
-            BranchRef);
-        AddDomainEvent(@event);
+
+        //// Raise domain event
+        //var @event = new MachineBroughtOnlineEvent(
+        //    Id,
+        //    SerialNumber,
+        //    previousStatus.Name,
+        //    @operator,
+        //   // MachineTypeRef,
+        //    BranchRef);
+        //AddDomainEvent(@event);
     }
 
     /// <summary>
@@ -179,7 +169,7 @@ public class Machine : AggregateRoot
     {
         var previousStatus = Status;
         var productionWasStopped = false;
-        
+
         // Stop production if ongoing
         if (Status.Equals(MachineStatus.Producing))
         {
@@ -188,12 +178,12 @@ public class Machine : AggregateRoot
         }
 
         TransitionToStatus(MachineStatus.Offline, @operator);
-        
-        var logMessage = string.IsNullOrEmpty(reason) 
-            ? "Machine taken offline" 
+
+        var logMessage = string.IsNullOrEmpty(reason)
+            ? "Machine taken offline"
             : $"Machine taken offline: {reason}";
         AddLog(logMessage, EventTypeEnum.MachineStop, @operator);
-        
+
         // Raise domain event
         var @event = new MachineTakenOfflineEvent(
             Id,
@@ -249,7 +239,7 @@ public class Machine : AggregateRoot
         TransitionToStatus(MachineStatus.UnderMaintenance, technician);
         LastMaintenanceDate = DateTime.UtcNow;
         CalculateNextMaintenanceDate();
-        
+
         var log = MachineOperationLog.CreateMaintenanceLog(this, description, technician, true);
         OperationLogs.Add(log);
     }
@@ -266,7 +256,7 @@ public class Machine : AggregateRoot
             throw new InvalidOperationException("Machine is not currently under maintenance.");
 
         TransitionToStatus(MachineStatus.Offline, technician);
-        
+
         var log = MachineOperationLog.CreateMaintenanceLog(this, notes, technician, false);
         OperationLogs.Add(log);
     }
@@ -295,11 +285,11 @@ public class Machine : AggregateRoot
             throw new InvalidOperationException("Recipe is not compatible with this machine.");
 
         CurrentRecipe = recipe;
-        CurrentBatchNumber = batchNumber.Trim();
-        ProductionStartedAt = DateTime.UtcNow;
-        
+        //CurrentBatchNumber = batchNumber.Trim();
+        //ProductionStartedAt = DateTime.UtcNow;
+
         TransitionToStatus(MachineStatus.Producing, @operator);
-        
+
         var log = MachineOperationLog.CreateProductionLog(this, recipe.Id, batchNumber, true);
         OperationLogs.Add(log);
     }
@@ -314,25 +304,25 @@ public class Machine : AggregateRoot
         if (!Status.Equals(MachineStatus.Producing))
             return; // Idempotent
 
-        var productionDuration = ProductionStartedAt.HasValue 
-            ? (DateTime.UtcNow - ProductionStartedAt.Value).TotalHours 
-            : 0;
-            
-        TotalOperatingHours += (decimal)productionDuration;
-        TotalBatchesProduced++;
+        //var productionDuration = ProductionStartedAt.HasValue
+        //    ? (DateTime.UtcNow - ProductionStartedAt.Value).TotalHours
+        //    : 0;
 
-        if (CurrentRecipe != null && CurrentBatchNumber != null)
-        {
-            var log = MachineOperationLog.CreateProductionLog(this, CurrentRecipe.Id, CurrentBatchNumber, false);
-            OperationLogs.Add(log);
-        }
+        //TotalOperatingHours += (decimal)productionDuration;
+        //TotalBatchesProduced++;
 
-        CurrentRecipe = null;
-        CurrentBatchNumber = null;
-        ProductionStartedAt = null;
-        
+        //if (CurrentRecipe != null && CurrentBatchNumber != null)
+        //{
+        //    var log = MachineOperationLog.CreateProductionLog(this, CurrentRecipe.Id, CurrentBatchNumber, false);
+        //    OperationLogs.Add(log);
+        //}
+
+        //CurrentRecipe = null;
+        //CurrentBatchNumber = null;
+        //ProductionStartedAt = null;
+
         TransitionToStatus(MachineStatus.Idle, @operator);
-        
+
         if (!string.IsNullOrEmpty(reason))
         {
             AddLog($"Production stopped: {reason}", EventTypeEnum.ProductionComplete, @operator);
@@ -351,12 +341,12 @@ public class Machine : AggregateRoot
             throw new ArgumentException("Error description cannot be empty.", nameof(errorDescription));
 
         TransitionToStatus(MachineStatus.Error, detectedBy);
-        
+
         var log = MachineOperationLog.CreateError(
-            this, 
-            EventTypeEnum.SystemError, 
-            errorDescription, 
-            detectedBy, 
+            this,
+            EventTypeEnum.SystemError,
+            errorDescription,
+            detectedBy,
             errorCode);
         OperationLogs.Add(log);
     }
@@ -473,7 +463,7 @@ public class Machine : AggregateRoot
     {
         if (!NextMaintenanceDate.HasValue)
             return true;
-            
+
         return DateTime.UtcNow >= NextMaintenanceDate.Value;
     }
 
@@ -486,15 +476,15 @@ public class Machine : AggregateRoot
     public void Deactivate(string deactivatedBy, string reason)
     {
         if (!IsActive) return; // Idempotent
-        
+
         if (!Status.Equals(MachineStatus.Offline))
             throw new InvalidOperationException("Machine must be offline before deactivation.");
 
         IsActive = false;
         AddLog($"Machine deactivated: {reason}", EventTypeEnum.MachineStop, deactivatedBy);
-        
+
         // Unregister from machine type
-        Type?.UnregisterMachine(this);
+        //Type?.UnregisterMachine(this);
     }
 
     /// <summary>
@@ -507,9 +497,9 @@ public class Machine : AggregateRoot
 
         IsActive = true;
         AddLog("Machine reactivated", EventTypeEnum.MachineStart, reactivatedBy);
-        
+
         // Re-register with machine type
-        Type?.RegisterMachine(this);
+       // Type?.RegisterMachine(this);
     }
 
     /// <summary>
@@ -531,7 +521,7 @@ public class Machine : AggregateRoot
     public (int BatchCount, decimal TotalHours) GetProductionStats(DateTime since)
     {
         var productionLogs = OperationLogs
-            .Where(log => log.LogTime >= since && 
+            .Where(log => log.LogTime >= since &&
                    (log.EventType == EventTypeEnum.BatchStart || log.EventType == EventTypeEnum.BatchComplete))
             .OrderBy(log => log.LogTime)
             .ToList();
@@ -563,10 +553,10 @@ public class Machine : AggregateRoot
 
         var oldStatus = Status;
         Status = newStatus;
-        
+
         // Log the transition
-        AddLog($"Status changed from {oldStatus} to {newStatus}", 
-               EventTypeEnum.MachineStart, 
+        AddLog($"Status changed from {oldStatus} to {newStatus}",
+               EventTypeEnum.MachineStart,
                triggeredBy,
                newStatus.RequiresAttention() ? SeverityLevelEnum.Warning : SeverityLevelEnum.Info);
     }
@@ -576,14 +566,14 @@ public class Machine : AggregateRoot
     /// </summary>
     private void CalculateNextMaintenanceDate()
     {
-        if (LastMaintenanceDate.HasValue && Type != null)
-        {
-            NextMaintenanceDate = LastMaintenanceDate.Value.AddHours(Type.MaintenanceIntervalHours);
-        }
-        else if (InstallationDate.HasValue && Type != null)
-        {
-            NextMaintenanceDate = InstallationDate.Value.AddHours(Type.MaintenanceIntervalHours);
-        }
+        //if (LastMaintenanceDate.HasValue && Type != null)
+        //{
+        //    NextMaintenanceDate = LastMaintenanceDate.Value.AddHours(Type.MaintenanceIntervalHours);
+        //}
+        //else if (InstallationDate.HasValue && Type != null)
+        //{
+        //    NextMaintenanceDate = InstallationDate.Value.AddHours(Type.MaintenanceIntervalHours);
+        //}
     }
 
     /// <summary>

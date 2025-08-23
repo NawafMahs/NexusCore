@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using NexusCore.Utilities;
 
 namespace NexusCore.Infrastructure.Messaging.RabbitMQ;
 
@@ -35,7 +34,7 @@ public class MachineRecipeResponseHandler
     {
         try
         {
-            _logger.LogDebug(LogMessages.RecipeResponseHandling.ResponseProcessingStarted, responseJson);
+            _logger.LogDebug("Processing machine recipe response: {Response}", responseJson);
 
             // First try to deserialize as the new Go client format
             try
@@ -44,10 +43,10 @@ public class MachineRecipeResponseHandler
                 
                 if (machineResponse != null && machineResponse.Recipes != null)
                 {
-                    _logger.LogInformation(LogMessages.RecipeResponseHandling.ResponseProcessedWithNewFormat, 
+                    _logger.LogInformation("Successfully processed machine recipe response with {Count} recipes using new format", 
                         machineResponse.Recipes.Count);
                     
-                    _logger.LogDebug(LogMessages.RecipeResponseHandling.ResponseMessageInfo, 
+                    _logger.LogDebug("Message (AR): {MessageAr}, Message (EN): {MessageEn}", 
                         machineResponse.MessageAr, machineResponse.MessageEn);
                     
                     // Convert each machine recipe to the standard RecipeDto format
@@ -56,7 +55,7 @@ public class MachineRecipeResponseHandler
             }
             catch (JsonException ex)
             {
-                _logger.LogWarning(ex, LogMessages.RecipeResponseHandling.ResponseDeserializationFailed);
+                _logger.LogWarning(ex, "Failed to deserialize as MachineRecipeResponse, trying alternative format");
             }
 
             // If that fails, try to deserialize as a simple recipe array (fallback format)
@@ -66,14 +65,14 @@ public class MachineRecipeResponseHandler
                 
                 if (recipes != null)
                 {
-                    _logger.LogInformation(LogMessages.RecipeResponseHandling.ResponseProcessedWithFallbackFormat, 
+                    _logger.LogInformation("Successfully processed machine recipe response with {Count} recipes using fallback format", 
                         recipes.Count);
                     return recipes;
                 }
             }
             catch (JsonException ex)
             {
-                _logger.LogWarning(ex, LogMessages.RecipeResponseHandling.ResponseFallbackDeserializationFailed);
+                _logger.LogWarning(ex, "Failed to deserialize as List<RecipeDto>");
             }
 
             // If both fail, throw an exception
@@ -81,7 +80,7 @@ public class MachineRecipeResponseHandler
         }
         catch (Exception ex) when (ex is not InvalidOperationException)
         {
-            _logger.LogError(ex, LogMessages.RecipeResponseHandling.ResponseProcessingError);
+            _logger.LogError(ex, "Error processing machine recipe response");
             throw new InvalidOperationException($"Error processing machine recipe response: {ex.Message}", ex);
         }
     }

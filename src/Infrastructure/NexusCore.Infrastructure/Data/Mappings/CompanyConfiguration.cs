@@ -51,8 +51,8 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
                
         // Configure the relationship with branches
         builder.HasMany(c => c.Branches)
-               .WithOne()
-               .HasForeignKey("CompanyId")
-               .OnDelete(DeleteBehavior.Cascade);
+               .WithOne(b => b.Company)
+               .HasForeignKey(b => b.CompanyRef)
+               .OnDelete(DeleteBehavior.Restrict);
     }
 }

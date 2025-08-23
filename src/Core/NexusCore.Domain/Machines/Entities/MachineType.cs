@@ -146,7 +146,7 @@ public class MachineType : BaseEntity
     /// <param name="machine">The machine to register.</param>
     internal void RegisterMachine(Machine machine)
     {
-        if (machine == null) throw new ArgumentNullException(nameof(machine));
+        if (machine is null) throw new ArgumentNullException(nameof(machine));
         if (!_machines.Contains(machine))
         {
             _machines.Add(machine);
@@ -159,7 +159,7 @@ public class MachineType : BaseEntity
     /// <param name="machine">The machine to unregister.</param>
     internal void UnregisterMachine(Machine machine)
     {
-        if (machine == null) throw new ArgumentNullException(nameof(machine));
+        if (machine is null) throw new ArgumentNullException(nameof(machine));
         _machines.Remove(machine);
     }
 
@@ -179,6 +179,6 @@ public class MachineType : BaseEntity
         var maintenanceThreshold = DateTime.UtcNow.AddHours(-MaintenanceIntervalHours);
         return _machines.Where(m => 
             m.IsActive && 
-            (m.LastMaintenanceDate == null || m.LastMaintenanceDate < maintenanceThreshold));
+            (m.LastMaintenanceDate is null || m.LastMaintenanceDate < maintenanceThreshold));
     }
 }

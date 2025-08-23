@@ -129,26 +129,30 @@ public class Result : Result<Result>
         };
     }
 }
-
 public class Result<T> : IResult
 {
-    public T Value { get; set; }
+    public T Value { get; }
 
     [JsonIgnore]
     public Type ValueType => typeof(T);
 
     public ResultStatus Status { get; protected set; }
+
     public bool IsSuccess => Status == ResultStatus.Ok;
+
     public string SuccessMessage { get; protected set; } = string.Empty;
+
 
     public string CorrelationId { get; protected set; } = string.Empty;
 
+
     public IEnumerable<string> Errors { get; protected set; } = new List<string>();
+
 
     public List<ValidationError> ValidationErrors { get; protected set; } = new List<ValidationError>();
 
-
-    public Result()
+    public IDictionary<string, List<string>> PropertyErrors { get; private set; } = new Dictionary<string, List<string>>();
+    protected Result()
     {
     }
 
@@ -195,6 +199,18 @@ public class Result<T> : IResult
         return Value;
     }
 
+    public PagedResult<T> ToPagedResult(PaginatedList<T> pagedInfo)
+    {
+        return new PagedResult<T>(pagedInfo, Value)
+        {
+            Status = Status,
+            SuccessMessage = SuccessMessage,
+            CorrelationId = CorrelationId,
+            Errors = Errors,
+            ValidationErrors = ValidationErrors
+        };
+    }
+
     public static Result<T> Success(T value)
     {
         return new Result<T>(value);
@@ -212,13 +228,25 @@ public class Result<T> : IResult
             Errors = errorMessages
         };
     }
-    public static Result<T> SuccessWithMessage(string successMessage)
+    public void AddPropertyError(string errorMessage, string propertyName)
     {
-        return new Result<T>
+        if (!PropertyErrors.ContainsKey(propertyName))
         {
-            SuccessMessage = successMessage
-        };
+            PropertyErrors[propertyName] = new List<string>();
+        }
+        PropertyErrors[propertyName].Add(errorMessage);
     }
+
+
+    // New Error method with property name
+    public static Result<T> Error(string errorMessage, string propertyName)
+    {
+        var result = new Result<T>(ResultStatus.Error);
+        result.AddPropertyError(errorMessage, propertyName);
+        return result;
+    }
+    // Method to add property-specific errors
+
     public static Result<T> Invalid(ValidationError validationError)
     {
         return new Result<T>(ResultStatus.Invalid)
@@ -252,7 +280,7 @@ public class Result<T> : IResult
     {
         return new Result<T>(ResultStatus.NotFound)
         {
-            Errors = errorMessages,
+            Errors = errorMessages
         };
     }
 

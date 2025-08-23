@@ -1,94 +1,62 @@
-using NexusCore.Application.Common.Interfaces;
+using MediatR;
 using NexusCore.Application.Machines.Responses;
-using NexusCore.Core.MTI;
 using NexusCore.Core.SharedKernel;
 
 namespace NexusCore.Application.Machines.Commands.RegisterMachine;
+ 
 
-/// <summary>
-/// أمر تسجيل آلة جديدة في النظام.
-/// </summary>
-public sealed record RegisterMachineCommand : ICommand<Result<RegisterMachineResponse>>
+public sealed record RegisterMachineCommand : IRequest<Result<RegisterMachineResponse>>
 {
-    /// <summary>
-    /// معرف الآلة الفريد.
-    /// </summary>
-    public string MachineId { get; init; } = string.Empty;
+    public string Name { get; set; } = default!;
+    public string SerialNumber { get; set; } = default!;
+    public string ModelNumber { get; set; } = default!;
+    public DateOnly ManufactureDate { get; set; }
+    public decimal Power { get; set; }
+    public decimal Voltage { get; set; }
+    public decimal Frequency { get; set; }
+    public string Address { get; set; } = default!;
+    public Guid BranchId { get; set; }
 
-    /// <summary>
-    /// نوع الاتصال.
-    /// </summary>
-    /// 
-    public MTIConnectionType ConnectionType { get; init; }
+    //public MTIConnectionType ConnectionType { get; init; }
 
-    /// <summary>
-    /// عنوان المضيف (للاتصال عبر TCP/IP).
-    /// </summary>
-    public string? Host { get; init; }
 
-    /// <summary>
-    /// رقم المنفذ (للاتصال عبر TCP/IP).
-    /// </summary>
-    public int? Port { get; init; }
+    //public string? Host { get; init; }
 
-    /// <summary>
-    /// منفذ التسلسل (للاتصال التسلسلي).
-    /// </summary>
-    public string? SerialPort { get; init; }
 
-    /// <summary>
-    /// معدل البود (للاتصال التسلسلي).
-    /// </summary>
-    public int? BaudRate { get; init; }
+    //public int? Port { get; init; }
 
-    /// <summary>
-    /// نوع التماثل.
-    /// </summary>
-    public MTIParity? Parity { get; init; }
+    //public string? SerialPort { get; init; }
 
-    /// <summary>
-    /// بتات الإيقاف.
-    /// </summary>
-    public MTIStopBits? StopBits { get; init; }
 
-    /// <summary>
-    /// بتات البيانات.
-    /// </summary>
-    public int? DataBits { get; init; }
+    //public int? BaudRate { get; init; }
 
-    /// <summary>
-    /// مهلة الاتصال بالميلي ثانية.
-    /// </summary>
-    public int? TimeoutMs { get; init; }
 
-    /// <summary>
-    /// عدد محاولات إعادة المحاولة.
-    /// </summary>
-    public int? RetryCount { get; init; }
+    //public MTIParity? Parity { get; init; }
 
-    /// <summary>
-    /// معرف العبد (للاتصال عبر Modbus).
-    /// </summary>
-    public byte? SlaveId { get; init; }
+    //public MTIStopBits? StopBits { get; init; }
 
-    /// <summary>
-    /// اسم الآلة (اختياري).
-    /// </summary>
-    public string? MachineName { get; init; }
 
-    /// <summary>
-    /// وصف الآلة (اختياري).
-    /// </summary>
-    public string? Description { get; init; }
+    //public int? DataBits { get; init; }
 
-    /// <summary>
-    /// موقع الآلة (اختياري).
-    /// </summary>
-    public string? Location { get; init; }
 
-    /// <summary>
-    /// من قام بتسجيل الآلة.
-    /// </summary>
-    public string? RegisteredBy { get; init; }
+    //public int? TimeoutMs { get; init; }
+
+
+    //public int? RetryCount { get; init; }
+
+
+    //public byte? SlaveId { get; init; }
+
+
+    //public string? MachineName { get; init; }
+
+
+    //public string? Description { get; init; }
+
+
+    //public string? Location { get; init; }
+
+
+    //public string? RegisteredBy { get; init; }
 }
 

@@ -34,3 +34,4 @@ C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\NexusCor
 C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\refint\NexusCore.Core.dll
 C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\NexusCore.Core.pdb
 C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\ref\NexusCore.Core.dll
+C:\Users\Swb\Desktop\NexusCore\src\Core\NexusCore.Core\obj\Debug\net9.0\NexusCore.Core.csproj.AssemblyReference.cache

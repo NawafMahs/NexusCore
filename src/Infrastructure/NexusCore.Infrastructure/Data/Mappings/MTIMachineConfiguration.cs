@@ -19,9 +19,6 @@ public class MTIMachineConfiguration : IEntityTypeConfiguration<MTIMachine>
         // تخطيط الجدول
         builder.ToTable("MTIMachines");
 
-        // المفتاح الأساسي
-        builder.HasKey(m => m.Id);
-
         // معرف الآلة الفريد
         builder.Property(m => m.MachineId)
                .IsRequired()

@@ -47,10 +47,6 @@ public class BranchConfiguration : IEntityTypeConfiguration<Branch>
                .IsRequired()
                .HasDefaultValueSql("GETUTCDATE()");
                
-        // Configure relationship with Company to avoid multiple cascade paths
-        builder.HasOne(b => b.Company)
-               .WithMany(c => c.Branches)
-               .HasForeignKey(b => b.CompanyRef)
-               .OnDelete(DeleteBehavior.Restrict);
+        // Relationship with Company is configured in CompanyConfiguration
     }
 }

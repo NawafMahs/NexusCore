@@ -18,3 +18,6 @@ namespace NexusCore.Infrastructure.Data.ValueConverters
 }
 
 
+
+
+

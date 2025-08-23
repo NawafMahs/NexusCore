@@ -33,7 +33,6 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         var requestName = typeof(TRequest).Name;
         var stopwatch = Stopwatch.StartNew();
 
-        _logger.LogInformation(LogMessages.Application.RequestStarted, requestName);
 
         try
         {
@@ -44,11 +43,9 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
 
             if (elapsedMilliseconds > 500) // Log slow requests
             {
-                _logger.LogWarning(LogMessages.Application.RequestSlow, requestName, elapsedMilliseconds);
             }
             else
             {
-                _logger.LogInformation(LogMessages.Application.RequestCompleted, requestName, elapsedMilliseconds);
             }
 
             return response;
@@ -56,7 +53,6 @@ public sealed class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         catch (Exception ex)
         {
             stopwatch.Stop();
-            _logger.LogError(ex, LogMessages.Application.RequestFailed, requestName, stopwatch.ElapsedMilliseconds);
             throw;
         }
     }

@@ -90,13 +90,11 @@ public sealed class MTIService : IMTIService, IDisposable
 
 
 
-            _logger.LogInformation(LogMessages.MachineRegistration.ConnectionCompleted, machineId);
 
             return Result.Success();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, LogMessages.MachineRegistration.ConnectionFailed, machineId);
             
             if (_connections.TryGetValue(machineId, out var connection))
             {
@@ -132,13 +130,11 @@ public sealed class MTIService : IMTIService, IDisposable
 
 
 
-            _logger.LogInformation(LogMessages.MachineRegistration.DisconnectionCompleted, machineId);
 
             return Result.Success();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, LogMessages.MachineRegistration.DisconnectionFailed, machineId);
             return Result.Conflict($"Failed to disconnect from machine {machineId}: {ex.Message}");
         }
     }
@@ -326,7 +322,6 @@ public sealed class MTIService : IMTIService, IDisposable
                 if (connection.Status == MTIConnectionStatus.Connected &&
                     now - connection.LastActivity > timeout)
                 {
-                    _logger.LogWarning(LogMessages.MachineRegistration.ConnectionTimeout, kvp.Key);
                     
                     var oldStatus = connection.Status;
                     connection.Status = MTIConnectionStatus.Error;
@@ -338,7 +333,6 @@ public sealed class MTIService : IMTIService, IDisposable
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, LogMessages.MachineRegistration.HealthCheckError);
         }
     }
 
@@ -359,7 +353,6 @@ public sealed class MTIService : IMTIService, IDisposable
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, LogMessages.MachineRegistration.DisposalError, machineId);
             }
         }
 

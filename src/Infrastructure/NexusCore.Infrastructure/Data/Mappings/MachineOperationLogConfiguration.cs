@@ -22,9 +22,6 @@ public class MachineOperationLogConfiguration : IEntityTypeConfiguration<Machine
         // Map entity to "MachineOperationLogs" table
         builder.ToTable("MachineOperationLogs");
 
-        // Configure primary key
-        builder.HasKey(mol => mol.Id);
-
         // Configure MachineRef property: required
         builder.Property(mol => mol.MachineRef)
                .IsRequired();

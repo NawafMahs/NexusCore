@@ -57,28 +57,19 @@ public class MachineConfiguration : IEntityTypeConfiguration<Machine>
         // Configure NextMaintenanceDate property: optional
         builder.Property(m => m.NextMaintenanceDate);
 
-        // Configure CurrentBatchNumber property: optional, max length 100
-        builder.Property(m => m.CurrentBatchNumber)
-               .HasMaxLength(100);
-
-        // Configure ProductionStartedAt property: optional
-        builder.Property(m => m.ProductionStartedAt);
+       
 
         // Configure TotalOperatingHours property: required, precision and scale
         builder.Property(m => m.TotalOperatingHours)
                .HasPrecision(10, 2)
                .HasDefaultValue(0);
 
-        // Configure TotalBatchesProduced property: required
-        builder.Property(m => m.TotalBatchesProduced)
-               .HasDefaultValue(0);
-
+     
         // Configure foreign keys and relationships
         builder.Property(m => m.BranchRef)
                .IsRequired();
 
-        builder.Property(m => m.MachineTypeRef)
-               .IsRequired();
+       
 
         // Configure relationships
         builder.HasOne(m => m.Branch)
@@ -86,10 +77,7 @@ public class MachineConfiguration : IEntityTypeConfiguration<Machine>
                .HasForeignKey(m => m.BranchRef)
                .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(m => m.Type)
-               .WithMany()
-               .HasForeignKey(m => m.MachineTypeRef)
-               .OnDelete(DeleteBehavior.Restrict);
+     
 
         // Optional relationship with current recipe
         builder.Property(m => m.RecipeRef)

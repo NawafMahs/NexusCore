@@ -105,6 +105,9 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
 
 
+        // Ignore nested types
+        modelBuilder.Ignore<Branch.BranchCreationRequest>();
+
         // Apply all configurations from the current assembly
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
     }

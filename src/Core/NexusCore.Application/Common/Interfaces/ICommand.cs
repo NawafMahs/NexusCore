@@ -8,16 +8,13 @@ namespace NexusCore.Application.Common.Interfaces;
 /// Marker interface for commands that return a result.
 /// </summary>
 /// <typeparam name="TResponse">The response type.</typeparam>
-public interface ICommand<out TResponse> : IRequest<TResponse>
-{
-}
+public interface ICommand<out TResponse> : IRequest<TResponse>;
+
 
 /// <summary>
 /// Marker interface for commands that don't return a value.
 /// </summary>
-public interface ICommand : IRequest<Result>
-{
-}
+public interface ICommand : IRequest<Result>;
 
 /// <summary>
 /// Handler interface for commands that return a result.
@@ -25,15 +22,13 @@ public interface ICommand : IRequest<Result>
 /// <typeparam name="TCommand">The command type.</typeparam>
 /// <typeparam name="TResponse">The response type.</typeparam>
 public interface ICommandHandler<in TCommand, TResponse> : IRequestHandler<TCommand, TResponse>
-    where TCommand : ICommand<TResponse>
-{
-}
+    where TCommand : ICommand<TResponse>;
+
 
 /// <summary>
 /// Handler interface for commands that don't return a value.
 /// </summary>
 /// <typeparam name="TCommand">The command type.</typeparam>
 public interface ICommandHandler<in TCommand> : IRequestHandler<TCommand, Result>
-    where TCommand : ICommand
-{
-}
+    where TCommand : ICommand;
+

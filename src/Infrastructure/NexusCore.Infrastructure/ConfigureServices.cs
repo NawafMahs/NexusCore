@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using NexusCore.Core.SharedKernel;
+using NexusCore.Infrastructure.Data;
 using Scrutor;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
@@ -12,6 +14,15 @@ namespace NexusCore.Infrastructure;
 [ExcludeFromCodeCoverage]
 public static class ConfigureServices
 {
+
+
+    public static IServiceCollection AddInfrastrucure(this IServiceCollection services)
+    {
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        return services;
+    }
+
+
     /// <summary>
     /// Registers all write-only repositories in the DI container.
     /// Only classes ending with 'WriteOnlyRepository' will be registered automatically

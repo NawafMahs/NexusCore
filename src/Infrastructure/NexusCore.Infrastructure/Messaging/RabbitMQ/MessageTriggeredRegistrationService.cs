@@ -419,19 +419,19 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
 
             var registerCommand = new RegisterMachineCommand
             {
-                MachineId = pendingRegistration.MachineId,
-                MachineName = $"آلة {pendingRegistration.MachineId}",
-                Description = $"آلة تم تسجيلها تلقائياً بعد استلام أول رسالة {messageType} في {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
-                ConnectionType = pendingRegistration.ConnectionType,
-                SerialPort = pendingRegistration.SerialPort,
-                BaudRate = pendingRegistration.BaudRate,
-                Parity = pendingRegistration.Parity.HasValue ? (MTIParity?)pendingRegistration.Parity.Value : null,
-                StopBits = pendingRegistration.StopBits.HasValue ? (MTIStopBits?)pendingRegistration.StopBits.Value : null,
-                DataBits = pendingRegistration.DataBits.HasValue ? (byte?)pendingRegistration.DataBits.Value : null,
-                TimeoutMs = pendingRegistration.TimeoutMs,
-                RetryCount = pendingRegistration.RetryCount,
-                SlaveId = pendingRegistration.SlaveId.HasValue ? (byte?)pendingRegistration.SlaveId.Value : null,
-                RegisteredBy = $"النظام - Message-First Registration (أول رسالة: {messageType})"
+                //MachineId = pendingRegistration.MachineId,
+                //MachineName = $"آلة {pendingRegistration.MachineId}",
+                //Description = $"آلة تم تسجيلها تلقائياً بعد استلام أول رسالة {messageType} في {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}",
+                //ConnectionType = pendingRegistration.ConnectionType,
+                //SerialPort = pendingRegistration.SerialPort,
+                //BaudRate = pendingRegistration.BaudRate,
+                //Parity = pendingRegistration.Parity.HasValue ? (MTIParity?)pendingRegistration.Parity.Value : null,
+                //StopBits = pendingRegistration.StopBits.HasValue ? (MTIStopBits?)pendingRegistration.StopBits.Value : null,
+                //DataBits = pendingRegistration.DataBits.HasValue ? (byte?)pendingRegistration.DataBits.Value : null,
+                //TimeoutMs = pendingRegistration.TimeoutMs,
+                //RetryCount = pendingRegistration.RetryCount,
+                //SlaveId = pendingRegistration.SlaveId.HasValue ? (byte?)pendingRegistration.SlaveId.Value : null,
+                //RegisteredBy = $"النظام - Message-First Registration (أول رسالة: {messageType})"
             };
 
             var result = await mediator.Send(registerCommand);

@@ -37,7 +37,6 @@ public sealed class ConnectMachineCommandHandler : ICommandHandler<ConnectMachin
 
             if (result.IsSuccess)
             {
-                _logger.LogInformation(LogMessages.MachineRegistration.ConnectionCompleted, request.MachineId);
             }
            
 
@@ -45,7 +44,6 @@ public sealed class ConnectMachineCommandHandler : ICommandHandler<ConnectMachin
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, LogMessages.MachineRegistration.ConnectionFailed, request.MachineId);
             return Result.Conflict($"An error occurred while connecting to machine {request.MachineId}.");
         }
     }

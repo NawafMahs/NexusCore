@@ -11,8 +11,4 @@
     <ProjectReference Include="..\NexusCore.Utilities\NexusCore.Utilities.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Repositories\Machine\" />
-  </ItemGroup>
-
 </Project>

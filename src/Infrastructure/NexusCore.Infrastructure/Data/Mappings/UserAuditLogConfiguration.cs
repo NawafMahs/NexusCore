@@ -70,3 +70,6 @@ public class UserAuditLogConfiguration : IEntityTypeConfiguration<UserAuditLog>
 }
 
 
+
+
+

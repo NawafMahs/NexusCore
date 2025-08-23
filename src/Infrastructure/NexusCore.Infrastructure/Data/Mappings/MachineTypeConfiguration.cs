@@ -56,3 +56,5 @@ public class MachineTypeConfiguration : IEntityTypeConfiguration<MachineType>
 }
 
 
+
+
