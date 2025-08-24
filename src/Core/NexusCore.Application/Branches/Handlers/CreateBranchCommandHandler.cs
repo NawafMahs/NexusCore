@@ -45,7 +45,7 @@ internal class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand,
         try
         {
             // Create a branch request using the factory method
-            var branchRequest = Branch.CreateWithCompanyId(
+            var branchRequest = Branch.Create(
                 request.Name,
                 request.Address,
                 request.PhoneNumber,
@@ -53,22 +53,21 @@ internal class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand,
                 request.CompanyId);
 
             // Fetch the company
-            var company = await _companyRepository.GetByIdAsync(request.CompanyId);
-            if (company == null)
+            var company = await _companyRepository.AnyAsync(request.CompanyId);
+            if (!company)
             {
-                return Result<CreatedBranchResponse>.Error($"Company with ID {request.CompanyId} not found.");
+                return Result<CreatedBranchResponse>.NotFound($"Company with ID {request.CompanyId} not found.");
             }
 
-            // Complete the branch creation with the company
-            var branch = branchRequest.WithCompany(company);
+            
 
             // Add to repository
-            _repository.Add(branch);
+            _repository.Add(branchRequest);
 
             // Save changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return Result<CreatedBranchResponse>.Success(new CreatedBranchResponse(branch.Id));
+            return Result<CreatedBranchResponse>.Success(new CreatedBranchResponse(branchRequest.Id));
         }
         catch (Exception ex)
         {

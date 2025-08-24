@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NexusCore.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+35d48512d1ce18f1391d1db5302b58472666f100")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+400bb65c7f613f428eab8f99b7a56bd0b1ed380f")]
 [assembly: System.Reflection.AssemblyProductAttribute("NexusCore.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NexusCore.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

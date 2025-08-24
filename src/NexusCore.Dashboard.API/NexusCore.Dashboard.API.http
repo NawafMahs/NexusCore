@@ -1,6 +1,536 @@
 @NexusCore.Dashboard.API_HostAddress = http://localhost:5071
 
-GET http://localhost:5072/api/Machines?pageNumber=1&pageSize=20&orderBy=CreatedAt&orderAscending=false
+# =============================================================================
+# NexusCore Dashboard API - Complete HTTP Test Collection
+# =============================================================================
+
+# =============================================================================
+# COMPANY ENDPOINTS
+# =============================================================================
+
+### Get All Companies
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Company/GetCompanies?activeOnly=false&pageNumber=1&pageSize=10
 Accept: application/json
+
+### Get Company by ID
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Company/GetCompanyWithRelations/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Accept: application/json
+
+### Create Company
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Company/CreateCompany
+Content-Type: application/json
+
+{
+  "name": "Acme Corporation",
+  "address": "123 Business Ave, Suite 100, Business City, BC 12345",
+  "phoneNumber": "+1234567890",
+  "email": "contact@acme.com",
+  "isActive": true
+}
+
+### Update Company
+PUT {{NexusCore.Dashboard.API_HostAddress}}/api/Company
+Content-Type: application/json
+
+{
+  "id": "16a6b0e0-87f0-40f1-bc54-9bb4e64bb120",
+  "name": "Acme Corporation Updated",
+  "address": "456 New Business Ave, Suite 200, Business City, BC 12345",
+  "phoneNumber": "+1234567891",
+  "email": "updated@acme.com",
+  "isActive": true
+}
+
+### Delete Company
+DELETE {{NexusCore.Dashboard.API_HostAddress}}/api/Company/DeleteCompany/16a6b0e0-87f0-40f1-bc54-9bb4e64bb120
+
+### Partial Update Company
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Company/UpdatePartial/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "name": "Partially Updated Company Name",
+  "email": "partial@acme.com"
+}
+
+### Update Company Contact Info (Multi-Property)
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Company/UpdateContactInfo/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "name": "Contact Updated Company",
+  "address": "789 Contact Ave",
+  "phoneNumber": "+1987654321",
+  "email": "contact-updated@acme.com"
+}
+
+# =============================================================================
+# COMPANY GRANULAR PATCH ENDPOINTS
+# =============================================================================
+
+### Update Company Name
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Company/UpdateName/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": "New Company Name"
+}
+
+### Update Company Address
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Company/UpdateAddress/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": "123 New Address Street, City, State 12345"
+}
+
+### Update Company Phone Number
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Company/UpdatePhoneNumber/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": "+1555123456"
+}
+
+### Update Company Email
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Company/UpdateEmail/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": "newemail@company.com"
+}
+
+### Update Company Status (Activate)
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Company/UpdateStatus/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": true
+}
+
+### Update Company Status (Deactivate)
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Company/UpdateStatus/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": false
+}
+
+# =============================================================================
+# BRANCH ENDPOINTS
+# =============================================================================
+
+### Get All Branches
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/GetBranches?companyId=3fa85f64-5717-4562-b3fc-2c963f66afa6&activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+### Get Branch by ID
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/GetBranchWithRelations/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Accept: application/json
+
+### Create Branch
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/CreateBranch
+Content-Type: application/json
+
+{
+  "name": "Main Branch",
+  "address": "123 Main Street, Downtown, City, State 12345",
+  "phoneNumber": "+1234567890",
+  "email": "main@branch.com",
+  "companyId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "isActive": true
+}
+
+### Update Branch
+PUT {{NexusCore.Dashboard.API_HostAddress}}/api/Branch
+Content-Type: application/json
+
+{
+  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "name": "Updated Main Branch",
+  "address": "456 Updated Street, Downtown, City, State 12345",
+  "phoneNumber": "+1234567891",
+  "email": "updated@branch.com",
+  "companyId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "isActive": true
+}
+
+### Delete Branch
+DELETE {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/DeleteBranch/3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+### Partial Update Branch
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/UpdatePartial/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "name": "Partially Updated Branch",
+  "email": "partial@branch.com"
+}
+
+### Update Branch Contact Info (Multi-Property)
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/UpdateContactInfo/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "name": "Contact Updated Branch",
+  "address": "789 Contact Street",
+  "phoneNumber": "+1987654321",
+  "email": "contact-updated@branch.com"
+}
+
+# =============================================================================
+# BRANCH GRANULAR PATCH ENDPOINTS
+# =============================================================================
+
+### Update Branch Name
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/UpdateName/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": "New Branch Name"
+}
+
+### Update Branch Address
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/UpdateAddress/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": "123 New Branch Address Street, City, State 12345"
+}
+
+### Update Branch Phone Number
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/UpdatePhoneNumber/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": "+1555987654"
+}
+
+### Update Branch Email
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/UpdateEmail/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": "newemail@branch.com"
+}
+
+### Update Branch Status (Activate)
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/UpdateStatus/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": true
+}
+
+### Update Branch Status (Deactivate)
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Branch/UpdateStatus/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "value": false
+}
+
+# =============================================================================
+# MACHINE ENDPOINTS
+# =============================================================================
+
+### Get All Machines
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Machine/GetMachines?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+### Get Machine by ID
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Machine/GetMachineWithRelations/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Accept: application/json
+
+### Register Machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Machine/RegisterMachine
+Content-Type: application/json
+
+{
+  "serialNumber": "MCH-2024-001",
+  "name": "Chocolate Tempering Machine #1",
+  "location": "Production Floor A",
+  "branchId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "machineTypeId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "ipAddress": "192.168.1.100",
+  "port": 8080,
+  "isActive": true
+}
+
+### Connect Machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Machine/ConnectMachine/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "operatorName": "John Doe",
+  "notes": "Connecting machine for production shift"
+}
+
+### Disconnect Machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Machine/DisconnectMachine/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "operatorName": "John Doe",
+  "reason": "End of production shift"
+}
+
+### Update Machine
+PUT {{NexusCore.Dashboard.API_HostAddress}}/api/Machine/UpdateMachine/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "name": "Updated Chocolate Tempering Machine #1",
+  "location": "Production Floor B",
+  "ipAddress": "192.168.1.101",
+  "port": 8081,
+  "isActive": true
+}
+
+### Delete Machine
+DELETE {{NexusCore.Dashboard.API_HostAddress}}/api/Machine/DeleteMachine/3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+### Partial Update Machine
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Machine/UpdatePartial/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "name": "Partially Updated Machine Name",
+  "location": "New Location"
+}
+
+# =============================================================================
+# RECIPE ENDPOINTS
+# =============================================================================
+
+### Get All Recipes
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Recipe/GetRecipes?pageNumber=1&pageSize=10&isActive=true&isApproved=false
+Accept: application/json
+
+### Get Recipe by ID
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Recipe/GetRecipeWithRelations/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Accept: application/json
+
+### Create Recipe
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Recipe/CreateRecipe
+Content-Type: application/json
+
+{
+  "name": "Dark Chocolate Tempering Recipe",
+  "description": "Premium dark chocolate tempering process for 70% cocoa",
+  "machineTypeId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "createdBy": "chef@company.com",
+  "temperingTemperature": 45.5,
+  "coolingTemperature": 27.0,
+  "workingTemperature": 31.0,
+  "estimatedCycleTimeMinutes": 120,
+  "steps": [
+    {
+      "stepNumber": 1,
+      "description": "Heat chocolate to tempering temperature",
+      "durationMinutes": 30,
+      "targetTemperature": 45.5
+    },
+    {
+      "stepNumber": 2,
+      "description": "Cool chocolate while stirring",
+      "durationMinutes": 45,
+      "targetTemperature": 27.0
+    },
+    {
+      "stepNumber": 3,
+      "description": "Reheat to working temperature",
+      "durationMinutes": 15,
+      "targetTemperature": 31.0
+    }
+  ]
+}
+
+### Update Recipe
+PUT {{NexusCore.Dashboard.API_HostAddress}}/api/Recipe/UpdateRecipe/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "name": "Updated Dark Chocolate Recipe",
+  "description": "Updated premium dark chocolate tempering process",
+  "temperingTemperature": 46.0,
+  "coolingTemperature": 26.5,
+  "workingTemperature": 31.5,
+  "estimatedCycleTimeMinutes": 115
+}
+
+### Delete Recipe
+DELETE {{NexusCore.Dashboard.API_HostAddress}}/api/Recipe/DeleteRecipe/3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+### Partial Update Recipe
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/Recipe/UpdatePartial/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "name": "Partially Updated Recipe Name",
+  "temperingTemperature": 47.0
+}
+
+### Approve Recipe
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Recipe/ApproveRecipe/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "approvedBy": "John Doe",
+  "approvalComments": "Recipe tested and approved for production use"
+}
+
+### Send Recipe to Machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Recipe/SendToMachine/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "machineId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "operatorName": "Production Operator",
+  "notes": "Sending recipe for batch production"
+}
+
+# =============================================================================
+# LEGACY ENDPOINTS (Alternative Controllers)
+# =============================================================================
+
+### Legacy - Get Companies (Alternative Controller)
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Companies?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+### Legacy - Get Company by ID (Alternative Controller)
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Companies/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Accept: application/json
+
+### Legacy - Create Company (Alternative Controller)
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Companies
+Content-Type: application/json
+
+{
+  "name": "Legacy Company",
+  "address": "123 Legacy Street",
+  "phoneNumber": "+1234567890",
+  "email": "legacy@company.com"
+}
+
+# =============================================================================
+# RECIPE-MACHINE INTEGRATION ENDPOINTS
+# =============================================================================
+
+### Read Recipes from Machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/RecipeMachine/ReadRecipes/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "initiatedBy": "John Doe",
+  "timeoutSeconds": 30,
+  "includeInactive": false
+}
+
+### Read Recipes from Machine (Include Inactive)
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/RecipeMachine/ReadRecipes/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "initiatedBy": "Jane Smith",
+  "timeoutSeconds": 45,
+  "includeInactive": true
+}
+
+### Deploy Recipe to Machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/RecipeMachine/DeployRecipe/3fa85f64-5717-4562-b3fc-2c963f66afa6/ToMachine/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "initiatedBy": "Production Manager",
+  "notes": "Deploying updated chocolate tempering recipe for batch production",
+  "forceDeployment": false,
+  "activateAfterDeployment": true,
+  "timeoutSeconds": 60
+}
+
+### Deploy Recipe to Machine (Force Deployment)
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/RecipeMachine/DeployRecipe/3fa85f64-5717-4562-b3fc-2c963f66afa6/ToMachine/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "initiatedBy": "System Administrator",
+  "notes": "Emergency recipe update - overwriting existing recipe",
+  "forceDeployment": true,
+  "activateAfterDeployment": true,
+  "timeoutSeconds": 90
+}
+
+### Deploy Recipe to Machine (No Activation)
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/RecipeMachine/DeployRecipe/3fa85f64-5717-4562-b3fc-2c963f66afa6/ToMachine/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "initiatedBy": "Quality Control",
+  "notes": "Deploying recipe for testing - do not activate yet",
+  "forceDeployment": false,
+  "activateAfterDeployment": false,
+  "timeoutSeconds": 60
+}
+
+### Get Deployment Status
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/RecipeMachine/DeploymentStatus/550e8400-e29b-41d4-a716-446655440000
+Accept: application/json
+
+### Synchronize Recipes with Machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/RecipeMachine/SynchronizeRecipes/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "initiatedBy": "System Administrator",
+  "timeoutSeconds": 120
+}
+
+# =============================================================================
+# ASPIRE HEALTH CHECKS AND MONITORING
+# =============================================================================
+
+### Health Check
+GET {{NexusCore.Dashboard.API_HostAddress}}/health
+Accept: application/json
+
+### Health Check (Detailed)
+GET {{NexusCore.Dashboard.API_HostAddress}}/health/ready
+Accept: application/json
+
+### Health Check (Live)
+GET {{NexusCore.Dashboard.API_HostAddress}}/health/live
+Accept: application/json
+
+###############################################################################
+# MACHINE MONITORING & CONTROL API ENDPOINTS
+###############################################################################
+
+### Get Machine Heating Data
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/MachineMonitoring/Heating/3fa85f64-5717-4562-b3fc-2c963f66afa6?requestedBy=John%20Doe&includeHistoricalData=true&historicalDataHours=24&timeoutSeconds=30
+
+### Get Machine Heating Data (Basic)
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/MachineMonitoring/Heating/3fa85f64-5717-4562-b3fc-2c963f66afa6?requestedBy=Jane%20Smith
+
+### Get Real-Time Heating Data for All Machines
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/MachineMonitoring/Heating/RealTime?requestedBy=System%20Administrator
+
+### Get Real-Time Heating Data for Branch
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/MachineMonitoring/Heating/RealTime?branchId=3fa85f64-5717-4562-b3fc-2c963f66afa6&requestedBy=Branch%20Manager
+
+### Get Heating Alerts for Machine
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/MachineMonitoring/Heating/3fa85f64-5717-4562-b3fc-2c963f66afa6/Alerts
+
+### Get Critical Heating Alerts Only
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/MachineMonitoring/Heating/3fa85f64-5717-4562-b3fc-2c963f66afa6/Alerts?severity=Critical&activeOnly=true
+
+### Get Temperature Trends
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/MachineMonitoring/Heating/3fa85f64-5717-4562-b3fc-2c963f66afa6/Trends?hours=48&interval=60
+
+### Get Heating Elements Status
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/MachineMonitoring/Heating/3fa85f64-5717-4562-b3fc-2c963f66afa6/Elements
+
+### Get Temperature Comparisons
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/MachineMonitoring/Heating/3fa85f64-5717-4562-b3fc-2c963f66afa6/Comparisons
 
 ###

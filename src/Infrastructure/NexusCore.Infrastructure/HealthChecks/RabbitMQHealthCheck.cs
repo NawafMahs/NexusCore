@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
-using NexusCore.Infrastructure.Messaging.RabbitMQ;
+using NexusCore.Messaging.RabbitMQ;
 
 namespace NexusCore.Infrastructure.HealthChecks;
 

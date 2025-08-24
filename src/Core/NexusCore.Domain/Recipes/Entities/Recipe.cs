@@ -31,6 +31,16 @@ public class Recipe : AggregateRoot
     public string Code { get; private set; } = default!;
 
     /// <summary>
+    /// Gets who created the recipe.
+    /// </summary>
+    public string CreatedBy { get; private set; } = default!;
+
+    /// <summary>
+    /// Gets the target machine ID for the first step.
+    /// </summary>
+    public Guid TargetMachineId { get; private set; }
+
+    /// <summary>
     /// Gets the recipe description.
     /// </summary>
     public string? Description { get; private set; }
@@ -298,6 +308,89 @@ public class Recipe : AggregateRoot
     protected Recipe() { }
 
     /// <summary>
+    /// Creates a new recipe with the specified details following the established factory pattern.
+    /// </summary>
+    /// <param name="name">The recipe name.</param>
+    /// <param name="code">The unique recipe code.</param>
+    /// <param name="description">The recipe description.</param>
+    /// <param name="targetMachineId">The ID of the target machine for the first step.</param>
+    /// <param name="createdBy">Who is creating the recipe.</param>
+    /// <returns>A new Recipe instance.</returns>
+    /// <exception cref="ArgumentException">Thrown when inputs are invalid.</exception>
+    public static Recipe Create(
+        string name,
+        string code,
+        string description,
+        Guid targetMachineId,
+        string createdBy)
+    {
+        // Validate inputs
+        ValidateRecipeData(name, code, description, createdBy);
+
+        // Trim inputs
+        name = name.Trim();
+        code = code.Trim().ToUpperInvariant();
+        description = description?.Trim() ?? string.Empty;
+        createdBy = createdBy.Trim();
+
+        // Create the recipe with basic parameters
+        var recipe = new Recipe();
+        recipe.SetName(name);
+        recipe.SetCode(code);
+        recipe.SetDescription(description);
+
+        // Set defaults
+        recipe.TemperatureTolerance = 1.0m; // Default ±1°C for chocolate tempering
+        recipe.EstimatedCycleTimeMinutes = 45; // Default 45 minutes for chocolate tempering
+        recipe.Version = 1;
+        recipe.IsActive = true;
+        recipe.IsApproved = false;
+        recipe.CreatedAt = DateTime.UtcNow;
+        recipe.CreatedBy = createdBy;
+
+        // Store target machine ID for first step validation
+        recipe.TargetMachineId = targetMachineId;
+
+        // Raise domain event
+        var @event = new RecipeCreatedEvent(
+            recipe.Id,
+            recipe.Code,
+            recipe.Name,
+            0, // HeatingTemperature - will be set when parameters are configured
+            0, // CoolingTemperature - will be set when parameters are configured
+            0, // PouringTemperature - will be set when parameters are configured
+            recipe.Version,
+            recipe.IsActive);
+        recipe.AddDomainEvent(@event);
+
+        return recipe;
+    }
+
+    /// <summary>
+    /// Validates recipe creation data.
+    /// </summary>
+    private static void ValidateRecipeData(string name, string code, string description, string createdBy)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Recipe name must not be empty.", nameof(name));
+
+        if (name.Length > 100)
+            throw new ArgumentException("Recipe name cannot exceed 100 characters.", nameof(name));
+
+        if (string.IsNullOrWhiteSpace(code))
+            throw new ArgumentException("Recipe code must not be empty.", nameof(code));
+
+        if (code.Length > 20)
+            throw new ArgumentException("Recipe code cannot exceed 20 characters.", nameof(code));
+
+        if (description != null && description.Length > 500)
+            throw new ArgumentException("Recipe description cannot exceed 500 characters.", nameof(description));
+
+        if (string.IsNullOrWhiteSpace(createdBy))
+            throw new ArgumentException("Created by must not be empty.", nameof(createdBy));
+    }
+
+    /// <summary>
     /// Sets the recipe name.
     /// </summary>
     /// <param name="name">The new name.</param>
@@ -320,19 +413,36 @@ public class Recipe : AggregateRoot
     {
         if (string.IsNullOrWhiteSpace(code))
             throw new ArgumentException("Recipe code cannot be empty.", nameof(code));
-            
+
         Code = code.Trim().ToUpperInvariant();
+        LastModifiedAt = DateTime.UtcNow;
     }
 
     /// <summary>
     /// Sets the recipe description.
     /// </summary>
-    /// <param name="description">The description.</param>
+    /// <param name="description">The new description.</param>
     public void SetDescription(string? description)
     {
-        Description = description?.Trim();
+        Description = description?.Trim() ?? string.Empty;
         LastModifiedAt = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Sets the target machine for the first step.
+    /// </summary>
+    /// <param name="machineId">The machine ID.</param>
+    /// <exception cref="ArgumentException">Thrown when machine ID is empty.</exception>
+    public void SetTargetMachine(Guid machineId)
+    {
+        if (machineId == Guid.Empty)
+            throw new ArgumentException("Machine ID cannot be empty.", nameof(machineId));
+
+        TargetMachineId = machineId;
+        LastModifiedAt = DateTime.UtcNow;
+    }
+
+
 
     /// <summary>
     /// Sets the temperature parameters.
@@ -485,15 +595,55 @@ public class Recipe : AggregateRoot
     /// <param name="targetTemperature">The target temperature for this step.</param>
     public void AddStep(int stepNumber, string description, int durationMinutes, decimal? targetTemperature = null)
     {
+        AddStep(stepNumber, description, durationMinutes, targetTemperature, null);
+    }
+
+    /// <summary>
+    /// Adds a step to the recipe with machine information.
+    /// </summary>
+    /// <param name="stepNumber">The step number.</param>
+    /// <param name="description">The step description.</param>
+    /// <param name="durationMinutes">The step duration.</param>
+    /// <param name="targetTemperature">The target temperature for this step.</param>
+    /// <param name="machineId">The machine ID for this step (required for step 1).</param>
+    /// <exception cref="InvalidOperationException">Thrown when step number already exists or first step lacks machine ID.</exception>
+    public void AddStep(int stepNumber, string description, int durationMinutes, decimal? targetTemperature, Guid? machineId)
+    {
         if (_steps.Any(s => s.StepNumber == stepNumber))
             throw new InvalidOperationException($"Step {stepNumber} already exists.");
-            
-        var step = new RecipeStep(this, stepNumber, description, durationMinutes, targetTemperature);
+
+        // First step must be connected to the target machine
+        if (stepNumber == 1)
+        {
+            var effectiveMachineId = machineId ?? TargetMachineId;
+            if (effectiveMachineId == Guid.Empty)
+                throw new InvalidOperationException("First step must be connected to a machine.");
+
+            // Update target machine if provided
+            if (machineId.HasValue && machineId.Value != Guid.Empty)
+            {
+                TargetMachineId = machineId.Value;
+            }
+        }
+
+        var step = new RecipeStep(this, stepNumber, description, durationMinutes, targetTemperature, machineId);
         _steps.Add(step);
         LastModifiedAt = DateTime.UtcNow;
-        
+
         // Recalculate total cycle time
         EstimatedCycleTimeMinutes = _steps.Sum(s => s.DurationMinutes);
+
+        // Raise domain event
+        var @event = new RecipeStepAddedEvent(
+            Id,
+            Code,
+            stepNumber,
+            description,
+            durationMinutes,
+            targetTemperature,
+            _steps.Count,
+            EstimatedCycleTimeMinutes);
+        AddDomainEvent(@event);
     }
 
     /// <summary>
@@ -740,24 +890,38 @@ public class RecipeStep : BaseEntity
     public decimal? TargetTemperature { get; private set; }
 
     /// <summary>
+    /// Gets the machine ID for this step (optional, required for step 1).
+    /// </summary>
+    public Guid? MachineId { get; private set; }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="RecipeStep"/> class.
     /// </summary>
     internal RecipeStep(Recipe recipe, int stepNumber, string description, int durationMinutes, decimal? targetTemperature)
+        : this(recipe, stepNumber, description, durationMinutes, targetTemperature, null)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RecipeStep"/> class with machine information.
+    /// </summary>
+    internal RecipeStep(Recipe recipe, int stepNumber, string description, int durationMinutes, decimal? targetTemperature, Guid? machineId)
     {
         Recipe = recipe ?? throw new ArgumentNullException(nameof(recipe));
         RecipeRef = recipe.Id;
         StepNumber = stepNumber;
-        
+
         if (string.IsNullOrWhiteSpace(description))
             throw new ArgumentException("Step description cannot be empty.", nameof(description));
-            
+
         Description = description.Trim();
-        
+
         if (durationMinutes <= 0)
             throw new ArgumentException("Duration must be greater than 0 minutes.", nameof(durationMinutes));
-            
+
         DurationMinutes = durationMinutes;
         TargetTemperature = targetTemperature;
+        MachineId = machineId;
     }
 
     /// <summary>

@@ -5,10 +5,10 @@
 //using NexusCore.Application.Recipes.Queries.GetRecipes;
 //using NexusCore.Core.Common;
 //using NexusCore.Core.Repositories;
-//using NexusCore.Infrastructure.Messaging.RabbitMQ;
+//using NexusCore.Messaging.RabbitMQ;
 //using NexusCore.Utilities;
 //using RecipeDtoApp = NexusCore.Application.Recipes.Queries.GetRecipes.RecipeDto;
-//using RecipeDtoInfra = NexusCore.Infrastructure.Messaging.RabbitMQ.RecipeDto;
+//using RecipeDtoInfra = NexusCore.Messaging.RabbitMQ.RecipeDto;
 
 //namespace NexusCore.Dashboard.API.Controllers;
 

@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using NexusCore.Application.Common.Interfaces;
+using NexusCore.Domain.Common.Interfaces;
 using NexusCore.Core.Entities;
 using NexusCore.Core.SharedKernel;
 using NexusCore.Domain.Common;
@@ -105,8 +105,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
 
 
-        // Ignore nested types
-        modelBuilder.Ignore<Branch.BranchCreationRequest>();
+        
 
         // Apply all configurations from the current assembly
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());

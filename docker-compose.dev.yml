@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  # SQL Server Database for Development
+  sqlserver-dev:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: nexuscore-sqlserver-dev
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=DevPassword123!
+      - MSSQL_PID=Developer
+    ports:
+      - "1434:1433"  # Different port to avoid conflicts
+    volumes:
+      - sqlserver_dev_data:/var/opt/mssql
+    networks:
+      - nexuscore-dev-network
+    restart: unless-stopped
+
+  # RabbitMQ Message Broker for Development
+  rabbitmq-dev:
+    image: rabbitmq:3.12-management
+    container_name: nexuscore-rabbitmq-dev
+    environment:
+      - RABBITMQ_DEFAULT_USER=dev
+      - RABBITMQ_DEFAULT_PASS=DevPassword123!
+      - RABBITMQ_DEFAULT_VHOST=/
+    ports:
+      - "5673:5672"    # Different port to avoid conflicts
+      - "15673:15672"  # Different port for management UI
+    volumes:
+      - rabbitmq_dev_data:/var/lib/rabbitmq
+      - ./docker/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    networks:
+      - nexuscore-dev-network
+    restart: unless-stopped
+
+  # Redis Cache for Development
+  redis-dev:
+    image: redis:7-alpine
+    container_name: nexuscore-redis-dev
+    ports:
+      - "6380:6379"  # Different port to avoid conflicts
+    volumes:
+      - redis_dev_data:/data
+    networks:
+      - nexuscore-dev-network
+    restart: unless-stopped
+
+  # Seq Logging for Development
+  seq-dev:
+    image: datalust/seq:latest
+    container_name: nexuscore-seq-dev
+    environment:
+      - ACCEPT_EULA=Y
+    ports:
+      - "5342:80"  # Different port to avoid conflicts
+    volumes:
+      - seq_dev_data:/data
+    networks:
+      - nexuscore-dev-network
+    restart: unless-stopped
+
+volumes:
+  sqlserver_dev_data:
+    driver: local
+  rabbitmq_dev_data:
+    driver: local
+  redis_dev_data:
+    driver: local
+  seq_dev_data:
+    driver: local
+
+networks:
+  nexuscore-dev-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.21.0.0/16

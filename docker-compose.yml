@@ -1,0 +1,135 @@
+version: '3.8'
+
+services:
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: nexuscore-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=NexusCore123!
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - nexuscore-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P NexusCore123! -Q 'SELECT 1'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # RabbitMQ Message Broker
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: nexuscore-rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=nexuscore
+      - RABBITMQ_DEFAULT_PASS=NexusCore123!
+      - RABBITMQ_DEFAULT_VHOST=/
+    ports:
+      - "5672:5672"    # AMQP port
+      - "15672:15672"  # Management UI port
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./docker/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./docker/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    networks:
+      - nexuscore-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # NexusCore Dashboard API
+  nexuscore-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexuscore-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080;https://+:8081
+      - NEXUSCORE_CONNECTION_STRING=Server=sqlserver,1433;Database=NexusCore;User Id=sa;Password=NexusCore123!;TrustServerCertificate=true;MultipleActiveResultSets=true
+      - RabbitMQ__HostName=rabbitmq
+      - RabbitMQ__Port=5672
+      - RabbitMQ__UserName=nexuscore
+      - RabbitMQ__Password=NexusCore123!
+      - RabbitMQ__VirtualHost=/
+      - RabbitMQ__AutomaticRecoveryEnabled=true
+      - RabbitMQ__NetworkRecoveryIntervalSeconds=10
+      - RabbitMQ__ConnectionTimeoutSeconds=30
+      - RabbitMQ__MaxRetries=3
+      - RabbitMQ__RetryIntervalSeconds=2
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - nexuscore-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Redis Cache (Optional - for distributed caching)
+  redis:
+    image: redis:7-alpine
+    container_name: nexuscore-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - nexuscore-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Seq Logging (Optional - for centralized logging)
+  seq:
+    image: datalust/seq:latest
+    container_name: nexuscore-seq
+    environment:
+      - ACCEPT_EULA=Y
+    ports:
+      - "5341:80"
+    volumes:
+      - seq_data:/data
+    networks:
+      - nexuscore-network
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  redis_data:
+    driver: local
+  seq_data:
+    driver: local
+
+networks:
+  nexuscore-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

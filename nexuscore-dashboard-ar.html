@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diara - Industrial IoT Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #111827;
+            --light-bg: #f9fafb;
+            --card-bg: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .nav-menu a:hover {
+            opacity: 0.8;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: white;
+            padding: 3rem 0;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.blue {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--secondary-color);
+        }
+
+        .stat-icon.green {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-icon.orange {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .stat-icon.red {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Machine Status Section */
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .machines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .machine-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s;
+        }
+
+        .machine-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .machine-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .machine-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .machine-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-online {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-offline {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .status-maintenance {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .machine-body {
+            padding: 1.5rem;
+        }
+
+        .machine-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            font-weight: 600;
+        }
+
+        /* Temperature Monitoring */
+        .temp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .temp-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .temp-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .temp-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .temp-normal {
+            color: var(--success-color);
+        }
+
+        .temp-warning {
+            color: var(--warning-color);
+        }
+
+        .temp-critical {
+            color: var(--danger-color);
+        }
+
+        .temp-label {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .temp-range {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Recipe Section */
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .recipe-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .recipe-header {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 1.5rem;
+        }
+
+        .recipe-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .recipe-code {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .recipe-body {
+            padding: 1.5rem;
+        }
+
+        .recipe-steps {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+
+        .recipe-step {
+            counter-increment: step-counter;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+            padding-left: 3rem;
+        }
+
+        .recipe-step:last-child {
+            border-bottom: none;
+        }
+
+        .recipe-step::before {
+            content: counter(step-counter);
+            position: absolute;
+            right: 0;
+            top: 0.75rem;
+            width: 2rem;
+            height: 2rem;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .step-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .step-name {
+            font-weight: 500;
+        }
+
+        .step-temp {
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        /* Alert Section */
+        .alerts-container {
+            margin-bottom: 3rem;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .alert-warning {
+            background-color: #fef3c7;
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .alert-danger {
+            background-color: #fee2e2;
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .alert-icon {
+            font-size: 1.5rem;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-message {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-bg);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-industry"></i>
+                <h1>Diara</h1>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="#dashboard">Dashboard</a></li>
+                    <li><a href="#machines">Machines</a></li>
+                    <li><a href="#sensors">Sensors</a></li>
+                    <li><a href="#recipes">Recipes</a></li>
+                    <li><a href="#reports">Reports</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h2>Advanced Industrial IoT Platform</h2>
+        <p>Integrated system for monitoring and controlling industrial manufacturing processes with focus on food and pharmaceutical industries</p>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i class="fas fa-building fa-2x"></i>
+                </div>
+                <div class="stat-value">5</div>
+                <div class="stat-label">Active Companies</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <i class="fas fa-cogs fa-2x"></i>
+                </div>
+                <div class="stat-value">24</div>
+                <div class="stat-label">Connected Machines</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <i class="fas fa-thermometer-half fa-2x"></i>
+                </div>
+                <div class="stat-value">96</div>
+                <div class="stat-label">Sensors</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red">
+                    <i class="fas fa-exclamation-triangle fa-2x"></i>
+                </div>
+                <div class="stat-value">3</div>
+                <div class="stat-label">Active Alerts</div>
+            </div>
+        </div>
+
+        <!-- Alerts Section -->
+        <section class="alerts-container">
+            <h2 class="section-title">
+                <i class="fas fa-bell"></i>
+                Current Alerts
+            </h2>
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle alert-icon" style="color: var(--danger-color);"></i>
+                <div class="alert-content">
+                    <div class="alert-title">Critical Temperature Exceeded</div>
+                    <div class="alert-message">Fermentation Tank #3 - Temperature 47°C (Maximum 45°C)</div>
+                </div>
+            </div>
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle alert-icon" style="color: var(--warning-color);"></i>
+                <div class="alert-content">
+                    <div class="alert-title">Maintenance Required</div>
+                    <div class="alert-message">Packaging Machine #2 - Scheduled maintenance in 48 hours</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Machine Status -->
+        <section id="machines">
+            <h2 class="section-title">
+                <i class="fas fa-industry"></i>
+                Machine Status
+            </h2>
+            <div class="machines-grid">
+                <div class="machine-card">
+                    <div class="machine-header">
+                        <h3 class="machine-name">Chocolate Production Line #1</h3>
+                        <span class="machine-status status-online">
+                            <i class="fas fa-circle"></i>
+                            Online
+                        </span>
+                    </div>
+                    <div class="machine-body">
+                        <div class="machine-info">
+                            <div class="info-row">
+                                <span class="info-label">Production Rate:</span>
+                                <span class="info-value">250 kg/hour</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Current Recipe:</span>
+                                <span class="info-value">Dark Chocolate 70%</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Runtime:</span>
+                                <span class="info-value">6 hours</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="machine-card">
+                    <div class="machine-header">
+                        <h3 class="machine-name">Fermentation Tank #3</h3>
+                        <span class="machine-status status-offline">
+                            <i class="fas fa-circle"></i>
+                            Offline
+                        </span>
+                    </div>
+                    <div class="machine-body">
+                        <div class="machine-info">
+                            <div class="info-row">
+                                <span class="info-label">Capacity:</span>
+                                <span class="info-value">5000 liters</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Last Cycle:</span>
+                                <span class="info-value">2 hours ago</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Reason:</span>
+                                <span class="info-value">Temperature exceeded</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="machine-card">
+                    <div class="machine-header">
+                        <h3 class="machine-name">Packaging Machine #2</h3>
+                        <span class="machine-status status-maintenance">
+                            <i class="fas fa-circle"></i>
+                            Scheduled Maintenance
+                        </span>
+                    </div>
+                    <div class="machine-body">
+                        <div class="machine-info">
+                            <div class="info-row">
+                                <span class="info-label">Maintenance Type:</span>
+                                <span class="info-value">Routine</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Schedule:</span>
+                                <span class="info-value">In 48 hours</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Expected Duration:</span>
+                                <span class="info-value">4 hours</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Temperature Monitoring -->
+        <section id="sensors">
+            <h2 class="section-title">
+                <i class="fas fa-thermometer-half"></i>
+                Temperature Monitoring
+            </h2>
+            <div class="temp-grid">
+                <div class="temp-card">
+                    <i class="fas fa-temperature-high temp-icon temp-normal"></i>
+                    <div class="temp-value temp-normal">32°C</div>
+                    <div class="temp-label">Tank Bottom Temperature</div>
+                    <div class="temp-range">Normal Range: 28-35°C</div>
+                </div>
+                <div class="temp-card">
+                    <i class="fas fa-temperature-high temp-icon temp-critical"></i>
+                    <div class="temp-value temp-critical">47°C</div>
+                    <div class="temp-label">Tank Wall Temperature</div>
+                    <div class="temp-range">Normal Range: 30-45°C</div>
+                </div>
+                <div class="temp-card">
+                    <i class="fas fa-temperature-high temp-icon temp-warning"></i>
+                    <div class="temp-value temp-warning">42°C</div>
+                    <div class="temp-label">Pump Temperature</div>
+                    <div class="temp-range">Normal Range: 25-40°C</div>
+                </div>
+                <div class="temp-card">
+                    <i class="fas fa-temperature-low temp-icon temp-normal"></i>
+                    <div class="temp-value temp-normal">18°C</div>
+                    <div class="temp-label">Room Temperature</div>
+                    <div class="temp-range">Normal Range: 15-22°C</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recipes Section -->
+        <section id="recipes">
+            <h2 class="section-title">
+                <i class="fas fa-book"></i>
+                Active Production Recipes
+            </h2>
+            <div class="recipe-grid">
+                <div class="recipe-card">
+                    <div class="recipe-header">
+                        <h3 class="recipe-name">Dark Chocolate 70%</h3>
+                        <div class="recipe-code">Code: CHOC-DK-70</div>
+                    </div>
+                    <div class="recipe-body">
+                        <ol class="recipe-steps">
+                            <li class="recipe-step">
+                                <div class="step-details">
+                                    <span class="step-name">Initial Heating</span>
+                                    <span class="step-temp">45°C</span>
+                                </div>
+                            </li>
+                            <li class="recipe-step">
+                                <div class="step-details">
+                                    <span class="step-name">Cooling</span>
+                                    <span class="step-temp">27°C</span>
+                                </div>
+                            </li>
+                            <li class="recipe-step">
+                                <div class="step-details">
+                                    <span class="step-name">Reheating</span>
+                                    <span class="step-temp">31°C</span>
+                                </div>
+                            </li>
+                            <li class="recipe-step">
+                                <div class="step-details">
+                                    <span class="step-name">Molding & Cooling</span>
+                                    <span class="step-temp">18°C</span>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="recipe-card">
+                    <div class="recipe-header">
+                        <h3 class="recipe-name">Milk Chocolate</h3>
+                        <div class="recipe-code">Code: CHOC-MLK-40</div>
+                    </div>
+                    <div class="recipe-body">
+                        <ol class="recipe-steps">
+                            <li class="recipe-step">
+                                <div class="step-details">
+                                    <span class="step-name">Initial Heating</span>
+                                    <span class="step-temp">42°C</span>
+                                </div>
+                            </li>
+                            <li class="recipe-step">
+                                <div class="step-details">
+                                    <span class="step-name">Cooling</span>
+                                    <span class="step-temp">26°C</span>
+                                </div>
+                            </li>
+                            <li class="recipe-step">
+                                <div class="step-details">
+                                    <span class="step-name">Reheating</span>
+                                    <span class="step-temp">29°C</span>
+                                </div>
+                            </li>
+                            <li class="recipe-step">
+                                <div class="step-details">
+                                    <span class="step-name">Molding & Cooling</span>
+                                    <span class="step-temp">16°C</span>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 Diara - Industrial IoT Platform. All rights reserved.</p>
+    </footer>
+</body>
+</html>

@@ -79,4 +79,82 @@ public class BranchController(IMediator mediator) : ControllerBase
         command.Id = id;
         return (await _mediator.Send(command)).ToActionResult();
     }
+
+    [HttpPatch("UpdateContactInfo/{id:guid}")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdateContactInfo([Required] Guid id, [FromBody][Required] UpdateBranchContactInfoCommand command)
+    {
+        command.Id = id;
+        return (await _mediator.Send(command)).ToActionResult();
+    }
+
+    [HttpPatch("UpdateName/{id:guid}")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdateName([Required] Guid id, [FromBody][Required] UpdateValueRequest request)
+    {
+        var command = new UpdateBranchNameCommand { Id = id, Value = request.Value };
+        return (await _mediator.Send(command)).ToActionResult();
+    }
+
+    [HttpPatch("UpdateAddress/{id:guid}")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdateAddress([Required] Guid id, [FromBody][Required] UpdateValueRequest request)
+    {
+        var command = new UpdateBranchAddressCommand { Id = id, Value = request.Value };
+        return (await _mediator.Send(command)).ToActionResult();
+    }
+
+    [HttpPatch("UpdatePhoneNumber/{id:guid}")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdatePhoneNumber([Required] Guid id, [FromBody][Required] UpdateValueRequest request)
+    {
+        var command = new UpdateBranchPhoneNumberCommand { Id = id, Value = request.Value };
+        return (await _mediator.Send(command)).ToActionResult();
+    }
+
+    [HttpPatch("UpdateEmail/{id:guid}")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdateEmail([Required] Guid id, [FromBody][Required] UpdateValueRequest request)
+    {
+        var command = new UpdateBranchEmailCommand { Id = id, Value = request.Value };
+        return (await _mediator.Send(command)).ToActionResult();
+    }
+
+    [HttpPatch("UpdateStatus/{id:guid}")]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdateStatus([Required] Guid id, [FromBody][Required] UpdateBoolValueRequest request)
+    {
+        var command = new UpdateBranchStatusCommand { Id = id, Value = request.Value };
+        return (await _mediator.Send(command)).ToActionResult();
+    }
 }

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using NexusCore.Infrastructure.Messaging.RabbitMQ;
+using NexusCore.Messaging.RabbitMQ;
 using NexusCore.Utilities;
 using RecipeDtoApi = NexusCore.Dashboard.API.Models.Recipe.RecipeDto;
 

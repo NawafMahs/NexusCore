@@ -1,0 +1,91 @@
+@NexusCore.Dashboard.API_HostAddress = http://localhost:5071
+
+# =============================================================================
+# COMPANY API ENDPOINTS - CORRECTED ROUTES
+# =============================================================================
+
+### Test API Health
+GET {{NexusCore.Dashboard.API_HostAddress}}/health
+Accept: application/json
+
+### Get All Companies (Corrected Route)
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Companies?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+### Create Company (Corrected Route)
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Companies
+Content-Type: application/json
+
+{
+  "name": "Acme Corporation",
+  "address": "123 Business Ave, Suite 100, Business City, BC 12345",
+  "phoneNumber": "+1234567890",
+  "email": "contact@acme.com"
+}
+
+### Get Company by ID (Corrected Route - Replace with actual GUID after creating)
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Companies/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Accept: application/json
+
+### Update Company (Corrected Route)
+PUT {{NexusCore.Dashboard.API_HostAddress}}/api/Companies/3fa85f64-5717-4562-b3fc-2c963f66afa6
+Content-Type: application/json
+
+{
+  "name": "Acme Corporation Updated",
+  "address": "456 New Business Ave, Suite 200, Business City, BC 12345",
+  "phoneNumber": "+1234567891",
+  "email": "updated@acme.com"
+}
+
+### Delete Company (Corrected Route)
+DELETE {{NexusCore.Dashboard.API_HostAddress}}/api/Companies/3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+# =============================================================================
+# ADDITIONAL TEST SCENARIOS
+# =============================================================================
+
+### Create Multiple Companies for Testing
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Companies
+Content-Type: application/json
+
+{
+  "name": "Tech Solutions Inc",
+  "address": "789 Tech Park, Innovation District, TD 54321",
+  "phoneNumber": "+1987654321",
+  "email": "info@techsolutions.com"
+}
+
+###
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Companies
+Content-Type: application/json
+
+{
+  "name": "Manufacturing Corp",
+  "address": "321 Industrial Blvd, Factory Town, FT 98765",
+  "phoneNumber": "+1555123456",
+  "email": "contact@manufacturing.com"
+}
+
+### Test Pagination
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Companies?activeOnly=true&pageNumber=1&pageSize=5
+Accept: application/json
+
+### Test Active Only Filter
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Companies?activeOnly=true
+Accept: application/json
+
+### Test Invalid Company ID (Should return 404)
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/Companies/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+### Test Invalid Data (Should return 400)
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/Companies
+Content-Type: application/json
+
+{
+  "name": "",
+  "address": "Invalid Company",
+  "phoneNumber": "invalid-phone",
+  "email": "invalid-email"
+}

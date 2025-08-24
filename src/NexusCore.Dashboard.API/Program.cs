@@ -1,8 +1,9 @@
 using FluentValidation;
 using NexusCore.Application.Common.Interfaces;
 using NexusCore.Dashboard.API.Services;
+using NexusCore.Dashboard.API.Hubs;
 using NexusCore.Infrastructure;
-using NexusCore.Infrastructure.Messaging.RabbitMQ;
+using NexusCore.Messaging.RabbitMQ;
 using NexusCore.Infrastructure.MTI;
 using NexusCore.Infrastructure.Repositories;
 using NexusCore.Query;
@@ -39,7 +40,7 @@ builder.Services
     .AddWriteOnlyRepositories();
 
 
-builder.Services.AddScoped<IApplicationDbContext>(provider =>
+builder.Services.AddScoped<NexusCore.Domain.Common.Interfaces.IApplicationDbContext>(provider =>
     provider.GetRequiredService<ApplicationDbContext>());
 
 
@@ -63,6 +64,17 @@ builder.Services.AddApplicationServices();
 builder.Services.AddScoped<IMachineTelemetryService, MachineTelemetryService>();
 builder.Services.AddTransient<MachineRecipeResponseHandler>();
 
+// Add SignalR for real-time machine monitoring
+builder.Services.AddSignalR(options =>
+{
+    options.EnableDetailedErrors = builder.Environment.IsDevelopment();
+    options.KeepAliveInterval = TimeSpan.FromSeconds(15);
+    options.ClientTimeoutInterval = TimeSpan.FromSeconds(30);
+});
+
+// Add Machine Monitoring Hub Service
+builder.Services.AddScoped<IMachineMonitoringHubService, MachineMonitoringHubService>();
+
 // Add RabbitMQ Machine Service
 builder.Services.AddSingleton<RabbitMQMachineService>();
 
@@ -79,7 +91,7 @@ builder.Services.AddSingleton<IRabbitMQConnectionValidator>(provider =>
 });
 
 // Add Machine Connectivity Service
-builder.Services.AddSingleton<IMachineConnectivityService>(provider =>
+builder.Services.AddSingleton<NexusCore.Domain.Common.Interfaces.IMachineConnectivityService>(provider =>
 {
     var connectionValidator = provider.GetRequiredService<IRabbitMQConnectionValidator>();
     var logger = provider.GetRequiredService<ILogger<RabbitMQMachineConnectivityService>>();
@@ -101,11 +113,11 @@ builder.Services.AddHostedService<MessageTriggeredRegistrationService>(provider 
 // Add MTI Service
 builder.Services.AddSingleton<IMTIService, MTIService>();
 
-// Add Machine Messaging Service
-builder.Services.AddScoped<IMachineMessagingService, NexusCore.Infrastructure.Messaging.MachineMessagingService>();
-
-// Add RabbitMQ services
+// Add RabbitMQ services (includes MachineMessagingService)
 builder.Services.AddRabbitMQServices(builder.Configuration);
+
+// Add Enhanced RabbitMQ services with Recipe-Machine integration
+builder.Services.AddRecipeMachineIntegration(builder.Configuration);
 
 // Add Health Checks
 builder.Services.AddHealthChecks()
@@ -160,6 +172,9 @@ app.UseCors("AllowAll");
 app.UseAuthorization();
 app.MapControllers();
 
+// Map SignalR hubs
+app.MapHub<MachineMonitoringHub>("/hubs/machine-monitoring");
+
 // Map Health Check endpoints
 app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
@@ -202,3 +217,6 @@ app.MapHealthChecksUI(options =>
 });
 
 app.Run();
+
+// Make the Program class accessible for testing
+public partial class Program { }

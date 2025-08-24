@@ -1,10 +1,12 @@
+using MediatR;
+
 namespace NexusCore.Domain.Common;
 
 /// <summary>
 /// Base class for all domain events in the system.
 /// Domain events capture important state changes within the domain.
 /// </summary>
-public abstract class DomainEvent
+public abstract class DomainEvent : INotification
 {
     /// <summary>
     /// Unique identifier for the event.

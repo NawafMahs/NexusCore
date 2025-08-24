@@ -27,6 +27,9 @@ internal abstract class BaseReadOnlyRepository<TEntity, TKey> : IReadOnlyReposit
     public async Task<List<TEntity>> GetAllAsync() =>
         await _dbSet.ToListAsync();
 
+    public IQueryable<TEntity> GetAllQueryable() =>
+        _dbSet.AsQueryable();
+
     public IQueryable<TProjection> GetAll<TProjection>(Expression<Func<TEntity, TProjection>> selector) =>
         _dbSet.Select(selector).AsQueryable();
 

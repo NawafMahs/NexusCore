@@ -3,7 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using NexusCore.Dashboard.API.Models.Recipe;
 using NexusCore.Domain.Recipes.Entities;
 using NexusCore.Infrastructure.Data;
-using NexusCore.Infrastructure.Messaging;
+using NexusCore.Messaging.RabbitMQ;
+using ApiRecipeDto = NexusCore.Dashboard.API.Models.Recipe.RecipeDto;
 
 namespace NexusCore.Dashboard.API.Controllers;
 
@@ -40,7 +41,7 @@ public class RecipeController : ControllerBase
     /// <param name="includeInactive">Whether to include inactive recipes.</param>
     /// <returns>A list of recipes.</returns>
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<RecipeDto>>> GetRecipes([FromQuery] bool includeInactive = false)
+    public async Task<ActionResult<IEnumerable<ApiRecipeDto>>> GetRecipes([FromQuery] bool includeInactive = false)
     {
         try
         {
@@ -75,7 +76,7 @@ public class RecipeController : ControllerBase
     /// <param name="id">The recipe ID.</param>
     /// <returns>The recipe details.</returns>
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<RecipeDto>> GetRecipe(Guid id)
+    public async Task<ActionResult<ApiRecipeDto>> GetRecipe(Guid id)
     {
         try
         {
@@ -105,7 +106,7 @@ public class RecipeController : ControllerBase
     /// <param name="machineId">The machine ID.</param>
     /// <returns>A list of recipes compatible with the machine.</returns>
     [HttpGet("machine/{machineId}")]
-    public async Task<ActionResult<IEnumerable<RecipeDto>>> GetRecipesByMachine(string machineId)
+    public async Task<ActionResult<IEnumerable<ApiRecipeDto>>> GetRecipesByMachine(string machineId)
     {
         try
         {
@@ -144,7 +145,7 @@ public class RecipeController : ControllerBase
     /// <param name="createRecipeDto">The recipe creation data.</param>
     /// <returns>The created recipe.</returns>
     [HttpPost]
-    public async Task<ActionResult<RecipeDto>> CreateRecipe([FromBody] CreateRecipeDto createRecipeDto)
+    public async Task<ActionResult<ApiRecipeDto>> CreateRecipe([FromBody] CreateRecipeDto createRecipeDto)
     {
         try
         {
@@ -207,7 +208,7 @@ public class RecipeController : ControllerBase
     /// <param name="updateRecipeDto">The recipe update data.</param>
     /// <returns>The updated recipe.</returns>
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<RecipeDto>> UpdateRecipe(Guid id, [FromBody] CreateRecipeDto updateRecipeDto)
+    public async Task<ActionResult<ApiRecipeDto>> UpdateRecipe(Guid id, [FromBody] CreateRecipeDto updateRecipeDto)
     {
         try
         {
@@ -319,7 +320,7 @@ public class RecipeController : ControllerBase
     /// <param name="approvedBy">Who is approving the recipe.</param>
     /// <returns>The approved recipe.</returns>
     [HttpPost("{id:guid}/approve")]
-    public async Task<ActionResult<RecipeDto>> ApproveRecipe(Guid id, [FromBody] string approvedBy)
+    public async Task<ActionResult<ApiRecipeDto>> ApproveRecipe(Guid id, [FromBody] string approvedBy)
     {
         try
         {
@@ -436,7 +437,7 @@ public class RecipeController : ControllerBase
     /// <param name="newName">The new recipe name.</param>
     /// <returns>The cloned recipe.</returns>
     [HttpPost("{id:guid}/clone")]
-    public async Task<ActionResult<RecipeDto>> CloneRecipe(Guid id, [FromBody] CloneRecipeDto cloneDto)
+    public async Task<ActionResult<ApiRecipeDto>> CloneRecipe(Guid id, [FromBody] CloneRecipeDto cloneDto)
     {
         try
         {
@@ -478,9 +479,9 @@ public class RecipeController : ControllerBase
         }
     }
 
-    private static RecipeDto MapToDto(Recipe recipe)
+    private static ApiRecipeDto MapToDto(Recipe recipe)
     {
-        return new RecipeDto
+        return new ApiRecipeDto
         {
             Id = recipe.Id,
             Name = recipe.Name,

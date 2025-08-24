@@ -6,7 +6,7 @@ using NexusCore.Application.MTI.Commands.ConnectMachine;
 using NexusCore.Core.Common;
 using NexusCore.Core.MTI;
 using NexusCore.Core.SharedKernel;
-using NexusCore.Infrastructure.Messaging.RabbitMQ;
+using NexusCore.Messaging.RabbitMQ;
 
 namespace NexusCore.Dashboard.API.Controllers;
 

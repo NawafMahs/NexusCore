@@ -4,7 +4,7 @@ using NexusCore.Application.Common.Interfaces;
 using NexusCore.Core.Common;
 using NexusCore.Core.MTI;
 using NexusCore.Core.SharedKernel;
-using NexusCore.Infrastructure.Messaging.RabbitMQ;
+using NexusCore.Messaging.RabbitMQ;
 using NexusCore.Utilities;
 
 namespace NexusCore.Infrastructure.MTI;

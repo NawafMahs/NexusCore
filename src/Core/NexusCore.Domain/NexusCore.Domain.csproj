@@ -11,4 +11,8 @@
     <ProjectReference Include="..\NexusCore.Utilities\NexusCore.Utilities.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="MediatR" Version="13.0.0" />
+  </ItemGroup>
+
 </Project>

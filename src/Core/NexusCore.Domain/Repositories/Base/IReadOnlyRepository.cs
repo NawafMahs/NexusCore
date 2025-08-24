@@ -28,6 +28,12 @@ public interface IReadOnlyRepository<TEntity, in TKey> : IDisposable
     Task<List<TEntity>> GetAllAsync();
 
     /// <summary>
+    /// Gets all entities as a queryable.
+    /// </summary>
+    /// <returns>A queryable of all entities.</returns>
+    IQueryable<TEntity> GetAllQueryable();
+
+    /// <summary>
     /// Gets all entities projected to a specified type.
     /// </summary>
     /// <typeparam name="TProjection">The type to project entities to.</typeparam>

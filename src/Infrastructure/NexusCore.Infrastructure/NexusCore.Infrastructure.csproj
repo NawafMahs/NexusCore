@@ -32,6 +32,7 @@
     <ProjectReference Include="..\..\Core\NexusCore.Domain\NexusCore.Domain.csproj" />
     <ProjectReference Include="..\..\Core\NexusCore.Core\NexusCore.Core.csproj" />
     <ProjectReference Include="..\..\Core\NexusCore.Application\NexusCore.Application.csproj" />
+    <ProjectReference Include="..\NexusCore.Messaging.RabbitMQ\NexusCore.Messaging.RabbitMQ.csproj" />
   </ItemGroup>
 
   <ItemGroup>

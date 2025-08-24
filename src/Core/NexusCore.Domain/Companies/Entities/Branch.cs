@@ -58,20 +58,19 @@ public class Branch : BaseEntity
     /// <param name="company">The associated company.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="company"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when <paramref name="name"/> is null or whitespace.</exception>
-    private Branch(string name, string address, string phoneNumber, string email, Company company)
+    private Branch(string name, string address, string phoneNumber, string email, Guid companyId)
     {
         SetName(name);
         SetAddress(address);
         SetPhoneNumber(phoneNumber);
         SetEmail(email);
 
-        Company = company ?? throw new ArgumentNullException(nameof(company));
-        CompanyRef = company.Id;
+        CompanyRef = companyId;
 
         IsActive = true;
         CreatedDate = DateTime.UtcNow;
 
-        company.AddBranch(this);
+       
     }
 
     /// <summary>
@@ -90,11 +89,9 @@ public class Branch : BaseEntity
     /// <returns>A new Branch instance.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="company"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when inputs are invalid.</exception>
-    public static Branch Create(string name, string address, string phoneNumber, string email, Company company)
+    public static Branch Create(string name, string address, string phoneNumber, string email, Guid companyId)
     {
-        // Validate company
-        if (company == null)
-            throw new ArgumentNullException(nameof(company));
+      
         
         // Validate and trim other inputs
         ValidateBranchData(name, phoneNumber, email);
@@ -106,7 +103,7 @@ public class Branch : BaseEntity
         email = email?.Trim() ?? string.Empty;
         
         // Create the branch
-        return new Branch(name, address, phoneNumber, email, company);
+        return new Branch(name, address, phoneNumber, email, companyId);
     }
 
     /// <summary>
@@ -119,7 +116,7 @@ public class Branch : BaseEntity
     /// <param name="companyId">The ID of the company to associate with the branch.</param>
     /// <returns>A branch creation request that should be fulfilled by a repository.</returns>
     /// <exception cref="ArgumentException">Thrown when inputs are invalid.</exception>
-    public static BranchCreationRequest CreateWithCompanyId(
+    public static Branch CreateWithCompanyId(
         string name, 
         string address, 
         string phoneNumber, 
@@ -139,7 +136,7 @@ public class Branch : BaseEntity
         phoneNumber = phoneNumber?.Trim() ?? string.Empty;
         email = email?.Trim() ?? string.Empty;
         
-        return new BranchCreationRequest(name, address, phoneNumber, email, companyId);
+        return new Branch(name, address, phoneNumber, email, companyId);
     }
 
     /// <summary>
@@ -271,54 +268,5 @@ public class Branch : BaseEntity
     /// Represents a request to create a branch that requires loading a company.
     /// This is used when creating a branch with only a company ID reference.
     /// </summary>
-    public class BranchCreationRequest
-    {
-        /// <summary>
-        /// The branch name.
-        /// </summary>
-        public string Name { get; }
-        
-        /// <summary>
-        /// The branch address.
-        /// </summary>
-        public string Address { get; }
-        
-        /// <summary>
-        /// The branch phone number.
-        /// </summary>
-        public string PhoneNumber { get; }
-        
-        /// <summary>
-        /// The branch email.
-        /// </summary>
-        public string Email { get; }
-        
-        /// <summary>
-        /// The ID of the company to associate with the branch.
-        /// </summary>
-        public Guid CompanyId { get; }
-
-        /// <summary>
-        /// Creates a new branch creation request.
-        /// </summary>
-        internal BranchCreationRequest(string name, string address, string phoneNumber, string email, Guid companyId)
-        {
-            Name = name;
-            Address = address;
-            PhoneNumber = phoneNumber;
-            Email = email;
-            CompanyId = companyId;
-        }
-
-        /// <summary>
-        /// Creates a branch using the specified company.
-        /// </summary>
-        /// <param name="company">The company to associate with the branch.</param>
-        /// <returns>A new Branch instance.</returns>
-        /// <exception cref="ArgumentNullException">Thrown when <paramref name="company"/> is null.</exception>
-        public Branch WithCompany(Company company)
-        {
-            return Branch.Create(Name, Address, PhoneNumber, Email, company);
-        }
-    }
+   
 }
