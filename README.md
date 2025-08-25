@@ -1,93 +1,141 @@
-# NexusCore
+# NexusCore - Enterprise Industrial IoT Platform
 
+## Overview
+NexusCore is a sophisticated Industrial IoT platform designed to provide comprehensive machine monitoring, management, and automation capabilities. Built with modern architecture principles and robust technologies, it offers a scalable and reliable solution for industrial automation needs.
 
+## Key Features
+- **Machine Management**
+  - Real-time monitoring and control
+  - Serial number-based identification
+  - Automatic Registration
+  - Temperature and status tracking
+  - Company/branch association
 
-## Getting started
+- **Data Processing**
+  - Real-time data collection and analysis
+  - Caching mechanism for optimal performance
+  - Comprehensive machine details querying
+  - Temperature data representation
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- **Integration**
+  - RabbitMQ messaging system
+  - ESP32 device support
+  - Recipe machine integration
+  - API endpoints for external systems
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Architecture
+- Domain-Driven Design (DDD)
+- Clean Architecture
+- CQRS Pattern
+- Event-Driven Architecture
 
-## Add your files
+## Technology Stack
+- **.NET 9.0**
+- **SQL Server**
+- **RabbitMQ**
+- **Docker**
+- **GitLab CI/CD**
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Getting Started
 
+### Prerequisites
+- .NET 9.0 SDK
+- SQL Server
+- RabbitMQ Server
+- Docker (optional)
+
+### Installation
+1. Clone the repository:
+```bash
+git clone https://gitlab.com/nawafmahsoun/nexuscore.git
+cd NexusCore
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/nawafmahsoun/nexuscore.git
-git branch -M main
-git push -uf origin main
+
+2. Configure the environment:
+- Copy `.env.example` to `.env`
+- Update database connection strings
+- Configure RabbitMQ settings
+
+3. Run the application:
+```bash
+dotnet restore
+dotnet build
+dotnet run --project src/NexusCore.AppHost/NexusCore.AppHost.csproj
 ```
 
-## Integrate with your tools
+### Docker Setup
+```bash
+docker-compose -f docker-compose.dev.yml up -d
+```
 
-- [ ] [Set up project integrations](https://gitlab.com/nawafmahsoun/nexuscore/-/settings/integrations)
+## Project Structure
+```
+NexusCore/
+├── src/
+│   ├── Core/
+│   │   ├── NexusCore.Application/
+│   │   ├── NexusCore.Core/
+│   │   ├── NexusCore.Domain/
+│   │   └── NexusCore.Utilities/
+│   ├── Infrastructure/
+│   │   ├── NexusCore.Infrastructure/
+│   │   └── NexusCore.Messaging.RabbitMQ/
+│   ├── NexusCore.AppHost/
+│   ├── NexusCore.Dashboard.API/
+│   └── NexusCore.Query/
+└── Tests/
+    ├── NexusCore.Application.Tests/
+    ├── NexusCore.Dashboard.API.Tests/
+    └── NexusCore.Tests/
+```
 
-## Collaborate with your team
+## Development
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### API Documentation
+API documentation and testing guides are available in:
+- `API_TESTING_GUIDE.md`
+- `API_TESTING_README.md`
 
-## Test and Deploy
+### Integration Guides
+- ESP32 Integration: `ESP32_RabbitMQ_Integration_Guide.md`
+- Recipe Machine Integration: `RECIPE_MACHINE_INTEGRATION_IMPLEMENTATION.md`
 
-Use the built-in continuous integration in GitLab.
+### Testing
+```bash
+# Run all tests
+dotnet test
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# Run specific test suite
+./Tests/run-machine-monitoring-tests.ps1
+```
 
-***
+## Deployment
 
-# Editing this README
+### Docker Deployment
+Refer to `DOCKER_DEVELOPMENT_SETUP.md` for detailed Docker deployment instructions.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### CI/CD
+The project uses GitLab CI/CD for automated testing and deployment. Pipeline configurations are available in `.gitlab-ci.yml`.
 
-## Suggestions for a good README
+## Monitoring and Maintenance
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Performance Monitoring
+- Built-in performance monitoring tools
+- Machine status tracking
+- Temperature monitoring
+- Connection state management
 
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### Logging
+Comprehensive logging implementation as documented in `LOG_MESSAGES_IMPLEMENTATION_SUMMARY.md`.
 
 ## License
-For open source projects, say how it is licensed.
+Proprietary - All rights reserved
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## Support
+For support and inquiries, please contact the development team or create an issue in the GitLab repository.
+
+## Contributing
+Please read our contributing guidelines before submitting pull requests to the project.
+
+## Acknowledgments
+Special thanks to all contributors and team members who have helped make NexusCore a robust Industrial IoT platform.
