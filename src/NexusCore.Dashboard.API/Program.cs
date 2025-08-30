@@ -1,4 +1,6 @@
 using FluentValidation;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using NexusCore.Application;
 using NexusCore.Application.Common.Interfaces;
 using NexusCore.Dashboard.API.Services;
 using NexusCore.Infrastructure;
@@ -7,7 +9,6 @@ using NexusCore.Infrastructure.MTI;
 using NexusCore.Infrastructure.Repositories;
 using NexusCore.Query;
 using System.Reflection;
-using NexusCore.Application;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
@@ -22,13 +23,10 @@ builder.Services.AddApiVersioning(options =>
 });
 
 // Add database context with environment variable override support
-var connectionString = Environment.GetEnvironmentVariable("NEXUSCORE_CONNECTION_STRING") 
+var connectionString = Environment.GetEnvironmentVariable("NEXUSCORE_CONNECTION_STRING")
     ?? builder.Configuration.GetConnectionString("DefaultConnection");
 
-builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        connectionString,
-        sqlOptions => sqlOptions.EnableRetryOnFailure()));
+// Remove factory to avoid root provider scope issues; use scoped DbContext
 
 // Register IApplicationDbContext
 builder.Services
@@ -38,9 +36,11 @@ builder.Services
     .AddReadOnlyRepositories()
     .AddWriteOnlyRepositories();
 
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(connectionString, sqlOptions => sqlOptions.EnableRetryOnFailure()));
 
-builder.Services.AddScoped<IApplicationDbContext>(provider =>
-    provider.GetRequiredService<ApplicationDbContext>());
+//builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
+
 
 
 // Add MediatR with CQRS
@@ -66,16 +66,15 @@ builder.Services.AddTransient<MachineRecipeResponseHandler>();
 // Add RabbitMQ Machine Service
 builder.Services.AddSingleton<RabbitMQMachineService>();
 
-// Add RabbitMQ Connection Validator
+// Add RabbitMQ Connection Validator with lazy initialization
 builder.Services.AddSingleton<IRabbitMQConnectionValidator>(provider =>
 {
     var rabbitMQService = provider.GetRequiredService<RabbitMQMachineService>();
     var logger = provider.GetRequiredService<ILogger<RabbitMQConnectionValidator>>();
 
-    // Create a connection from RabbitMQ service (we'll need to expose this)
-    // For now, we'll create a simple implementation
+    // Create validator that will get connection when needed, not during registration
     return new RabbitMQConnectionValidator(
-        rabbitMQService.GetConnection(), logger);
+        () => rabbitMQService.GetConnection(), logger);
 });
 
 // Add Machine Connectivity Service
@@ -104,16 +103,26 @@ builder.Services.AddSingleton<IMTIService, MTIService>();
 // Add Machine Messaging Service
 builder.Services.AddScoped<IMachineMessagingService, NexusCore.Infrastructure.Messaging.MachineMessagingService>();
 
+// Add Recipe Messaging Service
+builder.Services.AddScoped<IRecipeMessagingService, RabbitMQRecipeMessagingService>();
+
 // Add RabbitMQ services
 builder.Services.AddRabbitMQServices(builder.Configuration);
 
 // Add Health Checks
 builder.Services.AddHealthChecks()
-    .AddCheck<NexusCore.Infrastructure.HealthChecks.RabbitMQHealthCheck>("rabbitmq")
-    .AddSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found."),
+    .AddCheck<NexusCore.Infrastructure.HealthChecks.RabbitMQHealthCheck>("rabbitmq");
+
+// Add SQL Server health check only if connection string is available
+if (!string.IsNullOrEmpty(connectionString))
+{
+    builder.Services.AddHealthChecks()
+        .AddSqlServer(
+        connectionString,
         name: "sqlserver",
-        tags: new[] { "database" });
+        tags: new[] { "database", "ready" },
+        failureStatus: HealthStatus.Degraded);
+}
 
 // Add Health Check UI (optional - for monitoring dashboard)
 builder.Services.AddHealthChecksUI(opt =>
@@ -121,7 +130,8 @@ builder.Services.AddHealthChecksUI(opt =>
     opt.SetEvaluationTimeInSeconds(30); // Check every 30 seconds
     opt.MaximumHistoryEntriesPerEndpoint(60); // Keep 60 entries per endpoint
     opt.SetApiMaxActiveRequests(1);
-    opt.AddHealthCheckEndpoint("NexusCore API", "/health");
+    // Remove self-monitoring to prevent connection loops
+    // opt.AddHealthCheckEndpoint("NexusCore API", "/health");
 }).AddInMemoryStorage();
 
 // Add API documentation
@@ -140,6 +150,9 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Add Database Initializer as a hosted service to create DB and seed data
+builder.Services.AddHostedService<NexusCore.Infrastructure.Data.DatabaseInitializer>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline
@@ -157,8 +170,18 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("AllowAll");
+app.UseRouting();
 app.UseAuthorization();
 app.MapControllers();
+
+// إضافة دعم Areas
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 // Map Health Check endpoints
 app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions

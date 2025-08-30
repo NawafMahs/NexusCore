@@ -13,10 +13,10 @@ internal class BranchReadOnlyRepository : BaseReadOnlyRepository<Branch, Guid>, 
 {
     private readonly ApplicationDbContext _dbContext;
 
-    public BranchReadOnlyRepository(IDbContextFactory<ApplicationDbContext> contextFactory)
-        : base(contextFactory)
+    public BranchReadOnlyRepository(ApplicationDbContext context)
+        : base(context)
     {
-        _dbContext = contextFactory.CreateDbContext();
+        _dbContext = context;
     }
 
     /// <inheritdoc />

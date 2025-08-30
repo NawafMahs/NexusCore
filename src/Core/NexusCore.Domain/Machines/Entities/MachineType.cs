@@ -45,6 +45,56 @@ public class MachineType : BaseEntity
     public int MaintenanceIntervalHours { get; private set; }
 
     /// <summary>
+    /// Gets the manufacturer name.
+    /// </summary>
+    public string Manufacturer { get; private set; } = default!;
+
+    /// <summary>
+    /// Gets the model series.
+    /// </summary>
+    public string ModelSeries { get; private set; } = default!;
+
+    /// <summary>
+    /// Gets the maximum power capacity in watts.
+    /// </summary>
+    public decimal MaxPowerCapacity { get; private set; }
+
+    /// <summary>
+    /// Gets the voltage range.
+    /// </summary>
+    public string VoltageRange { get; private set; } = default!;
+
+    /// <summary>
+    /// Gets the frequency range.
+    /// </summary>
+    public string FrequencyRange { get; private set; } = default!;
+
+    /// <summary>
+    /// Gets the weight in kilograms.
+    /// </summary>
+    public decimal Weight { get; private set; }
+
+    /// <summary>
+    /// Gets the dimensions.
+    /// </summary>
+    public string Dimensions { get; private set; } = default!;
+
+    /// <summary>
+    /// Gets the safety features.
+    /// </summary>
+    public string SafetyFeatures { get; private set; } = default!;
+
+    /// <summary>
+    /// Gets the maintenance requirements.
+    /// </summary>
+    public string MaintenanceRequirements { get; private set; } = default!;
+
+    /// <summary>
+    /// Gets when this machine type was last updated.
+    /// </summary>
+    public DateTime? UpdatedAt { get; private set; }
+
+    /// <summary>
     /// Gets the machines of this type.
     /// </summary>
     public IReadOnlyCollection<Machine> Machines => _machines.AsReadOnly();
@@ -60,6 +110,50 @@ public class MachineType : BaseEntity
         SetTypeName(typeName);
         SetDescription(description);
         SetMaintenanceInterval(maintenanceIntervalHours);
+        
+        IsActive = true;
+        CreatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MachineType"/> class with full specifications.
+    /// </summary>
+    /// <param name="typeName">The name of the machine type.</param>
+    /// <param name="description">The description of the machine type.</param>
+    /// <param name="manufacturer">The manufacturer name.</param>
+    /// <param name="modelSeries">The model series.</param>
+    /// <param name="maxPowerCapacity">The maximum power capacity in watts.</param>
+    /// <param name="voltageRange">The voltage range.</param>
+    /// <param name="frequencyRange">The frequency range.</param>
+    /// <param name="weight">The weight in kilograms.</param>
+    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="safetyFeatures">The safety features.</param>
+    /// <param name="maintenanceRequirements">The maintenance requirements.</param>
+    public MachineType(
+        string typeName,
+        string description,
+        string manufacturer,
+        string modelSeries,
+        decimal maxPowerCapacity,
+        string voltageRange,
+        string frequencyRange,
+        decimal weight,
+        string dimensions,
+        string safetyFeatures,
+        string maintenanceRequirements)
+    {
+        SetTypeName(typeName);
+        SetDescription(description);
+        Manufacturer = manufacturer.Trim();
+        ModelSeries = modelSeries.Trim();
+        MaxPowerCapacity = maxPowerCapacity;
+        VoltageRange = voltageRange.Trim();
+        FrequencyRange = frequencyRange.Trim();
+        Weight = weight;
+        Dimensions = dimensions.Trim();
+        SafetyFeatures = safetyFeatures.Trim();
+        MaintenanceRequirements = maintenanceRequirements.Trim();
+        MaintenanceIntervalHours = 720; // Default 30 days
         
         IsActive = true;
         CreatedAt = DateTime.UtcNow;
@@ -171,14 +265,154 @@ public class MachineType : BaseEntity
         return _machines.Count(m => m.IsActive);
     }
 
+
     /// <summary>
-    /// Checks if maintenance is due for any machine of this type.
+    /// Updates the machine type details.
     /// </summary>
-    public IEnumerable<Machine> GetMachinesRequiringMaintenance()
+    /// <param name="typeName">The new type name.</param>
+    /// <param name="description">The new description.</param>
+    /// <param name="manufacturer">The new manufacturer.</param>
+    /// <param name="modelSeries">The new model series.</param>
+    /// <param name="maxPowerCapacity">The new maximum power capacity.</param>
+    /// <param name="voltageRange">The new voltage range.</param>
+    /// <param name="frequencyRange">The new frequency range.</param>
+    /// <param name="weight">The new weight.</param>
+    /// <param name="dimensions">The new dimensions.</param>
+    /// <param name="safetyFeatures">The new safety features.</param>
+    /// <param name="maintenanceRequirements">The new maintenance requirements.</param>
+    public void UpdateDetails(
+        string typeName,
+        string description,
+        string manufacturer,
+        string modelSeries,
+        decimal maxPowerCapacity,
+        string voltageRange,
+        string frequencyRange,
+        decimal weight,
+        string dimensions,
+        string safetyFeatures,
+        string maintenanceRequirements)
     {
-        var maintenanceThreshold = DateTime.UtcNow.AddHours(-MaintenanceIntervalHours);
-        return _machines.Where(m => 
-            m.IsActive && 
-            (m.LastMaintenanceDate is null || m.LastMaintenanceDate < maintenanceThreshold));
+        if (string.IsNullOrWhiteSpace(typeName))
+            throw new ArgumentException("Type name cannot be null or empty.", nameof(typeName));
+
+        if (string.IsNullOrWhiteSpace(description))
+            throw new ArgumentException("Description cannot be null or empty.", nameof(description));
+
+        if (string.IsNullOrWhiteSpace(manufacturer))
+            throw new ArgumentException("Manufacturer cannot be null or empty.", nameof(manufacturer));
+
+        if (string.IsNullOrWhiteSpace(modelSeries))
+            throw new ArgumentException("Model series cannot be null or empty.", nameof(modelSeries));
+
+        if (maxPowerCapacity <= 0)
+            throw new ArgumentException("Maximum power capacity must be greater than zero.", nameof(maxPowerCapacity));
+
+        if (string.IsNullOrWhiteSpace(voltageRange))
+            throw new ArgumentException("Voltage range cannot be null or empty.", nameof(voltageRange));
+
+        if (string.IsNullOrWhiteSpace(frequencyRange))
+            throw new ArgumentException("Frequency range cannot be null or empty.", nameof(frequencyRange));
+
+        if (weight <= 0)
+            throw new ArgumentException("Weight must be greater than zero.", nameof(weight));
+
+        if (string.IsNullOrWhiteSpace(dimensions))
+            throw new ArgumentException("Dimensions cannot be null or empty.", nameof(dimensions));
+
+        if (string.IsNullOrWhiteSpace(safetyFeatures))
+            throw new ArgumentException("Safety features cannot be null or empty.", nameof(safetyFeatures));
+
+        if (string.IsNullOrWhiteSpace(maintenanceRequirements))
+            throw new ArgumentException("Maintenance requirements cannot be null or empty.", nameof(maintenanceRequirements));
+
+        TypeName = typeName.Trim();
+        Description = description.Trim();
+        Manufacturer = manufacturer.Trim();
+        ModelSeries = modelSeries.Trim();
+        MaxPowerCapacity = maxPowerCapacity;
+        VoltageRange = voltageRange.Trim();
+        FrequencyRange = frequencyRange.Trim();
+        Weight = weight;
+        Dimensions = dimensions.Trim();
+        SafetyFeatures = safetyFeatures.Trim();
+        MaintenanceRequirements = maintenanceRequirements.Trim();
+        
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Creates a new machine type.
+    /// </summary>
+    /// <param name="typeName">The machine type name.</param>
+    /// <param name="description">The machine type description.</param>
+    /// <param name="manufacturer">The manufacturer name.</param>
+    /// <param name="modelSeries">The model series.</param>
+    /// <param name="maxPowerCapacity">The maximum power capacity in watts.</param>
+    /// <param name="voltageRange">The voltage range.</param>
+    /// <param name="frequencyRange">The frequency range.</param>
+    /// <param name="weight">The weight in kilograms.</param>
+    /// <param name="dimensions">The dimensions.</param>
+    /// <param name="safetyFeatures">The safety features.</param>
+    /// <param name="maintenanceRequirements">The maintenance requirements.</param>
+    /// <returns>A new machine type instance.</returns>
+    public static MachineType Create(
+        string typeName,
+        string description,
+        string manufacturer,
+        string modelSeries,
+        decimal maxPowerCapacity,
+        string voltageRange,
+        string frequencyRange,
+        decimal weight,
+        string dimensions,
+        string safetyFeatures,
+        string maintenanceRequirements)
+    {
+        if (string.IsNullOrWhiteSpace(typeName))
+            throw new ArgumentException("Type name cannot be null or empty.", nameof(typeName));
+
+        if (string.IsNullOrWhiteSpace(description))
+            throw new ArgumentException("Description cannot be null or empty.", nameof(description));
+
+        if (string.IsNullOrWhiteSpace(manufacturer))
+            throw new ArgumentException("Manufacturer cannot be null or empty.", nameof(manufacturer));
+
+        if (string.IsNullOrWhiteSpace(modelSeries))
+            throw new ArgumentException("Model series cannot be null or empty.", nameof(modelSeries));
+
+        if (maxPowerCapacity <= 0)
+            throw new ArgumentException("Maximum power capacity must be greater than zero.", nameof(maxPowerCapacity));
+
+        if (string.IsNullOrWhiteSpace(voltageRange))
+            throw new ArgumentException("Voltage range cannot be null or empty.", nameof(voltageRange));
+
+        if (string.IsNullOrWhiteSpace(frequencyRange))
+            throw new ArgumentException("Frequency range cannot be null or empty.", nameof(frequencyRange));
+
+        if (weight <= 0)
+            throw new ArgumentException("Weight must be greater than zero.", nameof(weight));
+
+        if (string.IsNullOrWhiteSpace(dimensions))
+            throw new ArgumentException("Dimensions cannot be null or empty.", nameof(dimensions));
+
+        if (string.IsNullOrWhiteSpace(safetyFeatures))
+            throw new ArgumentException("Safety features cannot be null or empty.", nameof(safetyFeatures));
+
+        if (string.IsNullOrWhiteSpace(maintenanceRequirements))
+            throw new ArgumentException("Maintenance requirements cannot be null or empty.", nameof(maintenanceRequirements));
+
+        return new MachineType(
+            typeName.Trim(),
+            description.Trim(),
+            manufacturer.Trim(),
+            modelSeries.Trim(),
+            maxPowerCapacity,
+            voltageRange.Trim(),
+            frequencyRange.Trim(),
+            weight,
+            dimensions.Trim(),
+            safetyFeatures.Trim(),
+            maintenanceRequirements.Trim());
     }
 }

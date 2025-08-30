@@ -4,6 +4,7 @@ using NexusCore.Application.Branches.Commands;
 using NexusCore.Application.Extensions;
 using NexusCore.Core.SharedKernel;
 using NexusCore.Domain.Repositories.Branches;
+using NexusCore.Utilities;
 
 namespace NexusCore.Application.Branches.Handlers;
 
@@ -55,7 +56,7 @@ internal class DeleteBranchCommandHandler : IRequestHandler<DeleteBranchCommand,
             // Save changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return Result<bool>.Success(true);
+            return Result<bool>.Success(true, Resources.SuccessMessages.Deleted);
         }
         catch (Exception ex)
         {

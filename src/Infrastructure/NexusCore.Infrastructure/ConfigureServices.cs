@@ -19,6 +19,7 @@ public static class ConfigureServices
     public static IServiceCollection AddInfrastrucure(this IServiceCollection services)
     {
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<DataSeeder>();
         return services;
     }
 

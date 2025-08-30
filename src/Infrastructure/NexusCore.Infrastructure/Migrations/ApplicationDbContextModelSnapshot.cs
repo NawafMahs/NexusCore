@@ -418,6 +418,16 @@ namespace NexusCore.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("Dimensions")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("FrequencyRange")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -428,7 +438,21 @@ namespace NexusCore.Infrastructure.Migrations
                         .HasColumnType("int")
                         .HasDefaultValue(720);
 
+                    b.Property<string>("MaintenanceRequirements")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Manufacturer")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<decimal?>("MaxOperatingTemp")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("MaxPowerCapacity")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
@@ -436,10 +460,32 @@ namespace NexusCore.Infrastructure.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<string>("ModelSeries")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("SafetyFeatures")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("TypeName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VoltageRange")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("Weight")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.ToTable("MachineTypes", (string)null);
                 });
@@ -499,7 +545,8 @@ namespace NexusCore.Infrastructure.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<int>("DurationMinutes")
                         .HasColumnType("int");
@@ -511,11 +558,12 @@ namespace NexusCore.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal?>("TargetTemperature")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.HasIndex("RecipeRef");
 
-                    b.ToTable("RecipeSteps");
+                    b.ToTable("RecipeSteps", (string)null);
                 });
 
             modelBuilder.Entity("NexusCore.Domain.Sensors.Entities.Sensor", b =>
@@ -817,6 +865,9 @@ namespace NexusCore.Infrastructure.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("GETUTCDATE()");
 
+                    b.Property<Guid?>("CurrentRecipeId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("InstallationDate")
                         .HasColumnType("datetime2");
 
@@ -828,7 +879,7 @@ namespace NexusCore.Infrastructure.Migrations
                     b.Property<DateTime?>("LastMaintenanceDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid?>("MachineTypeId")
+                    b.Property<Guid>("MachineTypeRef")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ModelNumber")
@@ -865,9 +916,9 @@ namespace NexusCore.Infrastructure.Migrations
 
                     b.HasIndex("BranchRef");
 
-                    b.HasIndex("MachineTypeId");
+                    b.HasIndex("CurrentRecipeId");
 
-                    b.HasIndex("RecipeRef");
+                    b.HasIndex("MachineTypeRef");
 
                     b.ToTable("Machines", (string)null);
                 });
@@ -940,7 +991,7 @@ namespace NexusCore.Infrastructure.Migrations
                     b.Property<DateTime?>("LastModifiedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid?>("MachineId")
+                    b.Property<Guid>("MachineRef")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("MixerSpeed")
@@ -1003,7 +1054,7 @@ namespace NexusCore.Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("[Code] IS NOT NULL");
 
-                    b.HasIndex("MachineId");
+                    b.HasIndex("MachineRef");
 
                     b.ToTable("Recipes", (string)null);
                 });
@@ -1149,6 +1200,7 @@ namespace NexusCore.Infrastructure.Migrations
                                         .HasColumnName("TemperatureUnit");
 
                                     b2.Property<decimal>("Value")
+                                        .HasPrecision(18, 2)
                                         .HasColumnType("decimal(18,2)")
                                         .HasColumnName("Temperature");
 
@@ -1285,26 +1337,30 @@ namespace NexusCore.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("NexusCore.Domain.Machines.Entities.MachineType", null)
-                        .WithMany("Machines")
-                        .HasForeignKey("MachineTypeId");
-
                     b.HasOne("NexusCore.Domain.Recipes.Entities.Recipe", "CurrentRecipe")
+                        .WithMany()
+                        .HasForeignKey("CurrentRecipeId");
+
+                    b.HasOne("NexusCore.Domain.Machines.Entities.MachineType", "MachineType")
                         .WithMany("Machines")
-                        .HasForeignKey("RecipeRef")
+                        .HasForeignKey("MachineTypeRef")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Branch");
 
                     b.Navigation("CurrentRecipe");
+
+                    b.Navigation("MachineType");
                 });
 
             modelBuilder.Entity("NexusCore.Domain.Recipes.Entities.Recipe", b =>
                 {
                     b.HasOne("NexusCore.Domain.Machines.Entities.Machine", null)
                         .WithMany("Recipes")
-                        .HasForeignKey("MachineId");
+                        .HasForeignKey("MachineRef")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("NexusCore.Domain.Companies.Entities.Company", b =>
@@ -1352,8 +1408,6 @@ namespace NexusCore.Infrastructure.Migrations
 
             modelBuilder.Entity("NexusCore.Domain.Recipes.Entities.Recipe", b =>
                 {
-                    b.Navigation("Machines");
-
                     b.Navigation("Steps");
                 });
 

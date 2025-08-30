@@ -6,7 +6,7 @@ using NexusCore.Infrastructure.Repositories.Base;
 
 namespace NexusCore.Infrastructure.Repositories.Machines;
 
-internal class MachineReadOnlyRepository(IDbContextFactory<ApplicationDbContext> appDbContext
+internal class MachineReadOnlyRepository(ApplicationDbContext appDbContext
     ) : BaseReadOnlyRepository<Machine, Guid>(appDbContext), IMachineReadOnlyRepository
 {
 }

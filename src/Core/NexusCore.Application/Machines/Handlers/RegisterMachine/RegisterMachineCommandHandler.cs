@@ -1,177 +1,100 @@
-//using Microsoft.EntityFrameworkCore;
-//using Microsoft.Extensions.Logging;
-//using NexusCore.Application.Common.Interfaces;
-//using NexusCore.Application.Machines.Commands.RegisterMachine;
-//using NexusCore.Application.Machines.Responses;
-//using NexusCore.Core.Entities;
-//using NexusCore.Core.MTI;
-//using NexusCore.Core.SharedKernel;
-//using NexusCore.Utilities;
+using MediatR;
+using Microsoft.Extensions.Logging;
+using NexusCore.Application.Machines.Commands.RegisterMachine;
+using NexusCore.Application.Machines.Responses;
+using NexusCore.Core.SharedKernel;
+using NexusCore.Domain.Companies.Entities;
+using NexusCore.Domain.Machines.Entities;
+using NexusCore.Domain.Repositories.Branches;
+using NexusCore.Domain.Repositories.Machines;
+using NexusCore.Utilities;
 
-//namespace NexusCore.Application.Machines.Handlers.RegisterMachine;
+namespace NexusCore.Application.Machines.Handlers.RegisterMachine;
 
-///// <summary>
-///// معالج أمر تسجيل الآلة.
-///// </summary>
-//public sealed class RegisterMachineCommandHandler : ICommandHandler<RegisterMachineCommand, Result<RegisterMachineResponse>>
-//{
-//    private readonly IApplicationDbContext _context;
-//    private readonly ILogger<RegisterMachineCommandHandler> _logger;
+/// <summary>
+/// Handler for processing RegisterMachineCommand requests.
+/// </summary>
+internal class RegisterMachineCommandHandler : IRequestHandler<RegisterMachineCommand, Result<RegisterMachineResponse>>
+{
+    private readonly IMachineWriteOnlyRepository _machineRepository;
+    private readonly IBranchReadOnlyRepository _branchRepository;
+    private readonly IMachineTypeReadOnlyRepository _machineTypeRepository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<RegisterMachineCommandHandler> _logger;
 
-//    /// <summary>
-//    /// يقوم بتهيئة معالج أمر تسجيل الآلة.
-//    /// </summary>
-//    /// <param name="context">سياق قاعدة البيانات.</param>
-//    /// <param name="logger">مسجل الأحداث.</param>
-//    public RegisterMachineCommandHandler(
-//        IApplicationDbContext context,
-//        ILogger<RegisterMachineCommandHandler> logger)
-//    {
-//        _context = context ?? throw new ArgumentNullException(nameof(context));
-//        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-//    }
+    public RegisterMachineCommandHandler(
+        IMachineWriteOnlyRepository machineRepository,
+        IBranchReadOnlyRepository branchRepository,
+        IMachineTypeReadOnlyRepository machineTypeRepository,
+        IUnitOfWork unitOfWork,
+        ILogger<RegisterMachineCommandHandler> logger)
+    {
+        _machineRepository = machineRepository ?? throw new ArgumentNullException(nameof(machineRepository));
+        _branchRepository = branchRepository ?? throw new ArgumentNullException(nameof(branchRepository));
+        _machineTypeRepository = machineTypeRepository ?? throw new ArgumentNullException(nameof(machineTypeRepository));
+        _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    }
 
-//    /// <inheritdoc />
-//    public async Task<Result<RegisterMachineResponse>> Handle(
-//        RegisterMachineCommand request,
-//        CancellationToken cancellationToken)
-//    {
-//        try
-//        {
+    public async Task<Result<RegisterMachineResponse>> Handle(
+        RegisterMachineCommand request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            // Validate that the branch exists
+            var branch = await _branchRepository.GetByIdAsync(request.BranchId);
+            if (branch == null)
+            {
+                return Result<RegisterMachineResponse>.Error($"Branch with ID '{request.BranchId}' not found.");
+            }
 
-//        //    // التحقق من وجود الآلة مسبقاً
-//        //    var existingMachine = await _context.MTIMachines
-//        //        .FirstOrDefaultAsync(m => m.MachineId == request.MachineId, cancellationToken);
+                               // Validate that the machine type exists
+                   var machineType = await _machineTypeRepository.GetByIdAsync(request.MachineTypeRef);
+                   if (machineType == null)
+                   {
+                       return Result<RegisterMachineResponse>.Error($"Machine type with ID '{request.MachineTypeRef}' not found.");
+                   }
 
-//        //    MTIMachine machine;
-//        //    bool isNewMachine = existingMachine == null;
+            // Check if a machine with the same serial number already exists
+            if (await _machineRepository.ExistsBySerialNumberAsync(request.SerialNumber))
+            {
+                return Result<RegisterMachineResponse>.Error($"A machine with serial number '{request.SerialNumber}' already exists.");
+            }
 
-//        //    if (isNewMachine)
-//        //    {
-//        //        // إنشاء آلة جديدة
-//        //        machine = CreateNewMachine(request);
-//        //        _context.MTIMachines.Add(machine);
-//        //    }
-//        //    else
-//        //    {
-//        //        // تحديث الآلة الموجودة
-//        //        machine = UpdateExistingMachine(existingMachine!, request);
-//        //        _logger.LogInformation(LogMessages.MachineRegistration.ExistingMachineUpdated, request.MachineId);
-//        //    }
+            // Create new machine using the domain constructor
+            var machine = new Machine(
+                request.Name,
+                request.SerialNumber,
+                request.ModelNumber,
+                branch,
+                machineType);
 
-//        //    // حفظ التغييرات
-//        //    await _context.SaveChangesAsync(cancellationToken);
+            // Set additional properties
+            if (request.InstallationDate.HasValue)
+            {
+                machine.SetInstallationDate(request.InstallationDate.Value);
+            }
 
+            // Add to repository
+            _machineRepository.Add(machine);
+            
+            // Save changes
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            
+            _logger.LogInformation("Machine '{MachineName}' with serial number '{SerialNumber}' registered successfully", 
+                request.Name, request.SerialNumber);
 
-
-//        //    _logger.LogInformation(LogMessages.MachineRegistration.RegistrationCompleted,
-//        //        request.MachineId, machine.Id);
-
-//        //    return Result<RegisterMachineResponse>.Success(new RegisterMachineResponse(request.MachineId));
-//        //}
-//        //catch (Exception ex)
-//        //{
-//        //    _logger.LogError(ex, LogMessages.MachineRegistration.RegistrationFailed, request.MachineId);
-        
-//        //    return Result.Conflict("Machine.Registration.Failed",
-//        //        $"فشل في تسجيل الآلة: {ex.Message}");
-//        //}
-//    }
-
-//    /// <summary>
-//    /// إنشاء آلة جديدة.
-//    /// </summary>
-//    //private MTIMachine CreateNewMachine(RegisterMachineCommand request)
-//    //{
-//    //    var connectionDetails = BuildConnectionDetails(request);
-
-//    //    return new MTIMachine
-//    //    {
-//    //        Id = Guid.NewGuid(),
-//    //        MachineId = request.MachineId,
-//    //        MachineName = request.MachineName ?? $"آلة {request.MachineId}",
-//    //        Description = request.Description ?? "آلة تمبرة الشوكولاتة",
-//    //        Location = request.Location,
-//    //        ConnectionType = request.ConnectionType,
-//    //        ConnectionDetails = connectionDetails,
-//    //        Status = MTIMachineStatus.Registered,
-//    //        IsActive = true,
-//    //        RegisteredAt = DateTime.UtcNow,
-//    //        RegisteredBy = request.RegisteredBy ?? "النظام",
-//    //        LastConnectedAt = null,
-//    //        CreatedAt = DateTime.UtcNow,
-//    //        LastModifiedAt = DateTime.UtcNow
-//    //    };
-//    //}
-
-//    /// <summary>
-//    /// تحديث الآلة الموجودة.
-//    /// </summary>
-//    private MTIMachine UpdateExistingMachine(MTIMachine existingMachine, RegisterMachineCommand request)
-//    {
-//        //var connectionDetails = BuildConnectionDetails(request);
-
-//        //existingMachine.MachineName = request.MachineName ?? existingMachine.MachineName;
-//        //existingMachine.Description = request.Description ?? existingMachine.Description;
-//        //existingMachine.Location = request.Location ?? existingMachine.Location;
-//        //existingMachine.ConnectionType = request.ConnectionType;
-//        //existingMachine.ConnectionDetails = connectionDetails;
-//        //existingMachine.IsActive = true;
-//        //existingMachine.LastModifiedAt = DateTime.UtcNow;
-
-//        //// تحديث معلومات التسجيل إذا تم توفيرها
-//        //if (!string.IsNullOrEmpty(request.RegisteredBy))
-//        //{
-//        //    existingMachine.RegisteredBy = request.RegisteredBy;
-//        //}
-
-//        return existingMachine;
-//    }
-
-//    /// <summary>
-//    /// بناء تفاصيل الاتصال.
-//    /// </summary>
-//    //private string BuildConnectionDetails(RegisterMachineCommand request)
-//    //{
-//    //    var details = new List<string>();
-
-//    //    switch (request.ConnectionType)
-//    //    {
-//    //        case MTIConnectionType.TcpIp:
-//    //            if (!string.IsNullOrEmpty(request.Host))
-//    //                details.Add($"المضيف: {request.Host}");
-//    //            if (request.Port.HasValue)
-//    //                details.Add($"المنفذ: {request.Port}");
-//    //            break;
-
-//    //        case MTIConnectionType.Serial:
-//    //            if (!string.IsNullOrEmpty(request.SerialPort))
-//    //                details.Add($"المنفذ التسلسلي: {request.SerialPort}");
-//    //            if (request.BaudRate.HasValue)
-//    //                details.Add($"معدل البود: {request.BaudRate}");
-//    //            if (request.Parity.HasValue)
-//    //                details.Add($"التماثل: {request.Parity}");
-//    //            if (request.StopBits.HasValue)
-//    //                details.Add($"بتات الإيقاف: {request.StopBits}");
-//    //            if (request.DataBits.HasValue)
-//    //                details.Add($"بتات البيانات: {request.DataBits}");
-//    //            break;
-
-//    //        case MTIConnectionType.Usb:
-//    //            if (!string.IsNullOrEmpty(request.SerialPort))
-//    //                details.Add($"منفذ USB: {request.SerialPort}");
-//    //            break;
-//    //    }
-
-//    //    if (request.TimeoutMs.HasValue)
-//    //        details.Add($"المهلة الزمنية: {request.TimeoutMs} مللي ثانية");
-//    //    if (request.RetryCount.HasValue)
-//    //        details.Add($"عدد المحاولات: {request.RetryCount}");
-//    //    if (request.SlaveId.HasValue)
-//    //        details.Add($"معرف العبد: {request.SlaveId}");
-
-//    //    return string.Join(" | ", details);
-//    //}
-
-
-//}
+            // Return the response
+            return Result<RegisterMachineResponse>.Success(
+                new RegisterMachineResponse(machine.Id.ToString()), 
+                Resources.SuccessMessages.Created);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to register machine '{MachineName}' with serial number '{SerialNumber}'", 
+                request.Name, request.SerialNumber);
+            return Result<RegisterMachineResponse>.Error($"Failed to register machine: {ex.Message}");
+        }
+    }
+}

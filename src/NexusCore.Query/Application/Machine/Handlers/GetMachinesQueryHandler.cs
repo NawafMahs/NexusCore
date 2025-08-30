@@ -5,6 +5,7 @@ using NexusCore.Query.Application.Machine.Queries;
 using NexusCore.Query.Projections;
 using NexusCore.Query.QueriesModel.Machine;
 using NexusCore.Query.Extensions;
+using NexusCore.Utilities;
 namespace NexusCore.Query.Application.Machine.Handlers;
 
 internal class GetMachinesQueryHandler(IMachineReadOnlyRepository repository)
@@ -17,7 +18,7 @@ internal class GetMachinesQueryHandler(IMachineReadOnlyRepository repository)
 
         var pagedResult = await query.ToPaginatedListAsync(request.PageNumber, request.PageSize);
 
-        return Result<PaginatedList<MachineQueryModel>>.Success(pagedResult);
+        return Result<PaginatedList<MachineQueryModel>>.Success(pagedResult, Resources.SuccessMessages.RetrievedMultiple);
     }
 }
 

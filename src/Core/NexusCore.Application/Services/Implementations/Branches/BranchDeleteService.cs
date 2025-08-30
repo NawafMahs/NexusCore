@@ -1,6 +1,7 @@
 using NexusCore.Application.Services.Interfaces.Branches;
 using NexusCore.Core.SharedKernel;
 using NexusCore.Domain.Repositories.Branches;
+using NexusCore.Utilities;
 
 namespace NexusCore.Application.Services.Implementations.Branches;
 
@@ -27,7 +28,7 @@ internal class BranchDeleteService : IBranchDeleteService
             // For a hard delete, you would use:
             // await _repository.RemoveByIdAsync(id);
 
-            return Result<bool>.Success(true);
+            return Result<bool>.Success(true, Resources.SuccessMessages.Deleted);
         }
         catch (Exception ex)
         {

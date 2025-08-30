@@ -37,6 +37,7 @@ public sealed class ConnectMachineCommandHandler : ICommandHandler<ConnectMachin
 
             if (result.IsSuccess)
             {
+                return Result.SuccessWithMessage(Resources.SuccessMessages.Connected);
             }
            
 

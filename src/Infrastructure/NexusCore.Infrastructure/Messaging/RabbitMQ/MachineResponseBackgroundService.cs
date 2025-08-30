@@ -18,6 +18,9 @@ public class MachineResponseBackgroundService : BackgroundService
     private readonly RabbitMQMachineService _rabbitMQService;
     private readonly Dictionary<string, EventingBasicConsumer> _consumers = new();
     private readonly SemaphoreSlim _processingLock = new(1, 1);
+    private bool _lastHealthStatus = true; // Track last known health status
+    private int _consecutiveUnhealthyChecks = 0; // Count consecutive unhealthy checks
+    private DateTime _lastHealthWarningTime = DateTime.MinValue; // Track last warning time
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MachineResponseBackgroundService"/> class.
@@ -203,7 +206,7 @@ public class MachineResponseBackgroundService : BackgroundService
     }
 
     /// <summary>
-    /// Performs periodic health checks.
+    /// Performs periodic health checks with intelligent logging to prevent spam.
     /// </summary>
     private async Task PerformHealthCheckAsync()
     {
@@ -211,12 +214,39 @@ public class MachineResponseBackgroundService : BackgroundService
         {
             var isHealthy = _rabbitMQService.IsConnected;
             
-            if (!isHealthy)
+            // Only log when status changes or with exponential backoff
+            if (isHealthy != _lastHealthStatus)
             {
-                _logger.LogWarning("⚠️ RabbitMQ connection is not healthy");
+                if (isHealthy)
+                {
+                    _logger.LogInformation("✅ RabbitMQ connection restored - service is now healthy");
+                    _consecutiveUnhealthyChecks = 0;
+                }
+                else
+                {
+                    _logger.LogWarning("⚠️ RabbitMQ connection is not healthy - machine communication limited");
+                    _consecutiveUnhealthyChecks = 1;
+                }
+                _lastHealthStatus = isHealthy;
+                _lastHealthWarningTime = DateTime.UtcNow;
+            }
+            else if (!isHealthy)
+            {
+                // Use exponential backoff for repeated warnings (1min, 2min, 4min, max 10min)
+                _consecutiveUnhealthyChecks++;
+                var backoffMinutes = Math.Min(Math.Pow(2, _consecutiveUnhealthyChecks - 1), 10);
+                var timeSinceLastWarning = DateTime.UtcNow - _lastHealthWarningTime;
+                
+                if (timeSinceLastWarning.TotalMinutes >= backoffMinutes)
+                {
+                    _logger.LogWarning("⚠️ RabbitMQ still unhealthy after {ConsecutiveChecks} checks (last warning {MinutesAgo:F1} min ago)",
+                        _consecutiveUnhealthyChecks, timeSinceLastWarning.TotalMinutes);
+                    _lastHealthWarningTime = DateTime.UtcNow;
+                }
             }
             else
             {
+                // Healthy - only log at debug level to avoid spam
                 _logger.LogDebug("💚 RabbitMQ connection is healthy");
             }
             

@@ -4,6 +4,7 @@ using NexusCore.Application.Branches.Commands;
 using NexusCore.Application.Extensions;
 using NexusCore.Core.SharedKernel;
 using NexusCore.Domain.Repositories.Branches;
+using NexusCore.Utilities;
 
 namespace NexusCore.Application.Branches.Handlers;
 
@@ -55,7 +56,7 @@ internal class UpdateBranchCommandHandler : IRequestHandler<UpdateBranchCommand,
             // Save changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return Result<Guid>.Success(request.Id);
+            return Result<Guid>.Success(request.Id, Resources.SuccessMessages.Updated);
         }
         catch (Exception ex)
         {

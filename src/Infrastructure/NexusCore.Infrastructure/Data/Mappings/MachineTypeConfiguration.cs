@@ -52,6 +52,52 @@ public class MachineTypeConfiguration : IEntityTypeConfiguration<MachineType>
         builder.Property(mt => mt.MaintenanceIntervalHours)
                .IsRequired()
                .HasDefaultValue(720); // 30 days default
+
+        // Configure MaxPowerCapacity property: precision and scale
+        builder.Property(mt => mt.MaxPowerCapacity)
+               .HasPrecision(10, 2);
+
+        // Configure Weight property: precision and scale
+        builder.Property(mt => mt.Weight)
+               .HasPrecision(10, 2);
+
+        // Configure Manufacturer property: required, max length 200
+        builder.Property(mt => mt.Manufacturer)
+               .IsRequired()
+               .HasMaxLength(200);
+
+        // Configure ModelSeries property: required, max length 200
+        builder.Property(mt => mt.ModelSeries)
+               .IsRequired()
+               .HasMaxLength(200);
+
+        // Configure VoltageRange property: required, max length 100
+        builder.Property(mt => mt.VoltageRange)
+               .IsRequired()
+               .HasMaxLength(100);
+
+        // Configure FrequencyRange property: required, max length 100
+        builder.Property(mt => mt.FrequencyRange)
+               .IsRequired()
+               .HasMaxLength(100);
+
+        // Configure Dimensions property: required, max length 200
+        builder.Property(mt => mt.Dimensions)
+               .IsRequired()
+               .HasMaxLength(200);
+
+        // Configure SafetyFeatures property: required, max length 500
+        builder.Property(mt => mt.SafetyFeatures)
+               .IsRequired()
+               .HasMaxLength(500);
+
+        // Configure MaintenanceRequirements property: required, max length 500
+        builder.Property(mt => mt.MaintenanceRequirements)
+               .IsRequired()
+               .HasMaxLength(500);
+
+        // Configure UpdatedAt property: optional
+        builder.Property(mt => mt.UpdatedAt);
     }
 }
 

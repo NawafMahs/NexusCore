@@ -4,6 +4,7 @@ using NexusCore.Domain.Repositories.Branches;
 using NexusCore.Query.Application.Branch.Queries;
 using NexusCore.Query.Projections;
 using NexusCore.Query.QueriesModel.Branch;
+using NexusCore.Utilities;
 
 namespace NexusCore.Query.Application.Branch.Handlers;
 
@@ -32,7 +33,7 @@ internal class GetBranchByIdQueryHandler : IRequestHandler<GetBranchByIdQuery, R
                 return Result<BranchQueryModel>.Error($"Branch with ID {request.Id} not found.");
             }
 
-            return Result<BranchQueryModel>.Success(branch);
+            return Result<BranchQueryModel>.Success(branch, Resources.SuccessMessages.Retrieved);
         }
         catch (Exception ex)
         {

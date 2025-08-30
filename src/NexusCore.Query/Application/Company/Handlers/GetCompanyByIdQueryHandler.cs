@@ -4,6 +4,7 @@ using NexusCore.Domain.Repositories.Companies;
 using NexusCore.Query.Application.Company.Queries;
 using NexusCore.Query.Projections;
 using NexusCore.Query.QueriesModel.Company;
+using NexusCore.Utilities;
 
 namespace NexusCore.Query.Application.Company.Handlers;
 
@@ -32,7 +33,7 @@ internal class GetCompanyByIdQueryHandler : IRequestHandler<GetCompanyByIdQuery,
                 return Result<CompanyQueryModel>.Error($"Company with ID {request.Id} not found.");
             }
 
-            return Result<CompanyQueryModel>.Success(company);
+            return Result<CompanyQueryModel>.Success(company, Resources.SuccessMessages.Retrieved);
         }
         catch (Exception ex)
         {

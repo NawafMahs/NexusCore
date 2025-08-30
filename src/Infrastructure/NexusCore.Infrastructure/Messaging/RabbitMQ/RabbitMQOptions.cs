@@ -41,6 +41,11 @@ namespace NexusCore.Infrastructure.Messaging.RabbitMQ
         public bool AutomaticRecoveryEnabled { get; set; } = true;
 
         /// <summary>
+        /// Gets or sets whether RabbitMQ is enabled.
+        /// </summary>
+        public bool Enabled { get; set; } = true;
+
+        /// <summary>
         /// Gets or sets the network recovery interval in seconds.
         /// </summary>
         public int NetworkRecoveryIntervalSeconds { get; set; } = 10;

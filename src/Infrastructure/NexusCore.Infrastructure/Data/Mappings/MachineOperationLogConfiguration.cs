@@ -68,8 +68,12 @@ public class MachineOperationLogConfiguration : IEntityTypeConfiguration<Machine
             // Configure Temperature as owned entity
             eventData.OwnsOne(ed => ed.Temperature, temp =>
             {
-                temp.Property(t => t.Value).HasColumnName("Temperature");
-                temp.Property(t => t.Unit).HasColumnName("TemperatureUnit").HasConversion<string>();
+                temp.Property(t => t.Value)
+                    .HasColumnName("Temperature")
+                    .HasPrecision(18, 2);  // Specify precision and scale for decimal
+                temp.Property(t => t.Unit)
+                    .HasColumnName("TemperatureUnit")
+                    .HasConversion<string>();
             });
         });
 

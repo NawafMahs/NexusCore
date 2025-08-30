@@ -1,6 +1,448 @@
 @NexusCore.Dashboard.API_HostAddress = http://localhost:5071
 
-GET http://localhost:5072/api/Machines?pageNumber=1&pageSize=20&orderBy=CreatedAt&orderAscending=false
+# Variables for testing - replace with actual values
+@companyId = 1718d136-b383-4919-a34b-ef17172d1c7d
+@branchId = 69d35bae-c708-41a5-880e-e5ade87e2801
+@machineId = DCD92541-9054-4D09-A3BD-1CC7E364ADCD
+@machineTypeId = da380340-97d5-47c5-8a2a-e085ef8c5bb0
+@recipeId = 6ad94bef-5339-4068-80a7-0c35f63bef7d
+@userId = 123e4567-e89b-12d3-a456-426614174003
+@machineSerialNumber = SN-ICM-001-2024
+
+### ========================================
+### HOME CONTROLLER
+### ========================================
+
+# Get API information and available endpoints
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/home
 Accept: application/json
 
 ###
+
+# Get API health status
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/home/status
+Accept: application/json
+
+###
+
+### ========================================
+### COMPANIES CONTROLLER
+### ========================================
+
+# Get all companies with pagination and filtering
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/companies/GetCompanies?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+###
+
+# Get company by ID with relations
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/companies/GetCompanyWithRelations/{{companyId}}
+Accept: application/json
+
+###
+
+# Create new company
+# Success: Company created successfully
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/companies/CreateCompany
+Content-Type: application/json
+
+{
+  "name": "Company Name",
+  "description": "Company Description",
+  "address": "Company Address",
+  "phoneNumber": "15550123",
+  "email": "company@example.com"
+}
+
+###
+
+# Update company
+# Success: Company updated successfully
+PUT {{NexusCore.Dashboard.API_HostAddress}}/api/companies/UpdateCompany
+Content-Type: application/json
+
+{
+  "id": "{{companyId}}",
+  "name": "Updated Company Name",
+  "description": "Updated Description",
+  "address": "Updated Address",
+  "phoneNumber": "15550123",
+  "email": "updated@example.com"
+}
+
+###
+
+# Delete company
+# Success: Company deleted successfully
+DELETE {{NexusCore.Dashboard.API_HostAddress}}/api/companies/DeleteCompany/{{companyId}}
+
+###
+
+### ========================================
+### BRANCHES CONTROLLER
+### ========================================
+
+# Get all branches with pagination and filtering
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/branches/GetBranches?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+###
+
+# Get branch by ID with relations
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/branches/GetBranchWithRelations/{{branchId}}
+Accept: application/json
+
+###
+
+# Create new branch
+# Success: Branch created successfully
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/branches/CreateBranch
+Content-Type: application/json
+
+{
+  "name": "Branch Name",
+  "description": "Branch Description",
+  "address": "Branch Address",
+  "phoneNumber": "15550123",
+  "email": "branch@example.com",
+  "companyId": "{{companyId}}"
+}
+
+###
+
+# Update branch
+# Success: Branch updated successfully
+PUT {{NexusCore.Dashboard.API_HostAddress}}/api/branches/UpdateBranch
+Content-Type: application/json
+
+{
+  "id": "{{branchId}}",
+  "name": "Updated Branch Name",
+  "description": "Updated Description",
+  "address": "Updated Address",
+  "phoneNumber": "15550123",
+  "email": "branch@example.com",
+  "companyId": "{{companyId}}"
+}
+
+###
+
+# Delete branch
+# Success: Branch deleted successfully
+DELETE {{NexusCore.Dashboard.API_HostAddress}}/api/branches/DeleteBranch/{{branchId}}
+
+###
+
+### ========================================
+### ADMIN MACHINE CONTROLLER
+### ========================================
+
+# Get all machines with pagination and filtering
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machine/GetMachines?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+###
+
+# Get machine by ID with relations
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machine/GetMachineWithRelations/{{machineId}}
+Accept: application/json
+
+###
+
+# Register new machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/machine/RegisterMachine
+Content-Type: application/json
+
+{
+  "name": "Chocolate Melter 001",
+  "serialNumber": "CM001-2024",
+  "modelNumber": "CM-2000",
+  "manufactureDate": "2024-01-15",
+  "power": 5000.00,
+  "voltage": 220.00,
+  "frequency": 50.00,
+  "address": "Production Line A",
+  "branchId": "{{branchId}}",
+  "machineTypeRef": "{{machineTypeId}}",
+  "description": "Industrial chocolate melting machine",
+  "installationDate": "2024-01-20"
+}
+
+###
+
+# Connect machine via MTI
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/machine/ConnectMachine
+Content-Type: application/json
+
+{
+  "machineId": "{{machineId}}"
+}
+
+###
+
+# Disconnect machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/machine/DisconnectMachine/{{machineId}}
+
+###
+
+# Update machine
+PUT {{NexusCore.Dashboard.API_HostAddress}}/api/admin/machine
+Content-Type: application/json
+
+{
+  "id": "{{machineId}}",
+  "machineName": "Updated Machine Name",
+  "description": "Updated Description"
+}
+
+###
+
+# Delete machine
+DELETE {{NexusCore.Dashboard.API_HostAddress}}/api/admin/machine/DeleteMachine/{{machineId}}
+
+###
+
+# Update machine partial
+PATCH {{NexusCore.Dashboard.API_HostAddress}}/api/admin/machine/UpdatePartial/{{machineId}}
+Content-Type: application/json
+
+{
+  "machineName": "Partial Update Name"
+}
+
+###
+
+### ========================================
+### ADMIN MACHINE TYPE CONTROLLER
+### ========================================
+
+# Get all machine types with pagination and filtering
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinetype/GetMachineTypes?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+###
+
+# Get machine type by ID with relations
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinetype/GetMachineTypeWithRelations/{{machineTypeId}}
+Accept: application/json
+
+###
+
+# Create new machine type
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/machinetype/CreateMachineType
+Content-Type: application/json
+
+{
+  "typeName": "Chocolate Melter",
+  "description": "Industrial chocolate melting machine type",
+  "manufacturer": "ChocoTech Industries",
+  "modelSeries": "CM-Series",
+  "maxPowerCapacity": 5000.00,
+  "voltageRange": "220-380V",
+  "frequencyRange": "50-60Hz",
+  "weight": 250.00,
+  "dimensions": "200x150x180 cm",
+  "safetyFeatures": "Emergency stop, Overheat protection, Safety interlocks",
+  "maintenanceRequirements": "Monthly cleaning, Quarterly calibration, Annual inspection"
+}
+
+###
+
+# Update machine type
+PUT {{NexusCore.Dashboard.API_HostAddress}}/api/machinetype/UpdateMachineType
+Content-Type: application/json
+
+{
+  "id": "{{machineTypeId}}",
+  "typeName": "Updated Chocolate Melter",
+  "description": "Updated industrial chocolate melting machine type",
+  "manufacturer": "ChocoTech Industries",
+  "modelSeries": "CM-Series-Pro",
+  "maxPowerCapacity": 6000.00,
+  "voltageRange": "220-400V",
+  "frequencyRange": "50-60Hz",
+  "weight": 280.00,
+  "dimensions": "210x155x185 cm",
+  "safetyFeatures": "Emergency stop, Overheat protection, Safety interlocks, Advanced monitoring",
+  "maintenanceRequirements": "Monthly cleaning, Quarterly calibration, Annual inspection, Predictive maintenance"
+}
+
+###
+
+# Delete machine type
+DELETE {{NexusCore.Dashboard.API_HostAddress}}/api/machinetype/DeleteMachineType/{{machineTypeId}}
+
+###
+
+### ========================================
+### ADMIN RECIPE CONTROLLER
+### ========================================
+
+# Get all recipes with pagination and filtering
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/recipe/GetRecipes?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+###
+
+# Get recipe by ID with relations
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/recipe/GetRecipeWithRelations/{{recipeId}}
+Accept: application/json
+
+###
+
+# Create new recipe
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/recipe/CreateRecipe
+Content-Type: application/json
+
+{
+  "name": "Recipe Name",
+  "code":"Nawaf",
+  "description": "Recipe Description",
+  "tankTemperature": 45.0,
+  "fountainTemperature": 35.0,
+  "heatingGoal": 50.0,
+  "coolingGoal": 30.0
+}
+
+###
+
+# Update recipe
+PUT {{NexusCore.Dashboard.API_HostAddress}}/api/recipe/UpdateRecipe
+Content-Type: application/json
+
+{
+  "id": "{{recipeId}}",
+  "name": "Updated Recipe Name",
+  "description": "Updated Description",
+  "tankTemperature": 48.0,
+  "fountainTemperature": 38.0,
+  "heatingGoal": 52.0,
+  "coolingGoal": 32.0
+}
+
+###
+
+# Delete recipe
+DELETE {{NexusCore.Dashboard.API_HostAddress}}/api/recipe/DeleteRecipe/{{recipeId}}
+
+###
+
+# Send recipe to machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/recipe/SendRecipeToMachine
+Content-Type: application/json
+
+{
+  "recipeId": "{{recipeId}}",
+  "machineId": "{{machineId}}"
+}
+
+###
+
+# Approve recipe
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/recipe/ApproveRecipe/{{recipeId}}
+
+###
+
+### ========================================
+### MACHINE RECIPES CONTROLLER
+### ========================================
+
+# Get all machine recipes with pagination and filtering
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinerecipes/GetMachineRecipes?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+###
+
+# Get recipes from connected machines only (NEW FEATURE)
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinerecipes/GetConnectedMachineRecipes?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+###
+
+# Get active recipes from connected machines only
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinerecipes/GetConnectedMachineRecipes?activeOnly=true&pageNumber=1&pageSize=5
+Accept: application/json
+
+###
+
+# Get machine recipe by ID with relations
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinerecipes/GetMachineRecipeWithRelations/{{recipeId}}
+Accept: application/json
+
+###
+
+# Get recipes by machine
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinerecipes/GetRecipesByMachine/{{machineSerialNumber}}
+Accept: application/json
+
+###
+
+# Get machines by recipe
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinerecipes/GetMachinesByRecipe/{{recipeId}}
+Accept: application/json
+
+###
+
+### ========================================
+### MTI CONTROLLER
+### ========================================
+
+# Connect machine via MTI
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/mti/ConnectMachine
+Content-Type: application/json
+
+{
+  "machineId": "{{machineId}}"
+}
+
+###
+
+# Disconnect machine
+POST {{NexusCore.Dashboard.API_HostAddress}}/api/mti/DisconnectMachine/{{machineId}}
+
+###
+
+### ========================================
+### MACHINE TELEMETRY CONTROLLER
+### ========================================
+
+# Get all machine telemetry with pagination and filtering
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinetelemetry/GetMachineTelemetry?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+###
+
+# Get machine telemetry by ID with relations
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinetelemetry/GetMachineTelemetryWithRelations/{{recipeId}}
+Accept: application/json
+
+###
+
+# Get telemetry by machine
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinetelemetry/GetTelemetryByMachine/{{machineId}}
+Accept: application/json
+
+###
+
+# Get latest telemetry by machine
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/machinetelemetry/GetLatestTelemetryByMachine/{{machineId}}
+Accept: application/json
+
+###
+
+### ========================================
+### WEATHER FORECAST CONTROLLER
+### ========================================
+
+# Get weather forecast
+GET {{NexusCore.Dashboard.API_HostAddress}}/api/weatherforecast/GetWeatherForecast
+Accept: application/json
+
+###
+
+### ========================================
+### HEALTH CHECK
+### ========================================
+
+# Health check endpoint
+GET {{NexusCore.Dashboard.API_HostAddress}}/health

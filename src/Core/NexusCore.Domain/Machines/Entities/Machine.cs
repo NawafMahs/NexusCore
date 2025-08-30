@@ -70,10 +70,12 @@ public class Machine : AggregateRoot
 
     // Foreign Keys
     public Guid BranchRef { get; private set; }
+    public Guid MachineTypeRef { get; private set; }
    
 
     // Navigation Properties
     public virtual Branch Branch { get; private set; } = default!;
+    public virtual MachineType MachineType { get; private set; } = default!;
     
 
     /// <summary>
@@ -84,14 +86,14 @@ public class Machine : AggregateRoot
     /// <summary>
     /// Gets the operation logs for this machine.
     /// </summary>
-    public ICollection<MachineOperationLog> OperationLogs { get; set; } = default!;
+    public ICollection<MachineOperationLog> OperationLogs { get; set; } = new List<MachineOperationLog>();
 
     /// <summary>
     /// Gets the recipes compatible with this machine.
     /// </summary>
-    public ICollection<Recipe> Recipes { get; set; } = default!;
+    public ICollection<Recipe> Recipes { get; set; } = new List<Recipe>();
 
-    public ICollection<MachineOutput> MachineOutputs { get; set; } = default!;
+    public ICollection<MachineOutput> MachineOutputs { get; set; } = new List<MachineOutput>();
     /// <summary>
     /// Protected parameterless constructor for ORM.
     /// </summary>
@@ -120,8 +122,8 @@ public class Machine : AggregateRoot
         Branch = branch ?? throw new ArgumentNullException(nameof(branch));
         BranchRef = branch.Id;
 
-        //Type = machineType ?? throw new ArgumentNullException(nameof(machineType));
-        //MachineTypeRef = machineType.Id;
+        MachineType = machineType ?? throw new ArgumentNullException(nameof(machineType));
+        MachineTypeRef = machineType.Id;
 
         // Initial state
         Status = MachineStatus.Offline;
@@ -378,6 +380,17 @@ public class Machine : AggregateRoot
         InstallationDate = installationDate;
         CalculateNextMaintenanceDate();
         AddLog("Machine installed at branch", EventTypeEnum.MachineStart, installedBy);
+    }
+
+    /// <summary>
+    /// Sets the installation date for the machine.
+    /// </summary>
+    /// <param name="installationDate">When the machine was installed.</param>
+    public void SetInstallationDate(DateOnly installationDate)
+    {
+        InstallationDate = installationDate.ToDateTime(TimeOnly.MinValue);
+        CalculateNextMaintenanceDate();
+        AddLog($"Installation date set to {installationDate:yyyy-MM-dd}", EventTypeEnum.SettingChange, "System");
     }
 
     /// <summary>

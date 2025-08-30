@@ -12,29 +12,62 @@ namespace NexusCore.Infrastructure.Messaging.RabbitMQ;
 /// </summary>
 public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, IDisposable
 {
-    private readonly IConnection _connection;
-    private readonly IModel _channel;
+    private readonly Func<IConnection> _connectionFactory;
     private readonly ILogger<RabbitMQConnectionValidator> _logger;
     private readonly ConcurrentDictionary<string, MachineConnectionInfo> _connectedMachines;
     private readonly ConcurrentDictionary<string, TaskCompletionSource<PingResult>> _pendingPings;
+    private IConnection? _connection;
+    private IModel? _channel;
     private bool _disposed;
 
     /// <summary>
     /// يقوم بتهيئة خدمة التحقق من اتصالات RabbitMQ.
     /// </summary>
-    /// <param name="connection">اتصال RabbitMQ.</param>
+    /// <param name="connectionFactory">Factory function to get RabbitMQ connection when needed.</param>
     /// <param name="logger">مسجل الأحداث.</param>
     public RabbitMQConnectionValidator(
-        IConnection connection,
+        Func<IConnection> connectionFactory,
         ILogger<RabbitMQConnectionValidator> logger)
     {
-        _connection = connection ?? throw new ArgumentNullException(nameof(connection));
+        _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _connectedMachines = new ConcurrentDictionary<string, MachineConnectionInfo>();
         _pendingPings = new ConcurrentDictionary<string, TaskCompletionSource<PingResult>>();
+    }
 
-        _channel = _connection.CreateModel();
-        SetupResponseConsumer();
+    /// <summary>
+    /// Legacy constructor for backward compatibility.
+    /// </summary>
+    /// <param name="connection">Direct RabbitMQ connection (not recommended).</param>
+    /// <param name="logger">مسجل الأحداث.</param>
+    [Obsolete("Use constructor with connection factory instead for better initialization control.")]
+    public RabbitMQConnectionValidator(
+        IConnection connection,
+        ILogger<RabbitMQConnectionValidator> logger)
+        : this(() => connection ?? throw new ArgumentNullException(nameof(connection)), logger)
+    {
+    }
+
+    /// <summary>
+    /// Ensures RabbitMQ connection and channel are available.
+    /// </summary>
+    private void EnsureConnection()
+    {
+        if (_connection?.IsOpen == true && _channel?.IsOpen == true)
+            return;
+
+        try
+        {
+            _connection = _connectionFactory();
+            _channel = _connection.CreateModel();
+            SetupResponseConsumer();
+            _logger.LogDebug("✅ RabbitMQ connection established for validator");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ Failed to establish RabbitMQ connection for validator");
+            throw;
+        }
     }
 
     /// <inheritdoc />
@@ -46,6 +79,8 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
     {
         try
         {
+            EnsureConnection();
+            
             _logger.LogInformation("🔍 بدء التحقق من اتصال الآلة: {MachineId}", machineId);
 
             var stopwatch = Stopwatch.StartNew();
@@ -161,6 +196,8 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
     {
         try
         {
+            EnsureConnection();
+            
             _logger.LogDebug("🏓 إرسال ping للآلة: {MachineId}", machineId);
 
             var tcs = new TaskCompletionSource<PingResult>();
@@ -287,6 +324,8 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
     {
         try
         {
+            EnsureConnection();
+            
             _logger.LogDebug("📤 إرسال أمر اتصال للآلة: {MachineId} عبر {ConnectionType}",
                 machineId, connectionType);
 
@@ -438,6 +477,7 @@ public sealed class RabbitMQConnectionValidator : IRabbitMQConnectionValidator, 
         if (!_disposed)
         {
             _channel?.Dispose();
+            _connection?.Dispose();
             _disposed = true;
         }
     }

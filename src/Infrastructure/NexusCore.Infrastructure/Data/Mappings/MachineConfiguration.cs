@@ -77,18 +77,17 @@ public class MachineConfiguration : IEntityTypeConfiguration<Machine>
                .HasForeignKey(m => m.BranchRef)
                .OnDelete(DeleteBehavior.Restrict);
 
-     
+        // Configure relationship with MachineType
+        builder.HasOne(m => m.MachineType)
+               .WithMany(t => t.Machines)
+               .HasForeignKey(m => m.MachineTypeRef)
+               .OnDelete(DeleteBehavior.Restrict);
 
         // Optional relationship with current recipe
         builder.Property(m => m.RecipeRef)
                .IsRequired(false);  // Make the foreign key column nullable
                
-        builder.HasOne(m => m.CurrentRecipe)
-               .WithMany(r=>r.Machines)  // Changed from r => r.Machines to avoid circular reference
-               .HasForeignKey(m => m.RecipeRef)
-               .IsRequired(true)
-               .OnDelete(DeleteBehavior.Restrict);  // Changed from Restrict to SetNull
-
+       
         // Configure collection relationships
         builder.HasMany(m => m.Sensors)
                .WithOne(s => s.Machine)

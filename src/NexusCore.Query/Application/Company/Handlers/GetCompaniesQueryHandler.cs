@@ -5,6 +5,7 @@ using NexusCore.Query.Application.Company.Queries;
 using NexusCore.Query.Extensions;
 using NexusCore.Query.Projections;
 using NexusCore.Query.QueriesModel.Company;
+using NexusCore.Utilities;
 
 namespace NexusCore.Query.Application.Company.Handlers;
 
@@ -36,7 +37,7 @@ internal class GetCompaniesQueryHandler : IRequestHandler<GetCompaniesQuery, Res
             // Apply pagination
             var pagedResult = await query.ToPaginatedListAsync(request.PageNumber, request.PageSize);
 
-            return Result<PaginatedList<CompanyQueryModel>>.Success(pagedResult);
+            return Result<PaginatedList<CompanyQueryModel>>.Success(pagedResult, Resources.SuccessMessages.RetrievedMultiple);
         }
         catch (Exception ex)
         {

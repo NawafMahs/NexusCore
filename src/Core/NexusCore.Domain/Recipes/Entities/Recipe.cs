@@ -1,4 +1,4 @@
-﻿using NexusCore.Core.SharedKernel;
+﻿﻿using NexusCore.Core.SharedKernel;
 using NexusCore.Domain.Common;
 using NexusCore.Domain.Machines.Entities;
 using NexusCore.Domain.Recipes.Events;
@@ -16,9 +16,11 @@ public class Recipe : AggregateRoot
     private readonly List<RecipeStep> _steps = new();
 
     /// <summary>
-    /// Gets the machines that can use this recipe.
+    /// Gets the machine reference that can use this recipe.
     /// </summary>
-    public ICollection<Machine> Machines { get; private set; } = new List<Machine>();
+    public Guid MachineRef { get; private set; }
+
+
 
     /// <summary>
     /// Gets the recipe name.
@@ -176,66 +178,29 @@ public class Recipe : AggregateRoot
     public IReadOnlyCollection<RecipeStep> Steps => _steps.AsReadOnly();
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="Recipe"/> class with basic parameters.
+    /// Factory method to create a new recipe.
     /// </summary>
     /// <param name="name">The recipe name.</param>
     /// <param name="code">The unique recipe code.</param>
-    /// <param name="tankTemp">Tank temperature in Celsius.</param>
-    /// <param name="fountainTemp">Fountain temperature in Celsius.</param>
-    /// <param name="mixerSpeed">Mixer speed (0-100%).</param>
-    /// <param name="fountainEnabled">Whether fountain is enabled.</param>
-    /// <param name="moldHeaterTemp">Mold heater temperature in Celsius.</param>
-    /// <param name="vibrationIntensity">Vibration intensity (0-100%).</param>
-    /// <param name="vibrationHeaterTemp">Vibration heater temperature in Celsius.</param>
-    /// <param name="pedalEnabled">Whether pedal is enabled.</param>
-    /// <param name="pedalOnTimer">Pedal on timer in seconds.</param>
-    /// <param name="pedalPiggyRotation">Pedal piggyback rotation.</param>
-    /// <param name="heatingGoal">Heating goal temperature.</param>
-    /// <param name="coolingGoal">Cooling goal temperature.</param>
-    /// <param name="pouringGoal">Pouring goal temperature.</param>
-    public Recipe(
+    /// <param name="heatingTemp">Heating temperature in Celsius.</param>
+    /// <param name="coolingTemp">Cooling temperature in Celsius.</param>
+    /// <param name="pouringTemp">Pouring temperature in Celsius.</param>
+    /// <param name="machineRef">The machine reference.</param>
+    /// <param name="description">Optional description.</param>
+    /// <returns>A new recipe instance.</returns>
+    public static Recipe Create(
         string name,
         string code,
-        decimal tankTemp,
-        decimal fountainTemp,
-        decimal mixerSpeed,
-        bool fountainEnabled,
-        decimal moldHeaterTemp,
-        decimal vibrationIntensity,
-        decimal vibrationHeaterTemp,
-        bool pedalEnabled,
-        int pedalOnTimer,
-        decimal pedalPiggyRotation,
-        decimal heatingGoal,
-        decimal coolingGoal,
-        decimal pouringGoal)
+        decimal heatingTemp,
+        decimal coolingTemp,
+        decimal pouringTemp,
+        Guid machineRef,
+        string? description = null)
     {
-        SetName(name);
-        SetCode(code);
-        SetChocolateTemperingParameters(
-            tankTemp, fountainTemp, mixerSpeed, fountainEnabled, moldHeaterTemp,
-            vibrationIntensity, vibrationHeaterTemp, pedalEnabled, pedalOnTimer,
-            pedalPiggyRotation, heatingGoal, coolingGoal, pouringGoal);
-
-        // Set defaults
-        TemperatureTolerance = 1.0m; // Default ±1°C for chocolate tempering
-        EstimatedCycleTimeMinutes = 45; // Default 45 minutes for chocolate tempering
-        Version = 1;
-        IsActive = true;
-        IsApproved = false;
-        CreatedAt = DateTime.UtcNow;
-        
-        // Raise domain event
-        var @event = new RecipeCreatedEvent(
-            Id,
-            Code,
-            Name,
-            HeatingTemperature,
-            CoolingTemperature,
-            PouringTemperature,
-            Version,
-            IsActive);
-        AddDomainEvent(@event);
+        var recipe = new Recipe(name, code, heatingTemp, coolingTemp, pouringTemp);
+        recipe.MachineRef = machineRef;
+        recipe.Description = description?.Trim();
+        return recipe;
     }
 
     /// <summary>
@@ -613,34 +578,9 @@ public class Recipe : AggregateRoot
         return IsActive && IsApproved && _steps.Any();
     }
 
-    /// <summary>
-    /// Adds a machine that can use this recipe.
-    /// </summary>
-    /// <param name="machine">The machine to add.</param>
-    public void AddMachine(Machine machine)
-    {
-        if (machine == null) throw new ArgumentNullException(nameof(machine));
-        
-        if (!((List<Machine>)Machines).Contains(machine))
-        {
-            ((List<Machine>)Machines).Add(machine);
-            machine.AddRecipe(this);
-        }
-    }
+   
 
-    /// <summary>
-    /// Removes a machine from using this recipe.
-    /// </summary>
-    /// <param name="machine">The machine to remove.</param>
-    public void RemoveMachine(Machine machine)
-    {
-        if (machine == null) throw new ArgumentNullException(nameof(machine));
-        
-        if (((List<Machine>)Machines).Contains(machine))
-        {
-            ((List<Machine>)Machines).Remove(machine);
-        }
-    }
+   
 
     /// <summary>
     /// Validates a chocolate temperature parameter.

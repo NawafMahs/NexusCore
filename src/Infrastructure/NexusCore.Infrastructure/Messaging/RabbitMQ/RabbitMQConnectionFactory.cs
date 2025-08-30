@@ -35,11 +35,11 @@ public class RabbitMQConnectionFactory
         {
             var factory = new ConnectionFactory
             {
-                HostName = options.HostName,
-                Port = options.Port,
-                UserName = options.UserName,
-                Password = options.Password,
-                VirtualHost = options.VirtualHost,
+                HostName = Environment.GetEnvironmentVariable("RABBITMQ_HOST") ?? options.HostName,
+                Port = int.Parse(Environment.GetEnvironmentVariable("RABBITMQ_PORT") ?? options.Port.ToString()),
+                UserName = Environment.GetEnvironmentVariable("RABBITMQ_USERNAME") ?? options.UserName,
+                Password = Environment.GetEnvironmentVariable("RABBITMQ_PASSWORD") ?? options.Password,
+                VirtualHost = Environment.GetEnvironmentVariable("RABBITMQ_VHOST") ?? options.VirtualHost,
                 AutomaticRecoveryEnabled = options.AutomaticRecoveryEnabled,
                 NetworkRecoveryInterval = TimeSpan.FromSeconds(options.NetworkRecoveryIntervalSeconds),
                 RequestedConnectionTimeout = TimeSpan.FromSeconds(options.ConnectionTimeoutSeconds),

@@ -8,6 +8,8 @@ using NexusCore.Core.MTI;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 
@@ -24,6 +26,7 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
     private readonly IConfiguration _configuration;
     private readonly ConcurrentDictionary<string, PendingMachineRegistration> _pendingRegistrations = new();
     private readonly SemaphoreSlim _processingLock = new(1, 1);
+    private readonly bool _isEnabled;
 
     // RabbitMQ connection management
     private IConnection? _connection;
@@ -45,6 +48,8 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        _isEnabled = ResolveRabbitMqEnabled(configuration);
+        _logger.LogInformation("🔧 Message-Triggered Registration RabbitMQ enabled: {Enabled}", _isEnabled);
     }
 
     /// <inheritdoc />
@@ -54,8 +59,18 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
 
         try
         {
+            if (!_isEnabled)
+            {
+                _logger.LogWarning("RabbitMQ is disabled by configuration. Skipping message-triggered registration listeners.");
+                while (!stoppingToken.IsCancellationRequested)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
+                }
+                return;
+            }
+
             // Initialize RabbitMQ connection
-            await InitializeRabbitMQConnectionAsync();
+            InitializeRabbitMQConnection();
 
             // Set up listeners for machine messages that trigger registration
             await SetupMessageTriggeredRegistrationListeners(stoppingToken);
@@ -86,19 +101,43 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
     /// <summary>
     /// Initializes RabbitMQ connection and channel.
     /// </summary>
-    private async Task InitializeRabbitMQConnectionAsync()
+    private void InitializeRabbitMQConnection()
     {
         try
         {
+            var hostName = Environment.GetEnvironmentVariable("RABBITMQ_HOST") ?? _configuration.GetValue<string>("RabbitMQ:HostName") ?? "localhost";
+            var port = int.Parse(Environment.GetEnvironmentVariable("RABBITMQ_PORT") ?? _configuration.GetValue<int>("RabbitMQ:Port", 5672).ToString());
+            var userName = Environment.GetEnvironmentVariable("RABBITMQ_USERNAME") ?? _configuration.GetValue<string>("RabbitMQ:UserName") ?? "guest";
+            var password = Environment.GetEnvironmentVariable("RABBITMQ_PASSWORD") ?? _configuration.GetValue<string>("RabbitMQ:Password") ?? "guest";
+            var vhost = Environment.GetEnvironmentVariable("RABBITMQ_VHOST") ?? _configuration.GetValue<string>("RabbitMQ:VirtualHost") ?? "/";
+
+            _logger.LogInformation("🔧 Initializing RabbitMQ for Message-Triggered Registration at {Host}:{Port} as {User}", hostName, port, userName);
+
+            // DNS pre-check with 3s timeout
+            var dnsTask = Dns.GetHostAddressesAsync(hostName);
+            var timeoutTask = Task.Delay(TimeSpan.FromSeconds(3));
+            var completed = Task.WhenAny(dnsTask, timeoutTask).GetAwaiter().GetResult();
+            if (completed == timeoutTask)
+            {
+                throw new SocketException((int)SocketError.HostNotFound);
+            }
+            var addresses = dnsTask.GetAwaiter().GetResult();
+            if (addresses is null || addresses.Length == 0)
+            {
+                throw new InvalidOperationException($"Unable to resolve RabbitMQ host '{hostName}'.");
+            }
+
             var factory = new ConnectionFactory()
             {
-                HostName = _configuration.GetValue<string>("RabbitMQ:HostName") ?? "localhost",
-                Port = _configuration.GetValue<int>("RabbitMQ:Port", 5672),
-                UserName = _configuration.GetValue<string>("RabbitMQ:UserName") ?? "guest",
-                Password = _configuration.GetValue<string>("RabbitMQ:Password") ?? "guest",
-                VirtualHost = _configuration.GetValue<string>("RabbitMQ:VirtualHost") ?? "/",
+                HostName = hostName,
+                Port = port,
+                UserName = userName,
+                Password = password,
+                VirtualHost = vhost,
                 AutomaticRecoveryEnabled = true,
-                NetworkRecoveryInterval = TimeSpan.FromSeconds(10)
+                NetworkRecoveryInterval = TimeSpan.FromSeconds(5),
+                RequestedConnectionTimeout = TimeSpan.FromSeconds(5),
+                RequestedHeartbeat = TimeSpan.FromSeconds(20)
             };
 
             _connection = factory.CreateConnection("MessageTriggeredRegistration");
@@ -112,8 +151,28 @@ public class MessageTriggeredRegistrationService : BackgroundService, IDisposabl
         catch (Exception ex)
         {
             _logger.LogError(ex, "❌ Failed to initialize RabbitMQ connection for Message-Triggered Registration Service");
-            throw;
+            return;
         }
+    }
+
+    private static bool ResolveRabbitMqEnabled(IConfiguration configuration)
+    {
+        var env = Environment.GetEnvironmentVariable("RABBITMQ_ENABLED");
+        if (!string.IsNullOrEmpty(env))
+        {
+            if (bool.TryParse(env, out var envBool)) return envBool;
+            if (int.TryParse(env, out var envInt)) return envInt != 0;
+            var lowered = env.ToLowerInvariant();
+            if (lowered is "yes" or "y" or "on" or "true") return true;
+            if (lowered is "no" or "n" or "off" or "false") return false;
+        }
+        var configValue = configuration.GetValue<string>("RabbitMQ:Enabled");
+        if (!string.IsNullOrEmpty(configValue))
+        {
+            if (bool.TryParse(configValue, out var cfgBool)) return cfgBool;
+            if (int.TryParse(configValue, out var cfgInt)) return cfgInt != 0;
+        }
+        return true;
     }
 
     /// <summary>

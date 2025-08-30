@@ -1,25 +1,30 @@
-using NexusCore.Application.Common.Interfaces;
-using NexusCore.Core.Common;
+using MediatR;
+using NexusCore.Core.SharedKernel;
 
 namespace NexusCore.Application.Recipes.Commands.SendRecipeToMachine;
 
 /// <summary>
 /// Command to send a recipe to a machine.
 /// </summary>
-public sealed record SendRecipeToMachineCommand : ICommand
+public sealed class SendRecipeToMachineCommand : IRequest<Result>
 {
     /// <summary>
-    /// Gets the recipe ID.
+    /// Gets or sets the recipe ID to send.
     /// </summary>
-    public Guid RecipeId { get; init; }
+    public Guid RecipeId { get; set; }
 
     /// <summary>
-    /// Gets the machine ID.
+    /// Gets or sets the machine ID to send the recipe to.
     /// </summary>
-    public string MachineId { get; init; } = string.Empty;
+    public string MachineId { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets who initiated the command.
+    /// Gets or sets who initiated the command.
     /// </summary>
-    public string InitiatedBy { get; init; } = string.Empty;
+    public string InitiatedBy { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets optional comments about sending the recipe.
+    /// </summary>
+    public string? Comments { get; set; }
 }

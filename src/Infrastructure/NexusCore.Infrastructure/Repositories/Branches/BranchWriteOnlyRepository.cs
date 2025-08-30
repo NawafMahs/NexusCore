@@ -58,4 +58,6 @@ internal class BranchWriteOnlyRepository(ApplicationDbContext appDbContext)
                           .ExecuteUpdateAsync(branch => branch
                           .SetProperty(b => b.CompanyRef, companyRef));
     }
+    
+
 }

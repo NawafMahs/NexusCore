@@ -5,6 +5,7 @@ using NexusCore.Application.Extensions;
 using NexusCore.Core.SharedKernel;
 using NexusCore.Domain.Companies.Entities;
 using NexusCore.Domain.Repositories.Companies;
+using NexusCore.Utilities;
 
 namespace NexusCore.Application.Companies.Handlers;
 
@@ -61,7 +62,7 @@ internal class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyComman
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             
             // Return the new company's ID
-            return Result<Guid>.Success(company.Id);
+            return Result<Guid>.Success(company.Id, Resources.SuccessMessages.Created);
         }
         catch (Exception ex)
         {

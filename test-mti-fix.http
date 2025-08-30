@@ -1,0 +1,8 @@
+### Test the MTI ConnectAsync fix
+GET http://localhost:5071/api/mti/connect/TEST-MACHINE-001
+
+### Check MTI status
+GET http://localhost:5071/api/mti/status/TEST-MACHINE-001
+
+### Get connected machines
+GET http://localhost:5071/api/mti/connected

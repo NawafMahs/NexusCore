@@ -138,6 +138,10 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
         // Configure ApprovedAt property: optional
         builder.Property(r => r.ApprovedAt);
 
+        // Configure MachineRef property: required
+        builder.Property(r => r.MachineRef)
+               .IsRequired();
+
         // Configure collection relationships
         builder.HasMany(r => r.Steps)
                .WithOne(rs => rs.Recipe)
@@ -149,6 +153,10 @@ public class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
        //         .HasForeignKey("RecipeRef")
        //         .OnDelete(DeleteBehavior.SetNull);
                
-        // Note: The many-to-many relationship with Machines is configured in MachineConfiguration
+        // Configure the relationship with Machine using MachineRef
+        builder.HasOne<NexusCore.Domain.Machines.Entities.Machine>()
+               .WithMany(m => m.Recipes)
+               .HasForeignKey(r => r.MachineRef)
+               .OnDelete(DeleteBehavior.Restrict);
     }
 }

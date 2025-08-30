@@ -13,10 +13,10 @@ internal class CompanyReadOnlyRepository : BaseReadOnlyRepository<Company, Guid>
 {
     private readonly ApplicationDbContext _dbContext;
 
-    public CompanyReadOnlyRepository(IDbContextFactory<ApplicationDbContext> contextFactory)
-        : base(contextFactory)
+    public CompanyReadOnlyRepository(ApplicationDbContext context)
+        : base(context)
     {
-        _dbContext = contextFactory.CreateDbContext();
+        _dbContext = context;
     }
 
     /// <inheritdoc />

@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using NexusCore.Core.SharedKernel;
 using NexusCore.Dashboard.API.Models;
-using NexusCore.Dashboard.API.Models.Recipe;
 
 namespace NexusCore.Dashboard.API.Extensions;
 

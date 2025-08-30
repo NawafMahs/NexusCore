@@ -11,15 +11,13 @@ internal abstract class BaseReadOnlyRepository<TEntity, TKey> : IReadOnlyReposit
     where TEntity : class, IEntity<TKey>
     where TKey : IEquatable<TKey>
 {
-    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
-    private readonly ApplicationDbContext _context;
+    protected readonly ApplicationDbContext Context;
     protected readonly DbSet<TEntity> _dbSet;
 
-    protected BaseReadOnlyRepository(IDbContextFactory<ApplicationDbContext> contextFactory)
+    protected BaseReadOnlyRepository(ApplicationDbContext context)
     {
-        _contextFactory = contextFactory ?? throw new ArgumentNullException(nameof(contextFactory));
-        _context = _contextFactory.CreateDbContext();
-        _dbSet = _context.Set<TEntity>();
+        Context = context ?? throw new ArgumentNullException(nameof(context));
+        _dbSet = Context.Set<TEntity>();
     }
 
     #region Get Methods
@@ -68,7 +66,7 @@ internal abstract class BaseReadOnlyRepository<TEntity, TKey> : IReadOnlyReposit
         {
             if (disposing)
             {
-                _context.Dispose(); // Dispose the DbContext
+                Context.Dispose(); // Dispose the DbContext
             }
 
             _disposed = true;

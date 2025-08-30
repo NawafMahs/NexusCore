@@ -6,6 +6,7 @@ using NexusCore.Query.Application.Branch.Queries;
 using NexusCore.Query.Extensions;
 using NexusCore.Query.Projections;
 using NexusCore.Query.QueriesModel.Branch;
+using NexusCore.Utilities;
 
 namespace NexusCore.Query.Application.Branch.Handlers;
 
@@ -42,7 +43,7 @@ internal class GetBranchesQueryHandler : IRequestHandler<GetBranchesQuery, Resul
             // Apply pagination
             var pagedResult = await query.ToPaginatedListAsync(request.PageNumber, request.PageSize);
 
-            return Result<PaginatedList<BranchQueryModel>>.Success(pagedResult);
+            return Result<PaginatedList<BranchQueryModel>>.Success(pagedResult, Resources.SuccessMessages.RetrievedMultiple);
         }
         catch (Exception ex)
         {

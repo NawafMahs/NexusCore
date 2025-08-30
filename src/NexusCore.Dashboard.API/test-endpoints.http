@@ -1,0 +1,35 @@
+### Test NexusCore API Endpoints After Docker Fix
+@baseUrl = http://localhost:5000
+
+### 0. Test RabbitMQ Management (External)
+# This should open in browser: http://localhost:15672
+# Login: guest/guest
+
+### 1. Health Check - Should be the first endpoint to test
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. API Home - Basic API information
+GET {{baseUrl}}/api/home
+Accept: application/json
+
+### 3. Test Connected Machine Recipes (New Feature)
+# This endpoint depends on RabbitMQ connectivity service
+GET {{baseUrl}}/api/machinerecipes/GetConnectedMachineRecipes?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+### 4. Test All Machine Recipes
+GET {{baseUrl}}/api/machinerecipes/GetMachineRecipes?activeOnly=false&pageNumber=1&pageSize=10
+Accept: application/json
+
+### 5. Test Companies Endpoint
+GET {{baseUrl}}/api/companies/GetCompanies?activeOnly=false&pageNumber=1&pageSize=5
+Accept: application/json
+
+### 6. Test Machine Types
+GET {{baseUrl}}/api/machinetype/GetMachineTypes?activeOnly=false&pageNumber=1&pageSize=5
+Accept: application/json
+
+### 7. Test Machines Endpoint (might show connectivity status)
+GET {{baseUrl}}/api/machine/GetMachines?activeOnly=false&pageNumber=1&pageSize=5
+Accept: application/json

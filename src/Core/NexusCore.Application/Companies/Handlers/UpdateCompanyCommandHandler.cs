@@ -4,6 +4,7 @@ using NexusCore.Application.Companies.Commands;
 using NexusCore.Application.Extensions;
 using NexusCore.Core.SharedKernel;
 using NexusCore.Domain.Repositories.Companies;
+using NexusCore.Utilities;
 
 namespace NexusCore.Application.Companies.Handlers;
 
@@ -65,7 +66,7 @@ internal class UpdateCompanyCommandHandler : IRequestHandler<UpdateCompanyComman
             // Save changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return Result<Guid>.Success(request.Id);
+            return Result<Guid>.Success(request.Id, Resources.SuccessMessages.Updated);
         }
         catch (Exception ex)
         {

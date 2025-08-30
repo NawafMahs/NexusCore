@@ -1,4 +1,5 @@
 using FluentValidation;
+using NexusCore.Application.Recipes.Commands.CreateRecipe;
 
 namespace NexusCore.Application.Recipes.Commands.CreateRecipe;
 
@@ -13,109 +14,30 @@ public sealed class CreateRecipeCommandValidator : AbstractValidator<CreateRecip
     public CreateRecipeCommandValidator()
     {
         RuleFor(x => x.Name)
-            .NotEmpty()
-            .WithMessage("Recipe name is required.")
-            .MaximumLength(100)
-            .WithMessage("Recipe name must not exceed 100 characters.");
+            .NotEmpty().WithMessage("Recipe name is required.")
+            .Length(3, 100).WithMessage("Recipe name must be between 3 and 100 characters.")
+            .Must(name => !string.IsNullOrWhiteSpace(name)).WithMessage("Recipe name cannot be whitespace.");
 
         RuleFor(x => x.Code)
-            .NotEmpty()
-            .WithMessage("Recipe code is required.")
-            .MaximumLength(50)
-            .WithMessage("Recipe code must not exceed 50 characters.")
-            .Matches("^[A-Z0-9-_]+$")
-            .WithMessage("Recipe code must contain only uppercase letters, numbers, hyphens, and underscores.");
+            .NotEmpty().WithMessage("Recipe code is required.")
+            .Length(2, 50).WithMessage("Recipe code must be between 2 and 50 characters.")
+            .Must(code => !string.IsNullOrWhiteSpace(code)).WithMessage("Recipe code cannot be whitespace.")
+            .Must(code => code == code.ToUpperInvariant()).WithMessage("Recipe code must be uppercase.");
+
+        RuleFor(x => x.HeatingTemp)
+            .GreaterThan(0).WithMessage("Heating temperature must be greater than 0.");
+
+        RuleFor(x => x.CoolingTemp)
+            .GreaterThan(0).WithMessage("Cooling temperature must be greater than 0.");
+
+        RuleFor(x => x.PouringTemp)
+            .GreaterThan(0).WithMessage("Pouring temperature must be greater than 0.");
+
+        RuleFor(x => x.MachineRef)
+            .NotEmpty().WithMessage("Machine reference is required.");
 
         RuleFor(x => x.Description)
-            .MaximumLength(500)
-            .WithMessage("Description must not exceed 500 characters.")
+            .MaximumLength(1000).WithMessage("Description cannot exceed 1000 characters.")
             .When(x => !string.IsNullOrEmpty(x.Description));
-
-        // Temperature validations for chocolate tempering
-        RuleFor(x => x.TankTemperature)
-            .InclusiveBetween(20m, 80m)
-            .WithMessage("Tank temperature must be between 20°C and 80°C for chocolate tempering.");
-
-        RuleFor(x => x.FountainTemperature)
-            .InclusiveBetween(20m, 60m)
-            .WithMessage("Fountain temperature must be between 20°C and 60°C for chocolate tempering.");
-
-        RuleFor(x => x.MoldHeaterTemperature)
-            .InclusiveBetween(15m, 40m)
-            .WithMessage("Mold heater temperature must be between 15°C and 40°C.");
-
-        RuleFor(x => x.VibrationHeaterTemperature)
-            .InclusiveBetween(15m, 40m)
-            .WithMessage("Vibration heater temperature must be between 15°C and 40°C.");
-
-        RuleFor(x => x.HeatingGoal)
-            .InclusiveBetween(20m, 80m)
-            .WithMessage("Heating goal temperature must be between 20°C and 80°C.");
-
-        RuleFor(x => x.CoolingGoal)
-            .InclusiveBetween(15m, 35m)
-            .WithMessage("Cooling goal temperature must be between 15°C and 35°C.");
-
-        RuleFor(x => x.PouringGoal)
-            .InclusiveBetween(20m, 60m)
-            .WithMessage("Pouring goal temperature must be between 20°C and 60°C.");
-
-        // Equipment control validations
-        RuleFor(x => x.MixerSpeed)
-            .InclusiveBetween(0m, 100m)
-            .WithMessage("Mixer speed must be between 0% and 100%.");
-
-        RuleFor(x => x.VibrationIntensity)
-            .InclusiveBetween(0m, 100m)
-            .WithMessage("Vibration intensity must be between 0% and 100%.");
-
-        RuleFor(x => x.PedalOnTimerSeconds)
-            .InclusiveBetween(0, 300)
-            .WithMessage("Pedal on timer must be between 0 and 300 seconds.");
-
-        RuleFor(x => x.EstimatedCycleTimeMinutes)
-            .InclusiveBetween(1, 480)
-            .WithMessage("Estimated cycle time must be between 1 and 480 minutes.");
-
-        // Business logic validations
-        RuleFor(x => x)
-            .Must(HaveValidTemperatureSequence)
-            .WithMessage("Temperature sequence is invalid for chocolate tempering. Tank temperature must be higher than cooling goal, and pouring goal must be between cooling and tank temperatures.")
-            .WithName("TemperatureSequence");
-
-        RuleFor(x => x)
-            .Must(HaveReasonableFountainTemperature)
-            .WithMessage("Fountain temperature should be suitable for chocolate flow (between 25°C and 45°C).")
-            .WithName("FountainTemperature");
-    }
-
-    /// <summary>
-    /// Validates that the temperature sequence is logical for chocolate tempering.
-    /// </summary>
-    /// <param name="command">The command to validate.</param>
-    /// <returns>True if the temperature sequence is valid.</returns>
-    private static bool HaveValidTemperatureSequence(CreateRecipeCommand command)
-    {
-        // Check temperature sequence for proper chocolate tempering
-        if (command.TankTemperature <= command.CoolingGoal)
-            return false;
-
-        if (command.PouringGoal <= command.CoolingGoal)
-            return false;
-
-        if (command.PouringGoal >= command.TankTemperature)
-            return false;
-
-        return true;
-    }
-
-    /// <summary>
-    /// Validates that the fountain temperature is reasonable for chocolate flow.
-    /// </summary>
-    /// <param name="command">The command to validate.</param>
-    /// <returns>True if the fountain temperature is reasonable.</returns>
-    private static bool HaveReasonableFountainTemperature(CreateRecipeCommand command)
-    {
-        return command.FountainTemperature >= 25m && command.FountainTemperature <= 45m;
     }
 }

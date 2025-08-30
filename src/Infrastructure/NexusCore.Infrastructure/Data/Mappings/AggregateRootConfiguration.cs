@@ -26,3 +26,11 @@ public class AggregateRootConfiguration : IEntityTypeConfiguration<AggregateRoot
 
 
 
+
+
+
+
+
+
+
+

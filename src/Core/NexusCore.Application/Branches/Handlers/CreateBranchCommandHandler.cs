@@ -8,6 +8,7 @@ using NexusCore.Core.SharedKernel;
 using NexusCore.Domain.Companies.Entities;
 using NexusCore.Domain.Repositories.Branches;
 using NexusCore.Domain.Repositories.Companies;
+using NexusCore.Utilities;
 
 namespace NexusCore.Application.Branches.Handlers;
 
@@ -68,7 +69,7 @@ internal class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand,
             // Save changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return Result<CreatedBranchResponse>.Success(new CreatedBranchResponse(branch.Id));
+            return Result<CreatedBranchResponse>.Success(new CreatedBranchResponse(branch.Id), Resources.SuccessMessages.Created);
         }
         catch (Exception ex)
         {

@@ -5,6 +5,7 @@ using NexusCore.Domain.Repositories.Machines;
 using NexusCore.Query.Application.Machine.Queries;
 using NexusCore.Query.Projections;
 using NexusCore.Query.QueriesModel.Machine;
+using NexusCore.Utilities;
 
 namespace NexusCore.Query.Application.Machine.Handlers;
 
@@ -33,7 +34,7 @@ internal class GetMachineByIdQueryHandler : IRequestHandler<GetMachineByIdQuery,
                 return Result<MachineQueryModel>.NotFound($"Machine with ID {request.Id} not found.");
             }
 
-            return Result<MachineQueryModel>.Success(machine);
+            return Result<MachineQueryModel>.Success(machine, Resources.SuccessMessages.Retrieved);
         }
         catch (Exception ex)
         {

@@ -39,7 +39,6 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
     // Recipes
     public DbSet<Recipe> Recipes { get; set; } = null!;
-    public DbSet<RecipeStep> RecipeSteps { get; set; } = null!;
     public DbSet<RecipeExecution> RecipeExecutions { get; set; } = null!;
 
     // Users
@@ -52,6 +51,8 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<UserRoleAssignment> UserRoles { get; set; } = null!;
     public DbSet<UserSession> UserSessions { get; set; } = null!;
     public DbSet<UserAuditLog> UserAuditLogs { get; set; } = null!;
+
+    public DbSet<RecipeStep> RecipeSteps { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

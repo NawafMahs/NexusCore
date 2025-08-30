@@ -1,15 +1,3 @@
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/bin/Debug/net9.0/NexusCore.Utilities.deps.json
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/bin/Debug/net9.0/NexusCore.Utilities.dll
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/bin/Debug/net9.0/NexusCore.Utilities.pdb
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/obj/Debug/net9.0/NexusCore.Utilities.GeneratedMSBuildEditorConfig.editorconfig
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/obj/Debug/net9.0/NexusCore.Utilities.AssemblyInfoInputs.cache
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/obj/Debug/net9.0/NexusCore.Utilities.AssemblyInfo.cs
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/obj/Debug/net9.0/NexusCore.Utilities.csproj.CoreCompileInputs.cache
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/obj/Debug/net9.0/NexusCore.Utilities.dll
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/obj/Debug/net9.0/refint/NexusCore.Utilities.dll
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/obj/Debug/net9.0/NexusCore.Utilities.pdb
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/obj/Debug/net9.0/ref/NexusCore.Utilities.dll
-C:/Users/Swb/Desktop/NexusCore/src/Core/NexusCore.Utilities/obj/Debug/net9.0/NexusCore.Utilities.sourcelink.json
 /media/nawaf/D/Projects/nexuscore/src/Core/NexusCore.Utilities/bin/Debug/net9.0/NexusCore.Utilities.deps.json
 /media/nawaf/D/Projects/nexuscore/src/Core/NexusCore.Utilities/bin/Debug/net9.0/NexusCore.Utilities.dll
 /media/nawaf/D/Projects/nexuscore/src/Core/NexusCore.Utilities/bin/Debug/net9.0/NexusCore.Utilities.pdb
