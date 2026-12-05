@@ -23,7 +23,7 @@ public class BranchTests
         var email = "branch@company.com";
 
         // Act
-        var branch = Branch.Create(name, address, phoneNumber, email, company);
+        var branch = Branch.Create(name, address, phoneNumber, email, company.Id);
 
         // Assert
         branch.Should().NotBeNull();
@@ -49,7 +49,7 @@ public class BranchTests
         var email = "branch@company.com";
 
         // Act
-        var branch = Branch.Create(name, address, phoneNumber, email, company);
+        var branch = Branch.Create(name, address, phoneNumber, email, company.Id);
 
         // Assert
         company.Branches.Should().Contain(branch);
@@ -68,7 +68,7 @@ public class BranchTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentNullException>(() => 
-            Branch.Create(name, address, phoneNumber, email, company));
+            Branch.Create(name, address, phoneNumber, email, company.Id));
         
         exception.ParamName.Should().Be("company");
     }
@@ -85,7 +85,7 @@ public class BranchTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => 
-            Branch.Create(name, address, phoneNumber, email, company));
+            Branch.Create(name, address, phoneNumber, email, company.Id));
         
         exception.Message.Should().Contain("Branch name must not be empty");
         exception.ParamName.Should().Be("name");
@@ -103,7 +103,7 @@ public class BranchTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => 
-            Branch.Create(name, address, phoneNumber, email, company));
+            Branch.Create(name, address, phoneNumber, email, company.Id));
         
         exception.Message.Should().Contain("Branch name must not be empty");
         exception.ParamName.Should().Be("name");
@@ -121,7 +121,7 @@ public class BranchTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => 
-            Branch.Create(name, address, phoneNumber, email, company));
+            Branch.Create(name, address, phoneNumber, email, company.Id));
         
         exception.Message.Should().Contain("Branch name must not be empty");
         exception.ParamName.Should().Be("name");
@@ -139,7 +139,7 @@ public class BranchTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => 
-            Branch.Create(name, address, phoneNumber, email, company));
+            Branch.Create(name, address, phoneNumber, email, company.Id));
         
         exception.Message.Should().Contain("Branch name cannot exceed 100 characters");
         exception.ParamName.Should().Be("name");
@@ -160,7 +160,7 @@ public class BranchTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => 
-            Branch.Create(name, address, invalidPhone, email, company));
+            Branch.Create(name, address, invalidPhone, email, company.Id));
         
         exception.Message.Should().Contain("Phone number must be valid and contain 7 to 15 digits");
         exception.ParamName.Should().Be("phoneNumber");
@@ -182,7 +182,7 @@ public class BranchTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => 
-            Branch.Create(name, address, phoneNumber, invalidEmail, company));
+            Branch.Create(name, address, phoneNumber, invalidEmail, company.Id));
         
         exception.ParamName.Should().Be("email");
     }
@@ -198,7 +198,7 @@ public class BranchTests
         var email = "";
 
         // Act
-        var branch = Branch.Create(name, address, phoneNumber, email, company);
+        var branch = Branch.Create(name, address, phoneNumber, email, company.Id);
 
         // Assert
         branch.Should().NotBeNull();
@@ -219,7 +219,7 @@ public class BranchTests
         string? email = null;
 
         // Act
-        var branch = Branch.Create(name, address, phoneNumber, email, company);
+        var branch = Branch.Create(name, address, phoneNumber, email, company.Id);
 
         // Assert
         branch.Should().NotBeNull();
@@ -241,7 +241,7 @@ public class BranchTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() =>
-            Branch.Create(name, address, phoneNumber, email, company));
+            Branch.Create(name, address, phoneNumber, email, company.Id));
 
         exception.Message.Should().Contain("Phone number must be valid and contain 7 to 15 digits");
         exception.ParamName.Should().Be("phoneNumber");
@@ -258,7 +258,7 @@ public class BranchTests
         var email = "branch@company.com"; // Valid email without spaces
 
         // Act
-        var branch = Branch.Create(name, address, phoneNumber, email, company);
+        var branch = Branch.Create(name, address, phoneNumber, email, company.Id);
 
         // Assert
         branch.Name.Should().Be("Main Branch");
@@ -506,7 +506,7 @@ public class BranchTests
         // Arrange
         var originalCompany = CreateValidCompany();
         var newCompany = Company.Create("New Company", "New Address", "+1111111111", "new@company.com");
-        var branch = Branch.Create("Test Branch", "Test Address", "+2222222222", "test@branch.com", originalCompany);
+        var branch = Branch.Create("Test Branch", "Test Address", "+2222222222", "test@branch.com", originalCompany.Id);
 
         // Act
         branch.ChangeCompany(newCompany);
@@ -557,7 +557,7 @@ public class BranchTests
             "456 Branch Street",
             "+9876543210",
             "branch@company.com",
-            company
+            company.Id
         );
     }
 
