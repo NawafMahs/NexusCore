@@ -4,7 +4,6 @@
 [![Architecture](https://img.shields.io/badge/Architecture-DDD-green)](https://martinfowler.com/tags/domain%20driven%20design.html)
 [![Clean Architecture](https://img.shields.io/badge/Clean%20Architecture-CQRS-orange)](https://docs.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
-[![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen)](https://github.com/yourusername/NexusCore/actions)
 
 > **Enterprise-grade Domain-Driven Industrial IoT platform for intelligent manufacturing control and monitoring**
 
@@ -508,7 +507,7 @@ CREATE TABLE DomainEvents (
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/NexusCore.git
+   git clone https://github.com/NawafMahs/NexusCore.git
    cd NexusCore
    ```
 
